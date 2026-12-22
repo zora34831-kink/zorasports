@@ -97,30 +97,39 @@ private object TransferCenterRepository {
 
 @Composable
 fun TransferCenterPage(modifier: Modifier = Modifier) {
-    var selectedSection by remember { mutableStateOf("TRANSFER") }
+    var selectedSection by remember { mutableStateOf("NEWS") }
+    val sections = listOf(
+        "NEWS" to "Berita Bola",
+        "TRANSFER" to "Transfer Pemain",
+        "CLUBS" to "Klub & Kompetisi"
+    )
+
     Column(modifier.fillMaxSize().background(ZoraThemeColors.background)) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 15.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text("ZORA SPORTS / MARKET", color = ZoraThemeColors.accent,
+            Text("ZORA SPORTS / NEWSROOM", color = ZoraThemeColors.accent,
                 fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-            Text("Market", color = ZoraThemeColors.text, fontSize = 24.sp, fontWeight = FontWeight.Black)
-            Text("Pusat kabar transfer dan berita sepak bola", color = ZoraThemeColors.muted, fontSize = 11.sp)
+            Text("News", color = ZoraThemeColors.text, fontSize = 24.sp, fontWeight = FontWeight.Black)
+            Text("Berita, bursa transfer, klub, dan kompetisi sepak bola.",
+                color = ZoraThemeColors.muted, fontSize = 11.sp)
         }
 
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(22.dp)
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            listOf("TRANSFER" to "Transfer Pemain", "NEWS" to "Football News").forEach { (key, label) ->
+            sections.forEach { (key, label) ->
                 val active = selectedSection == key
                 Column(
-                    Modifier.clickable { selectedSection = key }.padding(vertical = 9.dp),
+                    Modifier.weight(1f).clickable { selectedSection = key }.padding(vertical = 9.dp),
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Text(label, color = if (active) ZoraThemeColors.text else ZoraThemeColors.muted,
-                        fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium)
+                        fontSize = 11.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.fillMaxWidth().height(2.dp)
                         .background(if (active) ZoraThemeColors.accent else ZoraThemeColors.background))
                 }
@@ -128,10 +137,18 @@ fun TransferCenterPage(modifier: Modifier = Modifier) {
         }
         HorizontalDivider(color = ZoraThemeColors.border)
 
-        if (selectedSection == "TRANSFER") {
-            TransferArticlesContent(Modifier.weight(1f))
-        } else {
-            FootballNewsPage(modifier = Modifier.weight(1f))
+        when (selectedSection) {
+            "NEWS" -> FootballNewsPage(modifier = Modifier.weight(1f))
+            "TRANSFER" -> TransferArticlesContent(Modifier.weight(1f))
+            else -> Column(Modifier.weight(1f).fillMaxWidth()) {
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+                    Text("KLUB & KOMPETISI", color = ZoraThemeColors.text,
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Lihat posisi klub dan klasemen kompetisi pilihan.",
+                        color = ZoraThemeColors.muted, fontSize = 10.sp)
+                }
+                StandingsSection(modifier = Modifier.weight(1f))
+            }
         }
     }
 }
