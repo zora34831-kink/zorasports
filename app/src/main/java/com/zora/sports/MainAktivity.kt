@@ -1160,78 +1160,78 @@ fun HomeScreen(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize().background(Navy),
-        contentPadding = PaddingValues(horizontal = 17.dp, vertical = 15.dp),
-        verticalArrangement = Arrangement.spacedBy(15.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
+        verticalArrangement = Arrangement.spacedBy(17.dp)
     ) {
         item {
-            Header(
-                onFullscreen = onFullscreen,
-                fullscreen = fullscreen,
-                onMenuClick = onMenuClick,
-                onNotificationsClick = onNotificationsClick
-            )
+            Header(onFullscreen = onFullscreen, fullscreen = fullscreen,
+                onMenuClick = onMenuClick, onNotificationsClick = onNotificationsClick)
         }
-
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(
-                        "PERTANDINGAN",
-                        color = Cyan,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.1.sp
-                    )
-                    Text(
-                        "Hari ini",
-                        color = White,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Surface(
-                    color = PanelLight,
-                    shape = RoundedCornerShape(10.dp),
-                    onClick = { onNavigate(1) }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("LIHAT LIVE", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        Icon(Icons.Default.ChevronRight, null, tint = Cyan, modifier = Modifier.size(15.dp))
-                    }
-                }
-            }
-        }
-
-        item { LiveMatchSection(showHeader = false, matchLimit = 10, enableSearch = true) }
-
         item {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(5.dp)
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+                    .background(Panel)
+                    .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(22.dp))
+                    .padding(horizontal = 18.dp, vertical = 19.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
-                Text(
-                    "DISPONSORI OLEH :",
-                    color = Muted,
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.2.sp
-                )
-                Text(
-                    "ZORA STORE SUMSEL",
-                    color = White,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 0.8.sp
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(3.dp).height(15.dp).clip(CircleShape).background(Cyan))
+                    Spacer(Modifier.width(8.dp))
+                    Text("FOOTBALL CENTER", color = Cyan, fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("1.6.1", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Text("Semua tentang\\nsepak bola.", color = White, fontSize = 27.sp,
+                    lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Skor, siaran, kompetisi, dan kabar terbaru dalam satu tempat.",
+                    color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HomeShortcut("LIVE", Icons.Default.SportsSoccer) { onNavigate(1) }
+                    HomeShortcut("SIARAN", Icons.Default.PlayCircle) { onNavigate(2) }
+                    HomeShortcut("LIGA", Icons.Default.EmojiEvents) { onNavigate(3) }
+                }
             }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("PUSAT PERTANDINGAN", color = Cyan, fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                    Text("Skor hari ini", color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+                TextButton(onClick = { onNavigate(1) }) {
+                    Text("SEMUA SKOR", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Default.ArrowForward, null, tint = Cyan, modifier = Modifier.size(14.dp))
+                }
+            }
+        }
+        item { LiveMatchSection(showHeader = false, matchLimit = 10, enableSearch = true) }
+        item {
+            Column(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                HorizontalDivider(color = ZoraThemeColors.border)
+                Spacer(Modifier.height(5.dp))
+                Text("DIDUKUNG OLEH", color = Muted, fontSize = 8.sp,
+                    fontWeight = FontWeight.SemiBold, letterSpacing = 1.4.sp)
+                Text("ZORA STORE SUMSEL", color = White, fontSize = 13.sp,
+                    fontWeight = FontWeight.ExtraBold, letterSpacing = 0.6.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeShortcut(label: String, icon: ImageVector, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(11.dp), color = PanelLight,
+        border = androidx.compose.foundation.BorderStroke(1.dp, ZoraThemeColors.border),
+        modifier = Modifier.height(38.dp)) {
+        Row(Modifier.padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(icon, contentDescription = null, tint = Cyan, modifier = Modifier.size(15.dp))
+            Text(label, color = White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
