@@ -23,11 +23,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
-import kotlin.math.roundToInt
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -406,68 +406,185 @@ private fun ZoraSplashScreen() {
                 text = "ALPHA",
                 color = Color.White,
                 fontSize = 15.sp,
-                @Composable
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 4.sp
+            )
+            Text(
+                text = BuildConfig.VERSION_NAME,
+                color = Color(0xFF91A4B8),
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 2.5.sp
+            )
+        }
+    }
+}
+@Composable
 fun LiquidGlassNavigationBar(
     tabs: List<AppTab>,
     selectedTab: Int,
     onTabSelected: (Int) -> Unit
 ) {
     var draggingTab by remember { mutableIntStateOf(-1) }
-    var dragPosition by remember { mutableStateOf(Offset.Zero) }
+    var dragX by remember { mutableFloatStateOf(0f) }
     var barWidthPx by remember { mutableFloatStateOf(0f) }
-    val bubbleWidthPx = with(LocalDensity.current) { 62.dp.toPx() }
-    Box(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 9.dp)
-        .shadow(22.dp, RoundedCornerShape(27.dp), ambientColor = Cyan.copy(alpha = 0.20f), spotColor = Cyan.copy(alpha = 0.24f))
-        .clip(RoundedCornerShape(27.dp))
-        .background(Brush.linearGradient(if (ZoraThemeColors.isLight) listOf(Color(0xF7FFFFFF), Color(0xF0EAF1F5), Color(0xF7FFFFFF)) else listOf(Color(0xE62A4055), Color(0xE6122235), Color(0xE6293D51))))
-        .border(1.dp, Brush.linearGradient(listOf((if (ZoraThemeColors.isLight) Color(0xFF7890A2) else Color.White).copy(alpha = 0.34f), Cyan.copy(alpha = 0.20f), (if (ZoraThemeColors.isLight) Color(0xFF7890A2) else Color.White).copy(alpha = 0.08f))), RoundedCornerShape(27.dp))
-        .padding(horizontal = 5.dp, vertical = 8.dp).onSizeChanged { barWidthPx = it.width.toFloat() }) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+    val density = LocalDensity.current
+    val bubbleWidthPx = with(density) { 58.dp.toPx() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 13.dp, vertical = 9.dp)
+            .shadow(
+                elevation = 22.dp,
+                shape = RoundedCornerShape(27.dp),
+                ambientColor = Cyan.copy(alpha = 0.20f),
+                spotColor = Cyan.copy(alpha = 0.24f)
+            )
+            .clip(RoundedCornerShape(27.dp))
+            .background(
+                Brush.linearGradient(
+                    colors = if (ZoraThemeColors.isLight) {
+                        listOf(Color(0xF7FFFFFF), Color(0xF0EAF1F5), Color(0xF7FFFFFF))
+                    } else {
+                        listOf(Color(0xE62A4055), Color(0xE6122235), Color(0xE6293D51))
+                    }
+                )
+            )
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    listOf(
+                        (if (ZoraThemeColors.isLight) Color(0xFF7890A2) else Color.White).copy(alpha = 0.34f),
+                        Cyan.copy(alpha = 0.20f),
+                        (if (ZoraThemeColors.isLight) Color(0xFF7890A2) else Color.White).copy(alpha = 0.08f)
+                    )
+                ),
+                shape = RoundedCornerShape(27.dp)
+            )
+            .padding(horizontal = 5.dp, vertical = 8.dp)
+            .onSizeChanged { barWidthPx = it.width.toFloat() }
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
             tabs.forEachIndexed { index, tab ->
                 val selected = selectedTab == index
                 val isDragging = draggingTab == index
-                val iconScale by animateFloatAsState(if (selected || isDragging) 1.16f else 1f, spring(dampingRatio = 0.62f, stiffness = 520f), label = "nav_icon_scale")
-                val tint by animateColorAsState(if (selected || isDragging) (if (ZoraThemeColors.isLight) Color(0xFF142536) else Color.White) else Muted, spring(dampingRatio = 0.82f, stiffness = 650f), label = "nav_icon_tint")
-                val pillColor by animateColorAsState(if (selected && draggingTab == -1) Cyan.copy(alpha = 0.28f) else Color.Transparent, spring(dampingRatio = 0.78f, stiffness = 560f), label = "nav_pill")
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(19.dp)).background(pillColor)
-                    .pointerInput(index, barWidthPx) {
-                        detectDragGesturesAfterLongPress(
-                            onDragStart = { draggingTab = index; dragPosition = Offset((barWidthPx / tabs.size) * (index + 0.5f) - bubbleWidthPx / 2f, 0f) },
-                            onDrag = { change, dragAmount -> change.consume(); dragPosition = Offset((dragPosition.x + dragAmount.x).coerceIn(0f, (barWidthPx - bubbleWidthPx).coerceAtLeast(0f)), 0f) },
-                            onDragEnd = {
-                                if (draggingTab != -1 && barWidthPx > 0f) {
-                                    val centerX = dragPosition.x + bubbleWidthPx / 2f
-                                    onTabSelected((centerX / (barWidthPx / tabs.size)).toInt().coerceIn(tabs.indices))
-                                }; draggingTab = -1
-                            },
-                            onDragCancel = { draggingTab = -1 }
-                        )
-                    }.clickable { if (draggingTab == -1) onTabSelected(index) }.padding(vertical = 7.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Icon(tab.icon, contentDescription = tab.title, tint = tint, modifier = Modifier.size(21.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale })
-                    Text(tab.title, color = if (selected || isDragging) White else Muted, fontSize = 8.sp, fontWeight = if (selected || isDragging) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
-                    Box(Modifier.width(if (selected) 13.dp else 3.dp).height(2.dp).clip(CircleShape).background(if (selected) Cyan else Color.Transparent))
+                val iconScale by animateFloatAsState(
+                    targetValue = if (selected || isDragging) 1.16f else 1f,
+                    animationSpec = spring(dampingRatio = 0.62f, stiffness = 520f),
+                    label = "nav_icon_scale"
+                )
+                val tint by animateColorAsState(
+                    targetValue = if (selected || isDragging) {
+                        if (ZoraThemeColors.isLight) Color(0xFF142536) else Color.White
+                    } else Muted,
+                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 650f),
+                    label = "nav_icon_tint"
+                )
+                val pillColor by animateColorAsState(
+                    targetValue = if (selected && draggingTab == -1) Cyan.copy(alpha = 0.28f) else Color.Transparent,
+                    animationSpec = spring(dampingRatio = 0.78f, stiffness = 560f),
+                    label = "nav_pill"
+                )
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(19.dp))
+                        .background(pillColor)
+                        .pointerInput(index, barWidthPx) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = {
+                                    draggingTab = index
+                                    dragX = ((barWidthPx / tabs.size) * (index + 0.5f) - bubbleWidthPx / 2f)
+                                        .coerceIn(0f, (barWidthPx - bubbleWidthPx).coerceAtLeast(0f))
+                                },
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    dragX = (dragX + dragAmount.x)
+                                        .coerceIn(0f, (barWidthPx - bubbleWidthPx).coerceAtLeast(0f))
+                                },
+                                onDragEnd = {
+                                    if (draggingTab >= 0 && barWidthPx > 0f && tabs.isNotEmpty()) {
+                                        val slotWidth = barWidthPx / tabs.size
+                                        onTabSelected(((dragX + bubbleWidthPx / 2f) / slotWidth).toInt().coerceIn(tabs.indices))
+                                    }
+                                    draggingTab = -1
+                                },
+                                onDragCancel = { draggingTab = -1 }
+                            )
+                        }
+                        .clickable { if (draggingTab == -1) onTabSelected(index) }
+                        .padding(vertical = 7.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = tab.title,
+                        tint = tint,
+                        modifier = Modifier.size(21.dp).graphicsLayer {
+                            scaleX = iconScale
+                            scaleY = iconScale
+                        }
+                    )
+                    Text(
+                        text = tab.title,
+                        color = if (selected || isDragging) White else Muted,
+                        fontSize = 8.sp,
+                        fontWeight = if (selected || isDragging) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(if (selected) 13.dp else 3.dp)
+                            .height(2.dp)
+                            .clip(CircleShape)
+                            .background(if (selected) Cyan else Color.Transparent)
+                    )
                 }
             }
         }
+
         if (draggingTab in tabs.indices) {
             val dragged = tabs[draggingTab]
-            Box(Modifier.offset { IntOffset(dragPosition.x.roundToInt(), 0) }.size(62.dp, 52.dp)
-                .shadow(16.dp, RoundedCornerShape(18.dp), ambientColor = Cyan.copy(alpha = 0.35f))
-                .clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(Color(0xE8A8EFFF), Color(0xD94C9FC5), Color(0xE82B526D))))
-                .border(1.dp, Color.White.copy(alpha = 0.62f), RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
-                Icon(dragged.icon, contentDescription = "Menu sedang digeser", tint = Color.White, modifier = Modifier.size(25.dp))
+            Box(
+                modifier = Modifier
+                    .offset { IntOffset(dragX.roundToInt(), 0) }
+                    .size(58.dp, 52.dp)
+                    .shadow(16.dp, RoundedCornerShape(18.dp), ambientColor = Cyan.copy(alpha = 0.35f))
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color(0xE8A8EFFF), Color(0xD94C9FC5), Color(0xE82B526D))
+                        )
+                    )
+                    .border(1.dp, Color.White.copy(alpha = 0.62f), RoundedCornerShape(18.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = dragged.icon,
+                    contentDescription = "Menu sedang digeser",
+                    tint = Color.White,
+                    modifier = Modifier.size(25.dp)
+                )
             }
         }
-        Box(Modifier.align(Alignment.TopCenter).padding(top = 1.dp).fillMaxWidth(0.42f).height(1.dp).clip(CircleShape).background((if (ZoraThemeColors.isLight) Color(0xFF7890A2) else Color.White).copy(alpha = 0.42f)))
-    }
-}       modifier = Modifier
+
+        Box(
+            modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 1.dp)
                 .fillMaxWidth(0.42f)
                 .height(1.dp)
                 .clip(CircleShape)
-                .background((if (ZoraThemeColors.isLight) Color(0xFF7890A2) else Color.White).copy(alpha = 0.42f))
+                .background(
+                    (if (ZoraThemeColors.isLight) Color(0xFF7890A2) else Color.White).copy(alpha = 0.42f)
+                )
         )
     }
 }
