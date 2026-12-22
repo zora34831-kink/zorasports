@@ -1183,7 +1183,7 @@ fun HomeScreen(
                     Spacer(Modifier.weight(1f))
                     Text("1.6.1", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
                 }
-                Text("Semua tentang\\nsepak bola.", color = White, fontSize = 27.sp,
+                Text("Semua tentang\nsepak bola.", color = White, fontSize = 27.sp,
                     lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
                 Text("Skor, siaran, kompetisi, dan kabar terbaru dalam satu tempat.",
                     color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
