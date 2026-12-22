@@ -253,7 +253,13 @@ private fun AnnouncementNotice() {
                                     .padding(12.dp)
                             ) {
                                 Text(
-                                    current.description.ifBlank {\n                                        "• Beranda mendapat susunan baru dengan akses cepat ke Live, Siaran, dan Liga.\\n\\n" +\n                                        "• Kartu pertandingan diperbarui agar nama tim, skor, dan status lebih mudah dibaca.\\n\\n" +\n                                        "• Halaman Live, Siaran, Liga, dan Market dirapikan.\\n\\n" +\n                                        "• Navigasi Liquid Glass dan interaksi gelembung saat ditahan disempurnakan.\\n\\n" +\n                                        "• Perbaikan tampilan dan stabilitas aplikasi."\n                                    },
+                                    current.description.ifBlank {
+                                        "• Beranda mendapat susunan baru dengan akses cepat ke Live, Siaran, dan Liga.\n\n" +
+                                        "• Kartu pertandingan diperbarui agar nama tim, skor, dan status lebih mudah dibaca.\n\n" +
+                                        "• Halaman Live, Siaran, Liga, dan Market dirapikan.\n\n" +
+                                        "• Navigasi Liquid Glass dan interaksi gelembung saat ditahan disempurnakan.\n\n" +
+                                        "• Perbaikan tampilan dan stabilitas aplikasi."
+                                    },
                                     color = body,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
