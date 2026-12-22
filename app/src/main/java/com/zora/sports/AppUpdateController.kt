@@ -236,7 +236,7 @@ private fun AnnouncementNotice() {
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Pembaruan tampilan Beranda, kartu pertandingan, dan informasi rilis ZORASPORTS.",
+                            "News hadir dengan berita sepak bola, transfer pemain, serta informasi klub dan kompetisi.",
                             color = body,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -251,11 +251,11 @@ private fun AnnouncementNotice() {
                                     .padding(12.dp)
                             ) {
                                 Text(
-                                    "• Beranda mendapat susunan baru dengan akses cepat ke Live, Siaran, dan Liga.\n\n" +
-                                        "• Kartu pertandingan diperbarui agar nama tim, skor, dan status lebih mudah dibaca.\n\n" +
-                                        "• Navigasi Liquid Glass tetap mendukung tekan-tahan untuk memunculkan gelembung, lalu geser ke tab tujuan.\n\n" +
-                                        "• Popup pembaruan menampilkan ringkasan dan rincian perubahan melalui Selengkapnya.\n\n" +
-                                        "• Pembaruan versi aplikasi ke 1.6.1.",
+                                    "• Market diganti menjadi News pada navigasi utama.\n\n" +
+                                        "• Berita Bola menampilkan artikel sepak bola terbaru.\n\n" +
+                                        "• Transfer Pemain memuat kabar transfer dan rumor, dengan penanda bahwa rumor bukan konfirmasi resmi.\n\n" +
+                                        "• Klub & Kompetisi menampilkan klasemen dan posisi klub di kompetisi pilihan.\n\n" +
+                                        "• Pembaruan versi aplikasi ke 1.6.2.",
                                     color = body,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
