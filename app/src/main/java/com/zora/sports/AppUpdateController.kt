@@ -236,9 +236,7 @@ private fun AnnouncementNotice() {
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            current.information.ifBlank {
-                                "Tampilan baru, skor lebih mudah dibaca, dan navigasi yang disempurnakan."
-                            },
+                            "Tampilan baru, skor lebih mudah dibaca, dan navigasi yang disempurnakan.",
                             color = body,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -253,13 +251,11 @@ private fun AnnouncementNotice() {
                                     .padding(12.dp)
                             ) {
                                 Text(
-                                    current.description.ifBlank {
-                                        "• Beranda mendapat susunan baru dengan akses cepat ke Live, Siaran, dan Liga.\n\n" +
+                                    "• Beranda mendapat susunan baru dengan akses cepat ke Live, Siaran, dan Liga.\n\n" +
                                         "• Kartu pertandingan diperbarui agar nama tim, skor, dan status lebih mudah dibaca.\n\n" +
                                         "• Halaman Live, Siaran, Liga, dan Market dirapikan.\n\n" +
                                         "• Navigasi Liquid Glass dan interaksi gelembung saat ditahan disempurnakan.\n\n" +
-                                        "• Perbaikan tampilan dan stabilitas aplikasi."
-                                    },
+                                        "• Perbaikan tampilan dan stabilitas aplikasi.",
                                     color = body,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
