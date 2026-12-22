@@ -426,7 +426,7 @@ fun LiquidGlassNavigationBar(
             .fillMaxWidth()
             .padding(horizontal = 13.dp, vertical = 9.dp)
             .shadow(
-                elevation = 22.dp,
+                elevation = 14.dp,
                 shape = RoundedCornerShape(27.dp),
                 ambientColor = Cyan.copy(alpha = 0.20f),
                 spotColor = Cyan.copy(alpha = 0.24f)
@@ -435,9 +435,9 @@ fun LiquidGlassNavigationBar(
             .background(
                 Brush.linearGradient(
                     colors = if (ZoraThemeColors.isLight) {
-                        listOf(Color(0xF7FFFFFF), Color(0xF0EAF1F5), Color(0xF7FFFFFF))
+                        listOf(Color(0xF9FFFFFF), Color(0xF3F3F7FA), Color(0xF9FFFFFF))
                     } else {
-                        listOf(Color(0xE62A4055), Color(0xE6122235), Color(0xE6293D51))
+                        listOf(Color(0xF21B3043), Color(0xF2112435), Color(0xF21B3043))
                     }
                 )
             )
@@ -545,22 +545,18 @@ fun LiquidGlassNavigationBar(
             Box(
                 modifier = Modifier
                     .offset { IntOffset(dragX.roundToInt(), 0) }
-                    .size(58.dp, 52.dp)
-                    .shadow(16.dp, RoundedCornerShape(18.dp), ambientColor = Cyan.copy(alpha = 0.35f))
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color(0xE8A8EFFF), Color(0xD94C9FC5), Color(0xE82B526D))
-                        )
-                    )
-                    .border(1.dp, Color.White.copy(alpha = 0.62f), RoundedCornerShape(18.dp)),
+                    .size(56.dp)
+                    .shadow(14.dp, CircleShape, ambientColor = Cyan.copy(alpha = 0.18f))
+                    .clip(CircleShape)
+                    .background(if (ZoraThemeColors.isLight) Color(0xF2FFFFFF) else Color(0xF2254058))
+                    .border(1.dp, Color.White.copy(alpha = 0.42f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = dragged.icon,
                     contentDescription = "Menu sedang digeser",
-                    tint = Color.White,
-                    modifier = Modifier.size(25.dp)
+                    tint = if (ZoraThemeColors.isLight) Color(0xFF087F9A) else Color.White,
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }
@@ -1165,7 +1161,7 @@ fun HomeScreen(
     LazyColumn(
         modifier = modifier.fillMaxSize().background(Navy),
         contentPadding = PaddingValues(horizontal = 17.dp, vertical = 15.dp),
-        verticalArrangement = Arrangement.spacedBy(19.dp)
+        verticalArrangement = Arrangement.spacedBy(15.dp)
     ) {
         item {
             Header(
@@ -1184,17 +1180,17 @@ fun HomeScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
-                        "MATCH CENTER",
+                        "PERTANDINGAN",
                         color = Cyan,
-                        fontSize = 9.sp,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.8.sp
+                        letterSpacing = 1.1.sp
                     )
                     Text(
-                        "Pertandingan pilihan",
+                        "Hari ini",
                         color = White,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
                 Surface(
@@ -1206,7 +1202,7 @@ fun HomeScreen(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("SEMUA", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text("LIHAT LIVE", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         Icon(Icons.Default.ChevronRight, null, tint = Cyan, modifier = Modifier.size(15.dp))
                     }
                 }
