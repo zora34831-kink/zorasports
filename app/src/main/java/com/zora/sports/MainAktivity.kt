@@ -206,7 +206,6 @@ fun ZoraSportsApp() {
         AppTab("Beranda", Icons.Default.Home),
         AppTab("Live", Icons.Default.SportsSoccer),
         AppTab("Siaran", Icons.Default.PlayCircle),
-        AppTab("Jadwal", Icons.Default.CalendarMonth),
         AppTab("Liga", Icons.Default.EmojiEvents),
         AppTab("Market", Icons.Default.Store)
     )
@@ -332,17 +331,8 @@ fun ZoraSportsApp() {
                             modifier = pageModifier
                         )
 
-                        3 -> MatchPage(
-                            title = "JADWAL PERTANDINGAN",
-                            description =
-                                "Semua pertandingan hari ini.",
-                            modifier = pageModifier,
-                            matchLimit = null,
-                            enableSearch = true
-                        )
-
-                        4 -> LeaguePage(modifier = pageModifier)
-                        5 -> TransferCenterPage(modifier = pageModifier)
+                        3 -> LeaguePage(modifier = pageModifier)
+                        4 -> TransferCenterPage(modifier = pageModifier)
                     }
                 }
             }
