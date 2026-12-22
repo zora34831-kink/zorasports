@@ -237,13 +237,13 @@ private fun AnnouncementNotice() {
                         )
                         Text(
                             current.information.ifBlank {
-                                "ZORASPORTS versi ${current.versionName} membawa sejumlah pembaruan."
+                                "Tampilan baru, skor lebih mudah dibaca, dan navigasi yang disempurnakan."
                             },
                             color = body,
                             style = MaterialTheme.typography.bodyMedium
                         )
 
-                        if (expanded && current.description.isNotBlank()) {
+                        if (expanded) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -253,14 +253,14 @@ private fun AnnouncementNotice() {
                                     .padding(12.dp)
                             ) {
                                 Text(
-                                    current.description,
+                                    current.description.ifBlank {\n                                        "• Beranda mendapat susunan baru dengan akses cepat ke Live, Siaran, dan Liga.\\n\\n" +\n                                        "• Kartu pertandingan diperbarui agar nama tim, skor, dan status lebih mudah dibaca.\\n\\n" +\n                                        "• Halaman Live, Siaran, Liga, dan Market dirapikan.\\n\\n" +\n                                        "• Navigasi Liquid Glass dan interaksi gelembung saat ditahan disempurnakan.\\n\\n" +\n                                        "• Perbaikan tampilan dan stabilitas aplikasi."\n                                    },
                                     color = body,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             }
                         }
 
-                        if (current.description.isNotBlank()) {
+                        if (true) {
                             Text(
                                 if (expanded) "Lebih sedikit  ▲" else "Selengkapnya  ▼",
                                 color = if (isLight) Color(0xFF087F9A) else accent,
