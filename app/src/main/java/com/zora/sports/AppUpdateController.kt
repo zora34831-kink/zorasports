@@ -157,18 +157,42 @@ private fun AnnouncementNotice() {
         }.getOrDefault("Versi terpasang")
     }
     var announcement by remember { mutableStateOf<PublicAnnouncement?>(null) }
+    var release by remember { mutableStateOf<PublicAppRelease?>(null) }
     var shownAt by remember { mutableStateOf(0L) }
     var expanded by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
-        val listener = PublicAnnouncementSource.listen(
+        val announcementListener = PublicAnnouncementSource.listen(
             onData = { announcement = it },
             onError = { /* Keep the update notice hidden if Firebase is unavailable. */ }
         )
-        onDispose { PublicAnnouncementSource.remove(listener) }
+        val releaseListener = PublicAppReleaseSource.listen(
+            onData = { release = it },
+            onError = { /* The announcement source remains available as fallback. */ }
+        )
+        onDispose {
+            PublicAnnouncementSource.remove(announcementListener)
+            PublicAppReleaseSource.remove(releaseListener)
+        }
     }
 
-    val current = announcement
+    val releaseNotice = release?.takeIf {
+        it.versionCode > installedVersionCode && it.apkUrl.isNotBlank()
+    }?.let {
+        PublicAnnouncement(
+            information = "PEMBARUAN ZORASPORTS " + it.versionName + " TERSEDIA",
+            description = it.notes,
+            link = it.apkUrl,
+            versionName = it.versionName,
+            minimumVersionCode = it.versionCode,
+            updatedAt = it.updatedAt,
+            published = true,
+            popupEnabled = true
+        )
+    }
+    val current = announcement?.takeIf {
+        it.published && it.popupEnabled && it.minimumVersionCode > installedVersionCode
+    } ?: releaseNotice
     val needsUpdate = current != null && current.published &&
         current.minimumVersionCode > installedVersionCode
 
@@ -236,7 +260,9 @@ private fun AnnouncementNotice() {
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "News hadir dengan berita sepak bola, transfer pemain, serta informasi klub dan kompetisi.",
+                            current.description.ifBlank {
+                                "Pembaruan ZORASPORTS " + current.versionName + " sudah tersedia."
+                            },
                             color = body,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -251,11 +277,9 @@ private fun AnnouncementNotice() {
                                     .padding(12.dp)
                             ) {
                                 Text(
-                                    "• Market diganti menjadi News pada navigasi utama.\n\n" +
-                                        "• Berita Bola menampilkan artikel sepak bola terbaru.\n\n" +
-                                        "• Transfer Pemain memuat kabar transfer dan rumor, dengan penanda bahwa rumor bukan konfirmasi resmi.\n\n" +
-                                        "• Klub & Kompetisi menampilkan klasemen dan posisi klub di kompetisi pilihan.\n\n" +
-                                        "• Pembaruan versi aplikasi ke 1.6.2.",
+                                    current.description.ifBlank {
+                                        "Pembaruan versi aplikasi ke " + current.versionName + "."
+                                    },
                                     color = body,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
