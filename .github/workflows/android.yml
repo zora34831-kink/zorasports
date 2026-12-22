@@ -180,12 +180,25 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Read App Version
+        id: app_version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION_CODE="$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\\1/p' app/build.gradle.kts | head -n 1)"
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\\1/p' app/build.gradle.kts | head -n 1)"
+          test -n "$VERSION_CODE"
+          test -n "$VERSION_NAME"
+          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "Release version: $VERSION_NAME ($VERSION_CODE)"
+
       - name: Publish GitHub App Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.6.2
+          tag_name: v${{ steps.app_version.outputs.name }}
           target_commitish: main
-          name: ZORASPORTS 1.6.2
+          name: ZORASPORTS ${{ steps.app_version.outputs.name }}
           body: |
             ## Apa yang baru?
             - Market diganti menjadi News pada navigasi utama.
@@ -196,3 +209,63 @@ jobs:
             admin/build/outputs/apk/debug/admin-debug.apk
           fail_on_unmatched_files: true
           make_latest: true
+
+      - name: Publish Update Notice to Firebase
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          VERSION_CODE: ${{ steps.app_version.outputs.code }}
+          VERSION_NAME: ${{ steps.app_version.outputs.name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_NOTES: |
+            Market diganti menjadi News pada navigasi utama.
+            News menyediakan Berita Bola, Transfer Pemain, serta Klub & Kompetisi.
+            Halaman Klub & Kompetisi menampilkan klasemen dan posisi klub pada kompetisi pilihan.
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
+            echo "ERROR: GitHub Secret FIREBASE_SERVICE_ACCOUNT_JSON belum diatur."
+            exit 1
+          fi
+          npm install --no-save firebase-admin
+          node <<'NODE'
+          const admin = require("firebase-admin");
+          const credentialJson = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+          admin.initializeApp({
+            credential: admin.credential.cert(credentialJson),
+            databaseURL: "https://zorasports-cf452-default-rtdb.asia-southeast1.firebasedatabase.app/"
+          });
+          const versionCode = Number(process.env.VERSION_CODE);
+          const versionName = process.env.VERSION_NAME;
+          const updatedAt = Date.now();
+          const apkUrl = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/v${versionName}/app-debug.apk`;
+          const notes = process.env.RELEASE_NOTES.trim();
+          const payload = {
+            information: `PEMBARUAN ZORASPORTS ${versionName} TERSEDIA`,
+            description: notes,
+            link: apkUrl,
+            versionName,
+            minimumVersionCode: versionCode,
+            updatedAt,
+            published: true,
+            popupEnabled: true
+          };
+          admin.database().ref().update({
+            announcement: payload,
+            appRelease: {
+              versionCode,
+              versionName,
+              apkUrl,
+              notes,
+              updatedAt,
+              minimumVersionCode: versionCode
+            }
+          }).then(() => {
+            console.log(`Firebase update notice published for ZORASPORTS ${versionName}.`);
+            return admin.app().delete();
+          }).catch(async error => {
+            console.error("Failed to publish Firebase update notice:", error.message);
+            await admin.app().delete();
+            process.exit(1);
+          });
+          NODE
