@@ -241,7 +241,6 @@ fun ApiMatchCard(match: FixtureItem) {
     val status = fixture.status?.short ?: "NS"
     val elapsed = fixture.status?.elapsed
     var showLineups by remember(fixture.id) { mutableStateOf(false) }
-
     val isLive = status in listOf("1H", "HT", "2H", "ET", "BT", "P", "LIVE")
     val statusLabel = when (status) {
         "NS" -> "Belum dimulai"
@@ -259,78 +258,74 @@ fun ApiMatchCard(match: FixtureItem) {
         "TBD" -> "Waktu belum ditentukan"
         else -> status
     }
-
     Column(
-        modifier = Modifier.fillMaxWidth().animateContentSize().clip(RoundedCornerShape(16.dp))
+        modifier = Modifier.fillMaxWidth().animateContentSize().clip(RoundedCornerShape(15.dp))
             .background(ZoraThemeColors.panel)
-            .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(16.dp))
-            .padding(14.dp)
+            .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(15.dp))
+            .padding(horizontal = 14.dp, vertical = 13.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                AsyncImage(model = league.logo, contentDescription = null,
-                    modifier = Modifier.size(17.dp), contentScale = ContentScale.Fit)
-                Text(league.name ?: "Kompetisi", color = ZoraThemeColors.muted,
-                    fontSize = 9.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            }
-            Surface(
-                color = if (isLive) Color(0xFF8B4148).copy(alpha = 0.18f)
-                else ZoraThemeColors.panelLight.copy(alpha = 0.75f),
-                shape = RoundedCornerShape(8.dp)
-            ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AsyncImage(model = league.logo, contentDescription = null,
+                modifier = Modifier.size(16.dp), contentScale = ContentScale.Fit)
+            Spacer(Modifier.width(7.dp))
+            Text(league.name ?: "Kompetisi", color = ZoraThemeColors.muted,
+                fontSize = 9.sp, fontWeight = FontWeight.SemiBold,
+                maxLines = 1, modifier = Modifier.weight(1f))
+            Surface(color = if (isLive) Color(0xFF5B252D) else ZoraThemeColors.panelLight,
+                shape = RoundedCornerShape(6.dp)) {
                 Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    if (isLive) Box(Modifier.size(5.dp).clip(CircleShape).background(Color(0xFFC8797D)))
+                    if (isLive) Box(Modifier.size(5.dp).clip(CircleShape).background(Color(0xFFFF737D)))
                     Text(if (isLive) "LIVE" else statusLabel.uppercase(),
-                        color = if (isLive) Color(0xFFC8797D) else ZoraThemeColors.muted,
-                        fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.4.sp)
+                        color = if (isLive) Color(0xFFFFA0A6) else ZoraThemeColors.muted,
+                        fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.35.sp)
                 }
             }
         }
-
-        Spacer(Modifier.height(17.dp))
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
+        Spacer(Modifier.height(15.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 TeamBadge(homeTeam?.logo, homeTeam?.name ?: "Kandang")
                 Text(homeTeam?.name ?: "Kandang", color = ZoraThemeColors.text,
-                    fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, lineHeight = 13.sp)
+                    fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
+                    maxLines = 2, lineHeight = 13.sp, textAlign = TextAlign.Center)
             }
-            Column(modifier = Modifier.padding(horizontal = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("${goals?.home ?: "–"}  :  ${goals?.away ?: "–"}",
-                    color = ZoraThemeColors.text, fontSize = 22.sp,
-                    fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
+            Column(Modifier.width(100.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("\${goals?.home ?: "–"} : \${goals?.away ?: "–"}",
+                    color = ZoraThemeColors.text, fontSize = 24.sp,
+                    fontWeight = FontWeight.ExtraBold, letterSpacing = 0.3.sp)
                 Text(when {
-                    isLive && elapsed != null -> "$elapsed′"
+                    isLive && elapsed != null -> "\$elapsed′"
                     isLive -> "BERLANGSUNG"
                     else -> statusLabel.uppercase()
-                }, color = if (isLive) Color(0xFFC8797D) else ZoraThemeColors.muted,
-                    fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+                }, color = if (isLive) Color(0xFFFF858D) else ZoraThemeColors.muted,
+                    fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.35.sp)
             }
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 TeamBadge(awayTeam?.logo, awayTeam?.name ?: "Tandang")
                 Text(awayTeam?.name ?: "Tandang", color = ZoraThemeColors.text,
-                    fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, lineHeight = 13.sp)
+                    fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
+                    maxLines = 2, lineHeight = 13.sp, textAlign = TextAlign.Center)
             }
         }
-
-        Spacer(Modifier.height(13.dp))
-        HorizontalDivider(color = ZoraThemeColors.border.copy(alpha = 0.62f))
-        TextButton(onClick = { showLineups = true }, enabled = fixture.id != null,
-            modifier = Modifier.align(Alignment.End)) {
-            Text("SUSUNAN PEMAIN", color = ZoraThemeColors.accent,
-                fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+        Spacer(Modifier.height(12.dp))
+        HorizontalDivider(color = ZoraThemeColors.border)
+        Row(Modifier.fillMaxWidth().padding(top = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("DETAIL PERTANDINGAN", color = ZoraThemeColors.muted, fontSize = 8.sp,
+                fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, modifier = Modifier.weight(1f))
+            TextButton(onClick = { showLineups = true }, enabled = fixture.id != null,
+                contentPadding = PaddingValues(horizontal = 5.dp, vertical = 3.dp)) {
+                Text("SUSUNAN PEMAIN", color = ZoraThemeColors.accent,
+                    fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                Icon(Icons.Default.ChevronRight, null, tint = ZoraThemeColors.accent,
+                    modifier = Modifier.size(13.dp))
+            }
         }
     }
-
     if (showLineups && fixture.id != null) {
         LineupDialog(fixtureId = fixture.id, onDismiss = { showLineups = false })
     }
