@@ -271,7 +271,6 @@ private fun AnnouncementNotice() {
                                     .background(panelInner)
                                     .padding(horizontal = 10.dp, vertical = 7.dp)
                                     .clickable { expanded = !expanded }
-                                    }
                             )
                         }
                     }
