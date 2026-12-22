@@ -9,7 +9,7 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -179,3 +179,21 @@ jobs:
             admin/build/outputs/apk/debug/admin-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish GitHub App Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.6.1
+          target_commitish: main
+          name: ZORASPORTS 1.6.1
+          body: |
+            ## Apa yang baru?
+            - Beranda diperbarui dengan akses cepat ke Live, Siaran, dan Liga.
+            - Kartu pertandingan dirapikan agar nama tim, skor, dan status lebih mudah dibaca.
+            - Navigasi Liquid Glass mendukung tekan-tahan untuk menampilkan gelembung dan geser ke tab tujuan.
+            - Popup pembaruan menampilkan ringkasan dan rincian melalui Selengkapnya.
+          files: |
+            app/build/outputs/apk/debug/app-debug.apk
+            admin/build/outputs/apk/debug/admin-debug.apk
+          fail_on_unmatched_files: true
+          make_latest: true
