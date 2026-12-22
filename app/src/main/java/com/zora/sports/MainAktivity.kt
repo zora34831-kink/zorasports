@@ -207,7 +207,7 @@ fun ZoraSportsApp() {
         AppTab("Live", Icons.Default.SportsSoccer),
         AppTab("Siaran", Icons.Default.PlayCircle),
         AppTab("Liga", Icons.Default.EmojiEvents),
-        AppTab("Market", Icons.Default.Store)
+        AppTab("News", Icons.Default.Newspaper)
     )
 
     MaterialTheme(
