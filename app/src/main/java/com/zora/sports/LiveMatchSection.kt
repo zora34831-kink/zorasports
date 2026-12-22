@@ -92,12 +92,9 @@ fun LiveMatchSection(
 
         Row(
             modifier = Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(Brush.linearGradient(listOf(
-                    ZoraThemeColors.panelLight.copy(alpha = 0.88f),
-                    ZoraThemeColors.panel.copy(alpha = 0.96f)
-                )))
-                .border(1.dp, ZoraThemeColors.border.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(14.dp))
+                .background(ZoraThemeColors.panel)
+                .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(14.dp))
                 .padding(5.dp),
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
@@ -264,18 +261,10 @@ fun ApiMatchCard(match: FixtureItem) {
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth().animateContentSize().clip(RoundedCornerShape(22.dp))
-            .background(Brush.linearGradient(listOf(
-                ZoraThemeColors.panelLight.copy(alpha = 0.84f),
-                ZoraThemeColors.panel.copy(alpha = 0.96f),
-                ZoraThemeColors.panel.copy(alpha = 0.98f)
-            )))
-            .border(1.dp, Brush.linearGradient(listOf(
-                Color.White.copy(alpha = if (ZoraThemeColors.isLight) 0.9f else 0.12f),
-                ZoraThemeColors.border.copy(alpha = 0.85f),
-                Color.White.copy(alpha = 0.025f)
-            )), RoundedCornerShape(22.dp))
-            .padding(15.dp)
+        modifier = Modifier.fillMaxWidth().animateContentSize().clip(RoundedCornerShape(16.dp))
+            .background(ZoraThemeColors.panel)
+            .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(16.dp))
+            .padding(14.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -350,17 +339,17 @@ fun ApiMatchCard(match: FixtureItem) {
 @Composable
 private fun TeamBadge(logo: String?, teamName: String) {
     Box(
-        modifier = Modifier.size(43.dp).clip(RoundedCornerShape(15.dp))
-            .background(ZoraThemeColors.panelLight.copy(alpha = 0.75f))
-            .border(1.dp, ZoraThemeColors.border.copy(alpha = 0.7f), RoundedCornerShape(15.dp)),
+        modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
+            .background(ZoraThemeColors.panelLight)
+            .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center
     ) {
         if (!logo.isNullOrBlank()) {
             AsyncImage(model = logo, contentDescription = "$teamName logo",
-                modifier = Modifier.size(31.dp), contentScale = ContentScale.Fit)
+                modifier = Modifier.size(29.dp), contentScale = ContentScale.Fit)
         } else {
             Icon(Icons.Default.SportsSoccer, contentDescription = null,
-                tint = ZoraThemeColors.muted, modifier = Modifier.size(22.dp))
+                tint = ZoraThemeColors.muted, modifier = Modifier.size(20.dp))
         }
     }
 }
