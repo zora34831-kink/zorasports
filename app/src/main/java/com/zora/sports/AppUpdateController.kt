@@ -67,7 +67,8 @@ private data class PublicAppRelease(
     val versionName: String = "",
     val apkUrl: String = "",
     val notes: String = "",
-    val minimumVersionCode: Long = 0L
+    val minimumVersionCode: Long = 0L,
+    val updatedAt: Long = 0L
 )
 
 private object PublicAppReleaseSource {
