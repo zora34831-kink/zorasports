@@ -10,6 +10,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +49,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -268,11 +270,7 @@ private fun AnnouncementNotice() {
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(panelInner)
                                     .padding(horizontal = 10.dp, vertical = 7.dp)
-                                    .then(Modifier)
-                                    .run {
-                                        androidx.compose.ui.Modifier.clickable {
-                                            expanded = !expanded
-                                        }
+                                    .clickable { expanded = !expanded }
                                     }
                             )
                         }
@@ -398,7 +396,7 @@ private fun AnnouncementNotice() {
 @Composable
 fun UpdateAwareStreamScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val uriHandler = LocalUriHandler.current
     val isLight = ZoraThemeColors.isLight
     val pageTop = if (isLight) Color(0xFFF5F8FB) else Color(0xFF0A1A2A)
     val pageBottom = if (isLight) Color(0xFFE6EEF5) else Color(0xFF142D43)
@@ -501,7 +499,7 @@ fun UpdateAwareStreamScreen(modifier: Modifier = Modifier) {
                         Text(update.description, color = mutedText, textAlign = TextAlign.Center)
                     }
                     Button(
-                        onClick = { androidx.compose.ui.platform.LocalUriHandler.current.openUri(update.link) },
+                        onClick = { uriHandler.openUri(update.link) },
                         enabled = update.link.startsWith("https://") || update.link.startsWith("http://"),
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(vertical = 15.dp),
