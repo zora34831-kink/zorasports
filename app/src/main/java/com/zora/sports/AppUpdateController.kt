@@ -236,7 +236,7 @@ private fun AnnouncementNotice() {
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Tampilan baru, skor lebih mudah dibaca, dan navigasi yang disempurnakan.",
+                            "Pembaruan tampilan Beranda, kartu pertandingan, dan informasi rilis ZORASPORTS.",
                             color = body,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -253,9 +253,9 @@ private fun AnnouncementNotice() {
                                 Text(
                                     "• Beranda mendapat susunan baru dengan akses cepat ke Live, Siaran, dan Liga.\n\n" +
                                         "• Kartu pertandingan diperbarui agar nama tim, skor, dan status lebih mudah dibaca.\n\n" +
-                                        "• Halaman Live, Siaran, Liga, dan Market dirapikan.\n\n" +
-                                        "• Navigasi Liquid Glass dan interaksi gelembung saat ditahan disempurnakan.\n\n" +
-                                        "• Perbaikan tampilan dan stabilitas aplikasi.",
+                                        "• Navigasi Liquid Glass tetap mendukung tekan-tahan untuk memunculkan gelembung, lalu geser ke tab tujuan.\n\n" +
+                                        "• Popup pembaruan menampilkan ringkasan dan rincian perubahan melalui Selengkapnya.\n\n" +
+                                        "• Pembaruan versi aplikasi ke 1.6.1.",
                                     color = body,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
