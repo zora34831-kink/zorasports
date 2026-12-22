@@ -1,5 +1,14 @@
 package com.zora.sports
 
+import android.app.DownloadManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -10,8 +19,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -20,6 +33,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -29,13 +43,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.pm.PackageInfoCompat
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
@@ -82,7 +100,6 @@ fun AppUpdateNotice() {
     AnnouncementNotice()
 }
 
-
 private data class PublicAnnouncement(
     val information: String = "",
     val description: String = "",
@@ -107,6 +124,7 @@ private object PublicAnnouncementSource {
             override fun onDataChange(snapshot: DataSnapshot) {
                 onData(snapshot.getValue(PublicAnnouncement::class.java))
             }
+
             override fun onCancelled(error: DatabaseError) {
                 onError()
             }
@@ -122,76 +140,265 @@ private object PublicAnnouncementSource {
 
 @Composable
 private fun AnnouncementNotice() {
-    val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val isLight = ZoraThemeColors.isLight
-    val dialogBackground = if (isLight) Color.White else Color(0xFF14283B)
-    val dialogTitle = if (isLight) Color(0xFF142536) else Color.White
-    val dialogText = if (isLight) Color(0xFF24394B) else Color(0xFFEAF2F9)
-    val dialogMuted = if (isLight) Color(0xFF647789) else Color(0xFFB8C8D8)
-    val installedVersion = remember {
+    val installedVersionCode = remember {
         runCatching {
             PackageInfoCompat.getLongVersionCode(
                 context.packageManager.getPackageInfo(context.packageName, 0)
             )
         }.getOrDefault(0L)
     }
+    val installedVersionName = remember {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "Versi terpasang"
+        }.getOrDefault("Versi terpasang")
+    }
     var announcement by remember { mutableStateOf<PublicAnnouncement?>(null) }
     var shownAt by remember { mutableStateOf(0L) }
+    var expanded by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val listener = PublicAnnouncementSource.listen(
             onData = { announcement = it },
-            onError = { /* Informational popup can safely remain hidden if unavailable. */ }
+            onError = { /* Keep the update notice hidden if Firebase is unavailable. */ }
         )
         onDispose { PublicAnnouncementSource.remove(listener) }
     }
 
     val current = announcement
     val needsUpdate = current != null && current.published &&
-        current.minimumVersionCode > installedVersion
+        current.minimumVersionCode > installedVersionCode
+
     if (current != null && current.published && current.popupEnabled &&
-        needsUpdate && current.updatedAt > shownAt) {
-        AlertDialog(
+        needsUpdate && current.updatedAt > shownAt
+    ) {
+        val panel = if (isLight) Color(0xFFF8FBFE) else Color(0xFF142A40)
+        val panelInner = if (isLight) Color(0xFFEAF2F8) else Color(0xFF0D2033)
+        val title = if (isLight) Color(0xFF142536) else Color.White
+        val body = if (isLight) Color(0xFF30475A) else Color(0xFFDCEAF5)
+        val muted = if (isLight) Color(0xFF63798B) else Color(0xFFAFC2D3)
+        val accent = Color(0xFF79D9F4)
+        val outline = if (isLight) Color(0xFFCBDCE8) else Color(0xFF54718A)
+
+        Dialog(
             onDismissRequest = { shownAt = current.updatedAt },
-            containerColor = dialogBackground,
-            title = {
-                Text("INFORMASI!", color = dialogTitle, fontWeight = FontWeight.Bold)
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text(current.information, color = dialogText)
-                    if (current.description.isNotBlank()) {
-                        Text(current.description, color = dialogMuted)
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = true
+            )
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth(0.91f)
+                    .border(1.dp, outline.copy(alpha = 0.75f), RoundedCornerShape(28.dp)),
+                shape = RoundedCornerShape(28.dp),
+                color = panel,
+                tonalElevation = 10.dp,
+                shadowElevation = 18.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(13.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_zorasports_logo),
+                        contentDescription = "Logo ZORASPORTS",
+                        modifier = Modifier
+                            .size(76.dp)
+                            .clip(RoundedCornerShape(20.dp)),
+                        contentScale = ContentScale.Fit
+                    )
+                    Text(
+                        "ZORASPORTS",
+                        color = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        "PEMBARUAN TERSEDIA",
+                        color = if (isLight) Color(0xFF087F9A) else accent,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            "Apa yang baru?",
+                            color = title,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            current.information.ifBlank {
+                                "ZORASPORTS versi ${current.versionName} membawa sejumlah pembaruan."
+                            },
+                            color = body,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+
+                        if (expanded && current.description.isNotBlank()) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 190.dp)
+                                    .verticalScroll(rememberScrollState())
+                                    .background(panelInner, RoundedCornerShape(14.dp))
+                                    .padding(12.dp)
+                            ) {
+                                Text(
+                                    current.description,
+                                    color = body,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+
+                        if (current.description.isNotBlank()) {
+                            Text(
+                                if (expanded) "Lebih sedikit  ▲" else "Selengkapnya  ▼",
+                                color = if (isLight) Color(0xFF087F9A) else accent,
+                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(panelInner)
+                                    .padding(horizontal = 10.dp, vertical = 7.dp)
+                                    .then(Modifier)
+                                    .run {
+                                        androidx.compose.ui.Modifier.clickable {
+                                            expanded = !expanded
+                                        }
+                                    }
+                            )
+                        }
                     }
-                }
-            },
-            confirmButton = {
-                if (current.link.isNotBlank()) {
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = panelInner
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(vertical = 11.dp, horizontal = 14.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text("VERSI APLIKASI", color = muted, style = MaterialTheme.typography.labelSmall)
+                            Text(
+                                "$installedVersionName   →   ${current.versionName}",
+                                color = title,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                val intent = Intent(
+                                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    Uri.parse("package:${context.packageName}")
+                                )
+                                runCatching { context.startActivity(intent) }
+                                    .onFailure {
+                                        Toast.makeText(context, "Pengaturan izin tidak dapat dibuka.", Toast.LENGTH_SHORT).show()
+                                    }
+                            } else {
+                                runCatching {
+                                    context.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(vertical = 13.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                            contentColor = if (isLight) Color(0xFF087F9A) else Color(0xFFB9EDFF)
+                        )
+                    ) {
+                        Text("Izinkan Pembaruan", fontWeight = FontWeight.Bold)
+                    }
+
                     Button(
                         onClick = {
-                            shownAt = current.updatedAt
-                            uriHandler.openUri(current.link)
+                            val url = current.link.trim()
+                            if (!url.startsWith("https://") && !url.startsWith("http://")) {
+                                Toast.makeText(context, "Link APK belum tersedia.", Toast.LENGTH_SHORT).show()
+                            } else if (
+                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                                !context.packageManager.canRequestPackageInstalls()
+                            ) {
+                                Toast.makeText(context, "Izinkan pemasangan dari aplikasi ini terlebih dahulu.", Toast.LENGTH_LONG).show()
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(
+                                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                            Uri.parse("package:${context.packageName}")
+                                        )
+                                    )
+                                }
+                            } else {
+                                runCatching {
+                                    val request = DownloadManager.Request(Uri.parse(url))
+                                        .setTitle("Pembaruan ZORASPORTS ${current.versionName}")
+                                        .setDescription("Mengunduh APK pembaruan")
+                                        .setMimeType("application/vnd.android.package-archive")
+                                        .setAllowedOverMetered(true)
+                                        .setAllowedOverRoaming(false)
+                                        .setNotificationVisibility(
+                                            DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                                        )
+                                        .setDestinationInExternalPublicDir(
+                                            Environment.DIRECTORY_DOWNLOADS,
+                                            "ZORASPORTS-${current.versionName}.apk"
+                                        )
+                                    val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                                    manager.enqueue(request)
+                                    Toast.makeText(context, "Unduhan pembaruan dimulai.", Toast.LENGTH_SHORT).show()
+                                    shownAt = current.updatedAt
+                                }.onFailure {
+                                    Toast.makeText(
+                                        context,
+                                        it.localizedMessage ?: "Unduhan gagal dimulai.",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2D83C6))
-                    ) { Text("KLIK LINK DI BAWAH") }
-                } else {
-                    Button(onClick = { shownAt = current.updatedAt }) { Text("TUTUP") }
-                }
-            },
-            dismissButton = {
-                if (current.link.isNotBlank()) {
-                    OutlinedButton(onClick = { shownAt = current.updatedAt }) { Text("TUTUP") }
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(vertical = 14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2D91B9))
+                    ) {
+                        Text("Unduh Pembaruan", fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+
+                    Text(
+                        "Nanti saja",
+                        color = muted,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(panelInner)
+                            .padding(horizontal = 18.dp, vertical = 9.dp)
+                            .clickable { shownAt = current.updatedAt }
+                    )
                 }
             }
-        )
+        }
     }
 }
 
 @Composable
 fun UpdateAwareStreamScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     val isLight = ZoraThemeColors.isLight
     val pageTop = if (isLight) Color(0xFFF5F8FB) else Color(0xFF0A1A2A)
     val pageBottom = if (isLight) Color(0xFFE6EEF5) else Color(0xFF142D43)
@@ -294,7 +501,7 @@ fun UpdateAwareStreamScreen(modifier: Modifier = Modifier) {
                         Text(update.description, color = mutedText, textAlign = TextAlign.Center)
                     }
                     Button(
-                        onClick = { uriHandler.openUri(update.link) },
+                        onClick = { androidx.compose.ui.platform.LocalUriHandler.current.openUri(update.link) },
                         enabled = update.link.startsWith("https://") || update.link.startsWith("http://"),
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(vertical = 15.dp),
