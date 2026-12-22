@@ -229,12 +229,14 @@ jobs:
           fi
           npm install --no-save firebase-admin
           node <<'NODE'
-          const admin = require("firebase-admin");
+          const { initializeApp, cert } = require("firebase-admin/app");
+          const { getDatabase } = require("firebase-admin/database");
           const credentialJson = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
-          admin.initializeApp({
-            credential: admin.credential.cert(credentialJson),
+          const firebaseApp = initializeApp({
+            credential: cert(credentialJson),
             databaseURL: "https://zorasports-cf452-default-rtdb.asia-southeast1.firebasedatabase.app/"
           });
+          const database = getDatabase(firebaseApp);
           const versionCode = Number(process.env.VERSION_CODE);
           const versionName = process.env.VERSION_NAME;
           const updatedAt = Date.now();
@@ -250,7 +252,7 @@ jobs:
             published: true,
             popupEnabled: true
           };
-          admin.database().ref().update({
+          database.ref().update({
             announcement: payload,
             appRelease: {
               versionCode,
@@ -262,10 +264,10 @@ jobs:
             }
           }).then(() => {
             console.log(`Firebase update notice published for ZORASPORTS ${versionName}.`);
-            return admin.app().delete();
+            return firebaseApp.delete();
           }).catch(async error => {
             console.error("Failed to publish Firebase update notice:", error.message);
-            await admin.app().delete();
+            await firebaseApp.delete();
             process.exit(1);
           });
           NODE
