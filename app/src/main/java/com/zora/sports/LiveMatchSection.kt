@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SportsSoccer
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -294,11 +296,11 @@ fun ApiMatchCard(match: FixtureItem) {
             }
             Column(Modifier.width(100.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("\${goals?.home ?: "–"} : \${goals?.away ?: "–"}",
+                Text("${goals?.home ?: "–"} : ${goals?.away ?: "–"}",
                     color = ZoraThemeColors.text, fontSize = 24.sp,
                     fontWeight = FontWeight.ExtraBold, letterSpacing = 0.3.sp)
                 Text(when {
-                    isLive && elapsed != null -> "\$elapsed′"
+                    isLive && elapsed != null -> "$elapsed′"
                     isLive -> "BERLANGSUNG"
                     else -> statusLabel.uppercase()
                 }, color = if (isLive) Color(0xFFFF858D) else ZoraThemeColors.muted,
