@@ -27,6 +27,10 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -756,6 +760,10 @@ private fun StreamPlayerDialog(
         mutableStateOf(false)
     }
 
+    var playbackLocked by remember {
+        mutableStateOf(false)
+    }
+
     var isPlaying by remember {
         mutableStateOf(false)
     }
@@ -863,6 +871,13 @@ private fun StreamPlayerDialog(
                     )
                 }
 
+                StreamPlaybackLockOverlay(
+                    locked = playbackLocked,
+                    onLock = { playbackLocked = true },
+                    onUnlock = { playbackLocked = false },
+                    modifier = Modifier.fillMaxSize()
+                )
+
                 // Immersive mode: video owns the entire display.
                 // Use Android Back to leave fullscreen; transient system bars appear only on swipe.
             }
@@ -924,20 +939,33 @@ private fun StreamPlayerDialog(
 
                 Spacer(Modifier.height(8.dp))
 
-                if (isWebSource) {
-                    StreamWebPlayer(
-                        url = stream.url,
-                        fullScreen = false,
-                        design = stream.design
-                    )
-                } else {
-                    StreamExoPlayer(
-                        url = stream.url,
-                        fullScreen = false,
-                        design = stream.design,
-                        onPlaybackChanged = {
-                            isPlaying = it
-                        }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                ) {
+                    if (isWebSource) {
+                        StreamWebPlayer(
+                            url = stream.url,
+                            fullScreen = false,
+                            design = stream.design
+                        )
+                    } else {
+                        StreamExoPlayer(
+                            url = stream.url,
+                            fullScreen = false,
+                            design = stream.design,
+                            onPlaybackChanged = {
+                                isPlaying = it
+                            }
+                        )
+                    }
+
+                    StreamPlaybackLockOverlay(
+                        locked = playbackLocked,
+                        onLock = { playbackLocked = true },
+                        onUnlock = { playbackLocked = false },
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
 
@@ -985,6 +1013,72 @@ private fun StreamPlayerDialog(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun StreamPlaybackLockOverlay(
+    locked: Boolean,
+    onLock: () -> Unit,
+    onUnlock: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (locked) {
+        Box(
+            modifier = modifier
+                .background(Color(0x22000000))
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onLongPress = { onUnlock() }
+                    )
+                },
+            contentAlignment = Alignment.BottomEnd
+        ) {
+            Surface(
+                modifier = Modifier.padding(18.dp),
+                color = Color(0xCC101820),
+                shape = RoundedCornerShape(14.dp),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    Color.White.copy(alpha = 0.18f)
+                )
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = "Terkunci",
+                        tint = Color.White,
+                        modifier = Modifier.size(17.dp)
+                    )
+                    Text(
+                        "LAYAR TERKUNCI · TAHAN UNTUK BUKA",
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    } else {
+        IconButton(
+            onClick = onLock,
+            modifier = modifier
+                .padding(12.dp)
+                .size(42.dp)
+                .align(Alignment.TopEnd)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color(0x990A1420))
+        ) {
+            Icon(
+                imageVector = Icons.Default.LockOpen,
+                contentDescription = "Kunci layar",
+                tint = Color.White
+            )
+        }
     }
 }
 
