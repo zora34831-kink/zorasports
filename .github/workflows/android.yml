@@ -206,10 +206,10 @@ jobs:
           body: |
             ## Apa yang baru?
             - Mode Android TV otomatis dengan tampilan landscape 16:9.
-            - Navigasi khusus remote TV dengan fokus pilihan yang jelas.
-            - Akses Live Score, Siaran, Jadwal, Liga, Favorit, Berita, dan Notifikasi dari layar TV.
+            - Navigasi Liquid Glass dengan efek bubble dan animasi fokus yang lebih smooth.
+            - Efek kaca gradasi, border cyan, dan transisi pilihan remote yang halus.
+            - Navigasi remote TV untuk Live Score, Siaran, Jadwal, Liga, Favorit, Berita, dan Notifikasi.
             - Tampilan TV terpisah dari navigasi HP, tetap dalam satu APK.
-            - Perbaikan pengalaman navigasi dan orientasi layar.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -225,10 +225,10 @@ jobs:
           RELEASE_NOTES: |
             Apa yang baru?
             - Mode Android TV otomatis dengan tampilan landscape 16:9.
-            - Navigasi khusus remote TV dengan fokus pilihan yang jelas.
+            - Navigasi Liquid Glass dengan efek bubble dan animasi fokus yang lebih smooth.
+            - Efek kaca gradasi, border cyan, dan transisi pilihan remote yang halus.
             - Live Score, Siaran, Jadwal, Liga, Favorit, Berita, dan Notifikasi tersedia di TV.
             - Satu APK menyesuaikan tampilan berdasarkan perangkat.
-            - Perbaikan orientasi dan navigasi TV.
         shell: bash
         run: |
           set -euo pipefail
