@@ -201,9 +201,9 @@ jobs:
           name: ZORASPORTS ${{ steps.app_version.outputs.name }}
           body: |
             ## Apa yang baru?
-            - Market diganti menjadi News pada navigasi utama.
-            - News menyediakan Berita Bola, Transfer Pemain, serta Klub & Kompetisi.
-            - Halaman Klub & Kompetisi menampilkan klasemen dan posisi klub pada kompetisi pilihan.
+            - - Navigasi Liquid Glass diperhalus dengan bubble yang mengikuti gerakan saat ditahan dan digeser.
+            - Beranda dirapikan dengan tampilan lebih bersih, tanpa card dekoratif.
+            - Hierarki teks, jarak, dan tombol pintasan diperbarui tanpa mengubah fungsi utama.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -217,9 +217,9 @@ jobs:
           VERSION_NAME: ${{ steps.app_version.outputs.name }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
-            Market diganti menjadi News pada navigasi utama.
-            News menyediakan Berita Bola, Transfer Pemain, serta Klub & Kompetisi.
-            Halaman Klub & Kompetisi menampilkan klasemen dan posisi klub pada kompetisi pilihan.
+            Navigasi Liquid Glass lebih smooth dengan bubble yang bisa digeser.
+Beranda diperbarui dengan layout lebih bersih tanpa card hiasan.
+Tipografi, jarak, dan tombol pintasan dirapikan tanpa mengubah fitur utama.
         shell: bash
         run: |
           set -euo pipefail
