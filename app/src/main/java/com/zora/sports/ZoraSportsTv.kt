@@ -312,14 +312,12 @@ fun ZoraSportsTvApp() {
                         translationY = welcomeLift
                     }
                     .background(
-                        Brush.radialGradient(
+                        Brush.verticalGradient(
                             colors = listOf(
-                                ZoraThemeColors.panelLight.copy(alpha = 0.72f),
-                                ZoraThemeColors.navigation,
-                                ZoraThemeColors.background,
-                                ZoraThemeColors.background
-                            ),
-                            radius = 1150f
+                                Color(0xFF071426),
+                                Color(0xFF0A1D36),
+                                Color(0xFF06101F)
+                            )
                         )
                     ),
                 contentAlignment = Alignment.Center
@@ -341,6 +339,7 @@ fun ZoraSportsTvApp() {
                         )
                 )
                 Column(
+                    modifier = Modifier.fillMaxWidth(0.86f),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
@@ -383,7 +382,7 @@ fun ZoraSportsTvApp() {
                             translationY = if (introStage >= 1) 0f else 13f
                         }
                     )
-                    Spacer(Modifier.height(25.dp))
+                    Spacer(Modifier.height(18.dp))
                     Text(
                         "MODE ANDROID TV",
                         color = ZoraThemeColors.accent,
@@ -400,9 +399,9 @@ fun ZoraSportsTvApp() {
                     Text(
                         "WELCOME TO ZORASPORTS",
                         color = ZoraThemeColors.text,
-                        fontSize = 36.sp,
+                        fontSize = 29.sp,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 1.5.sp,
+                        letterSpacing = 1.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.graphicsLayer {
                             alpha = if (introStage >= 2) 1f else 0f
@@ -424,7 +423,7 @@ fun ZoraSportsTvApp() {
                             translationY = if (introStage >= 3) 0f else 12f
                         }
                     )
-                    Spacer(Modifier.height(30.dp))
+                    Spacer(Modifier.height(22.dp))
                     Box(
                         Modifier.width(190.dp)
                             .height(2.dp)
