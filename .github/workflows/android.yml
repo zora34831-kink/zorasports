@@ -231,6 +231,7 @@ jobs:
           node <<'NODE'
           const { initializeApp, cert } = require("firebase-admin/app");
           const { getDatabase } = require("firebase-admin/database");
+          const { getMessaging } = require("firebase-admin/messaging");
           const credentialJson = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
           const firebaseApp = initializeApp({
             credential: cert(credentialJson),
@@ -262,8 +263,28 @@ jobs:
               updatedAt,
               minimumVersionCode: versionCode
             }
-          }).then(() => {
+          }).then(async () => {
             console.log(`Firebase update notice published for ZORASPORTS ${versionName}.`);
+            await getMessaging(firebaseApp).send({
+              topic: "zorasports_updates",
+              notification: {
+                title: `Pembaruan ZORASPORTS ${versionName} tersedia`,
+                body: "Versi baru sudah tersedia. Ketuk untuk melihat pembaruan."
+              },
+              data: {
+                versionCode: String(versionCode),
+                versionName,
+                apkUrl
+              },
+              android: {
+                priority: "high",
+                notification: {
+                  channelId: "zora_app_updates",
+                  sound: "default"
+                }
+              }
+            });
+            console.log("FCM update notification sent to topic zorasports_updates.");
             return firebaseApp.delete();
           }).catch(async error => {
             console.error("Failed to publish Firebase update notice:", error.message);
