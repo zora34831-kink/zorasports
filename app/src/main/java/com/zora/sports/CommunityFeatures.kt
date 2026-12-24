@@ -146,7 +146,7 @@ private fun PredictionMatchRow(match: FixtureItem) {
                 }
             }
             override fun onCancelled(error: DatabaseError) {
-                resultMessage = "Gagal memuat prediksi: ${error.message}"
+                resultMessage = "Prediksi ditolak Firebase [${error.code}]: ${error.message}"
             }
         }
         votesRef.addValueEventListener(listener)
@@ -268,7 +268,10 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
         }
     }
 
-    DisposableEffect(messagesRef) {
+    DisposableEffect(messagesRef, uid) {
+        if (uid == null) {
+            onDispose { }
+        } else {
         val query = messagesRef.orderByChild("createdAt").limitToLast(60)
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
@@ -278,11 +281,12 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 }.sortedBy { it.second.createdAt }
             }
             override fun onCancelled(problem: DatabaseError) {
-                error = "Chat gagal dimuat: ${problem.message}"
+                error = "Chat ditolak Firebase [${problem.code}]: ${problem.message}"
             }
         }
         query.addValueEventListener(listener)
         onDispose { query.removeEventListener(listener) }
+        }
     }
 
     Column(modifier.fillMaxSize().background(ZoraThemeColors.background)) {
@@ -379,7 +383,7 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
                                     error = null
                                     sending = false
                                 }.addOnFailureListener {
-                                    error = "Pesan gagal dikirim: ${it.message ?: "Periksa aturan akses Firebase."}"
+                                    error = "Firebase menolak pesan: ${it.message ?: "Periksa aturan akses Firebase."}"
                                     sending = false
                                 }
                             }
