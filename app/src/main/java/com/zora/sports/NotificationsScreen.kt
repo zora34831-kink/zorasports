@@ -68,6 +68,18 @@ fun NotificationsScreen(
         )
     }
 
+    var updateNotificationsEnabled by remember {
+        mutableStateOf(UpdateNotificationHelper.isEnabled(context))
+    }
+
+    val updatePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        permissionGranted = granted
+        updateNotificationsEnabled = granted
+        UpdateNotificationHelper.setEnabled(context, granted)
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -286,6 +298,54 @@ fun NotificationsScreen(
                         fontSize = 10.sp
                     )
                 }
+            }
+        }
+
+        item {
+            Column(
+                modifier = Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(NotificationPanel)
+                    .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(20.dp))
+                    .padding(17.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("PEMBARUAN APLIKASI", color = NotificationWhite,
+                            fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(4.dp))
+                        Text("Beri tahu saat versi baru ZORASPORTS tersedia.",
+                            color = NotificationMuted, fontSize = 11.sp)
+                    }
+                    Switch(
+                        checked = updateNotificationsEnabled,
+                        onCheckedChange = { enabled ->
+                            if (!enabled) {
+                                updateNotificationsEnabled = false
+                                UpdateNotificationHelper.setEnabled(context, false)
+                            } else if (Build.VERSION.SDK_INT >= 33 && !permissionGranted) {
+                                updatePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                updateNotificationsEnabled = true
+                                UpdateNotificationHelper.setEnabled(context, true)
+                            }
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = NotificationCyan,
+                            uncheckedThumbColor = NotificationMuted
+                        )
+                    )
+                }
+                Text(
+                    if (updateNotificationsEnabled && permissionGranted)
+                        "Notifikasi pembaruan aktif"
+                    else if (Build.VERSION.SDK_INT >= 33 && !permissionGranted)
+                        "Izinkan notifikasi Android untuk mengaktifkan fitur ini"
+                    else "Notifikasi pembaruan nonaktif",
+                    color = NotificationMuted, fontSize = 10.sp
+                )
             }
         }
 
