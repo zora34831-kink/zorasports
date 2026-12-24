@@ -201,9 +201,9 @@ jobs:
           name: ZORASPORTS ${{ steps.app_version.outputs.name }}
           body: |
             ## Apa yang baru?
-            - Navigasi Liquid Glass diperhalus dengan bubble yang mengikuti gerakan saat ditahan dan digeser.
-            - Beranda dirapikan dengan tampilan lebih bersih, tanpa card dekoratif.
-            - Hierarki teks, jarak, dan tombol pintasan diperbarui tanpa mengubah fungsi utama.
+            - Prediksi Skor Komunitas: pengguna dapat mengirim dan memperbarui prediksi skor pertandingan hari ini.
+            - Live Chat komunitas dengan nama tampilan, pesan real-time, dan fitur laporan.
+            - Akses Prediksi Skor dan Live Chat dari Beranda tanpa menambah tab navigasi.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -217,9 +217,9 @@ jobs:
           VERSION_NAME: ${{ steps.app_version.outputs.name }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
-            Navigasi Liquid Glass lebih smooth dengan bubble yang bisa digeser.
-            Beranda diperbarui dengan layout lebih bersih tanpa card hiasan.
-            Tipografi, jarak, dan tombol pintasan dirapikan tanpa mengubah fitur utama.
+            Prediksi Skor Komunitas untuk pertandingan hari ini.
+            Live Chat real-time dengan pelaporan pesan.
+            Dua fitur komunitas baru dapat dibuka langsung dari Beranda.
         shell: bash
         run: |
           set -euo pipefail
