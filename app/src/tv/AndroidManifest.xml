@@ -1,7 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-    <application android:banner="@drawable/zora_tv_banner">
+    <application
+        android:icon="@drawable/zora_tv_icon"
+        android:roundIcon="@drawable/zora_tv_icon"
+        android:banner="@drawable/zora_tv_banner">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
