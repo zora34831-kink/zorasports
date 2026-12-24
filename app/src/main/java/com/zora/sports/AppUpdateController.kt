@@ -264,6 +264,8 @@ private fun AnnouncementNotice() {
     val needsUpdate = current != null && current.published &&
         current.minimumVersionCode > installedVersionCode
 
+    LaunchedEffect(current?.updatedAt) { expanded = false }
+
     if (current != null && current.published && current.popupEnabled &&
         needsUpdate && current.updatedAt > shownAt
     ) {
@@ -317,6 +319,18 @@ private fun AnnouncementNotice() {
                         fontWeight = FontWeight.Bold
                     )
 
+                    val updateNotes = remember(current.description) {
+                        current.description
+                            .lineSequence()
+                            .map { it.trim() }
+                            .filter { it.isNotBlank() }
+                            .filterNot { it.equals("Apa yang baru?", ignoreCase = true) || it.equals("## Apa yang baru?", ignoreCase = true) }
+                            .distinct()
+                            .joinToString("\n")
+                            .ifBlank { "Pembaruan ZORASPORTS ${current.versionName} sudah tersedia." }
+                    }
+                    val previewNotes = updateNotes.lineSequence().take(2).joinToString("\n")
+
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -327,14 +341,6 @@ private fun AnnouncementNotice() {
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
-                        Text(
-                            current.description.ifBlank {
-                                "Pembaruan ZORASPORTS " + current.versionName + " sudah tersedia."
-                            },
-                            color = body,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-
                         if (expanded) {
                             Column(
                                 modifier = Modifier
@@ -345,30 +351,31 @@ private fun AnnouncementNotice() {
                                     .padding(12.dp)
                             ) {
                                 Text(
-                                    current.description.ifBlank {
-                                        "Pembaruan versi aplikasi ke " + current.versionName + "."
-                                    },
+                                    updateNotes,
                                     color = body,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             }
-                        }
-
-                        if (true) {
+                        } else {
                             Text(
-                                if (expanded) "Lebih sedikit  ▲" else "Selengkapnya  ▼",
-                                color = if (isLight) Color(0xFF087F9A) else accent,
-                                fontWeight = FontWeight.SemiBold,
-                                style = MaterialTheme.typography.labelLarge,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(panelInner)
-                                    .padding(horizontal = 10.dp, vertical = 7.dp)
-                                    .clickable { expanded = !expanded }
+                                previewNotes,
+                                color = body,
+                                style = MaterialTheme.typography.bodyMedium
                             )
                         }
-                    }
 
+                        Text(
+                            if (expanded) "Lebih sedikit  ▲" else "Selengkapnya  ▼",
+                            color = if (isLight) Color(0xFF087F9A) else accent,
+                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(panelInner)
+                                .padding(horizontal = 10.dp, vertical = 7.dp)
+                                .clickable { expanded = !expanded }
+                        )
+                    }
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
