@@ -307,6 +307,13 @@ fun ZoraSportsApp() {
                     )
                 }
 
+                targetPage == "extra:RUANG MUSIC" -> {
+                    RuangMusicPage(
+                        modifier = pageModifier,
+                        onBack = { extraPage = "" }
+                    )
+                }
+
                 targetPage == "extra:DUKUNGAN" -> {
                     SupportPage(
                         modifier = pageModifier,
@@ -396,6 +403,10 @@ fun ZoraSportsApp() {
             onPlayerRatings = {
                 showHamburger = false
                 extraPage = "RATING PEMAIN"
+            },
+            onRuangMusic = {
+                showHamburger = false
+                extraPage = "RUANG MUSIC"
             },
             lightMode = lightMode,
             onThemeChange = {
@@ -598,6 +609,7 @@ fun HamburgerMenu(
     onPredictions: () -> Unit,
     onCommunityChat: () -> Unit,
     onPlayerRatings: () -> Unit,
+    onRuangMusic: () -> Unit,
     lightMode: Boolean,
     onThemeChange: (Boolean) -> Unit
 ) {
@@ -692,6 +704,13 @@ fun HamburgerMenu(
                     subtitle = "Lihat penilaian pemain dari statistik pertandingan",
                     icon = Icons.Default.Star,
                     onClick = onPlayerRatings
+                )
+
+                MenuOption(
+                    title = "RUANG MUSIC",
+                    subtitle = "Jelajahi musik dengan tampilan khusus ZORASPORTS",
+                    icon = Icons.Default.MusicNote,
+                    onClick = onRuangMusic
                 )
 
                 MenuOption(
