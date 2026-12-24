@@ -178,3 +178,93 @@ object FootballRepository {
             throw lastFailure ?: IllegalStateException("Gagal mengambil klasemen")
         }
 }
+
+data class PlayerMatchRating(
+    val playerId: Int?,
+    val playerName: String,
+    val photo: String?,
+    val teamName: String,
+    val teamLogo: String?,
+    val position: String?,
+    val minutes: Int,
+    val rating: Double?,
+    val goals: Int,
+    val assists: Int,
+    val shotsOnTarget: Int,
+    val keyPasses: Int,
+    val tackles: Int,
+    val interceptions: Int,
+    val saves: Int
+)
+
+suspend fun FootballRepository_getFixturePlayerRatings(fixtureId: Int): List<PlayerMatchRating> =
+    withContext(Dispatchers.IO) {
+        require(BuildConfig.FOOTBALL_API_KEY.isNotBlank()) {
+            "API sepak bola belum dikonfigurasi."
+        }
+        val client = OkHttpClient.Builder()
+            .callTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+        val request = Request.Builder()
+            .url("https://v3.football.api-sports.io/fixtures/players?fixture=$fixtureId")
+            .header("x-apisports-key", BuildConfig.FOOTBALL_API_KEY)
+            .header("Accept", "application/json")
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) {
+                throw IllegalStateException("Sumber rating membalas HTTP ${response.code}")
+            }
+            val body = response.body?.string()
+                ?: throw IllegalStateException("Respons rating pemain kosong.")
+            val root = JsonParser.parseString(body).asJsonObject
+            val errors = root.get("errors")
+            if (errors != null && !errors.isJsonNull &&
+                errors.toString() !in listOf("[]", "{}", "\"\"")) {
+                throw IllegalStateException("Data rating tidak tersedia: $errors")
+            }
+            val teams = root.getAsJsonArray("response") ?: return@withContext emptyList()
+            val output = mutableListOf<PlayerMatchRating>()
+            teams.forEach { teamElement ->
+                val teamObject = teamElement.asJsonObject
+                val team = teamObject.getAsJsonObject("team")
+                val players = teamObject.getAsJsonArray("players") ?: return@forEach
+                players.forEach playerLoop@{ playerElement ->
+                    val playerObject = playerElement.asJsonObject
+                    val player = playerObject.getAsJsonObject("player")
+                    val stats = playerObject.getAsJsonArray("statistics")
+                        ?.firstOrNull()?.asJsonObject ?: return@playerLoop
+                    fun section(name: String) = stats.getAsJsonObject(name)
+                    fun number(sectionName: String, key: String): Int =
+                        section(sectionName)?.get(key)?.takeUnless { it.isJsonNull }
+                            ?.let { runCatching { it.asString.toDouble().toInt() }.getOrNull() } ?: 0
+                    val games = section("games")
+                    val rawRating = games?.get("rating")?.takeUnless { it.isJsonNull }?.asString
+                    val rating = rawRating?.replace(",", ".")?.toDoubleOrNull()
+                    val name = player?.get("name")?.takeUnless { it.isJsonNull }?.asString
+                        ?: return@playerLoop
+                    output.add(
+                        PlayerMatchRating(
+                            playerId = player.get("id")?.takeUnless { it.isJsonNull }?.asInt,
+                            playerName = name,
+                            photo = player.get("photo")?.takeUnless { it.isJsonNull }?.asString,
+                            teamName = team?.get("name")?.takeUnless { it.isJsonNull }?.asString ?: "Klub",
+                            teamLogo = team?.get("logo")?.takeUnless { it.isJsonNull }?.asString,
+                            position = games?.get("position")?.takeUnless { it.isJsonNull }?.asString,
+                            minutes = number("games", "minutes"),
+                            rating = rating?.takeIf { it in 0.0..10.0 },
+                            goals = number("goals", "total"),
+                            assists = number("goals", "assists"),
+                            shotsOnTarget = number("shots", "on"),
+                            keyPasses = number("passes", "key"),
+                            tackles = number("tackles", "total"),
+                            interceptions = number("tackles", "interceptions"),
+                            saves = number("goals", "saves")
+                        )
+                    )
+                }
+            }
+            output.sortedWith(compareByDescending<PlayerMatchRating> { it.rating ?: -1.0 }
+                .thenByDescending { it.minutes })
+        }
+    }
+
