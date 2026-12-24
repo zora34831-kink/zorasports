@@ -64,6 +64,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.delay
+import java.util.Locale
 
 private data class PublicAppRelease(
     val versionCode: Long = 0L,
@@ -166,11 +167,16 @@ private fun AnnouncementNotice() {
     var expanded by remember { mutableStateOf(false) }
     var activeDownloadId by remember { mutableStateOf<Long?>(null) }
     var downloadProgress by remember { mutableStateOf(0) }
+    var downloadedBytes by remember { mutableStateOf(0L) }
+    var totalBytes by remember { mutableStateOf(-1L) }
+    var downloadSpeed by remember { mutableStateOf(0L) }
     var downloadMessage by remember { mutableStateOf("") }
 
     LaunchedEffect(activeDownloadId) {
         val id = activeDownloadId ?: return@LaunchedEffect
         val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        var previousBytes = 0L
+        var previousTime = System.currentTimeMillis()
         while (activeDownloadId == id) {
             var finished = false
             var failed = false
@@ -179,13 +185,28 @@ private fun AnnouncementNotice() {
                     val total = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
                     val soFar = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
                     val status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-                    if (total > 0L) downloadProgress = ((soFar * 100L) / total).toInt().coerceIn(0, 100)
+                    downloadedBytes = soFar.coerceAtLeast(0L)
+                    totalBytes = total
+                    downloadProgress = if (total > 0L) ((soFar * 100L) / total).toInt().coerceIn(0, 100) else 0
+                    val now = System.currentTimeMillis()
+                    val elapsed = now - previousTime
+                    if (elapsed >= 900L) {
+                        downloadSpeed = (((soFar - previousBytes).coerceAtLeast(0L) * 1000L) / elapsed).coerceAtLeast(0L)
+                        previousBytes = soFar
+                        previousTime = now
+                    }
                     finished = status == DownloadManager.STATUS_SUCCESSFUL
                     failed = status == DownloadManager.STATUS_FAILED
+                    if (failed) {
+                        val reasonIndex = cursor.getColumnIndex(DownloadManager.COLUMN_REASON)
+                        val reason = if (reasonIndex >= 0) cursor.getInt(reasonIndex) else 0
+                        downloadMessage = "Unduhan gagal (kode $reason). Periksa koneksi atau link APK."
+                    }
                 } else failed = true
             } ?: run { failed = true }
             if (finished) {
                 downloadProgress = 100
+                downloadedBytes = totalBytes.takeIf { it > 0L } ?: downloadedBytes
                 downloadMessage = "Unduhan selesai. Membuka pemasang APK…"
                 val apkUri = manager.getUriForDownloadedFile(id)
                 if (apkUri != null) {
@@ -204,7 +225,7 @@ private fun AnnouncementNotice() {
                 activeDownloadId = null
                 break
             }
-            delay(450)
+            delay(500)
         }
     }
 
@@ -375,19 +396,48 @@ private fun AnnouncementNotice() {
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(7.dp)
                         ) {
-                            Text(
-                                if (activeDownloadId != null) "Mengunduh pembaruan… $downloadProgress%"
-                                else downloadMessage,
-                                color = body,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.SemiBold
-                            )
                             if (activeDownloadId != null) {
-                                LinearProgressIndicator(
-                                    progress = { downloadProgress / 100f },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    color = accent,
-                                    trackColor = outline.copy(alpha = 0.35f)
+                                val downloadedMb = downloadedBytes / (1024.0 * 1024.0)
+                                val totalMb = totalBytes / (1024.0 * 1024.0)
+                                val speedMb = downloadSpeed / (1024.0 * 1024.0)
+                                val remainingBytes = (totalBytes - downloadedBytes).coerceAtLeast(0L)
+                                val etaSeconds = if (downloadSpeed > 0L && totalBytes > 0L) remainingBytes / downloadSpeed else -1L
+                                Text(
+                                    if (totalBytes > 0L) "Mengunduh  ${String.format(Locale.US, "%.2f", downloadedMb)} / ${String.format(Locale.US, "%.2f", totalMb)} MB  •  $downloadProgress%"
+                                    else "Mengunduh  ${String.format(Locale.US, "%.2f", downloadedMb)} MB",
+                                    color = title,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    buildString {
+                                        append(String.format(Locale.US, "%.2f MB/s", speedMb))
+                                        if (etaSeconds >= 0L) append("  •  sisa ${etaSeconds / 60}m ${etaSeconds % 60}s")
+                                        else append("  •  menghitung kecepatan…")
+                                    },
+                                    color = muted,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                                if (totalBytes > 0L) {
+                                    LinearProgressIndicator(
+                                        progress = { downloadProgress / 100f },
+                                        modifier = Modifier.fillMaxWidth().height(7.dp),
+                                        color = accent,
+                                        trackColor = outline.copy(alpha = 0.35f)
+                                    )
+                                } else {
+                                    LinearProgressIndicator(
+                                        modifier = Modifier.fillMaxWidth().height(7.dp),
+                                        color = accent,
+                                        trackColor = outline.copy(alpha = 0.35f)
+                                    )
+                                }
+                            } else {
+                                Text(
+                                    downloadMessage,
+                                    color = body,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold
                                 )
                             }
                         }
@@ -454,6 +504,9 @@ private fun AnnouncementNotice() {
                                     val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
                                     downloadMessage = ""
                                     downloadProgress = 0
+                                    downloadedBytes = 0L
+                                    totalBytes = -1L
+                                    downloadSpeed = 0L
                                     activeDownloadId = manager.enqueue(request)
                                 }.onFailure {
                                     downloadMessage = it.localizedMessage ?: "Unduhan gagal dimulai."
