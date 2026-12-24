@@ -1064,20 +1064,24 @@ private fun StreamPlaybackLockOverlay(
             }
         }
     } else {
-        IconButton(
-            onClick = onLock,
-            modifier = modifier
-                .padding(12.dp)
-                .size(42.dp)
-                .align(Alignment.TopEnd)
-                .clip(RoundedCornerShape(14.dp))
-                .background(Color(0x990A1420))
+        Box(
+            modifier = modifier,
+            contentAlignment = Alignment.TopEnd
         ) {
-            Icon(
-                imageVector = Icons.Default.LockOpen,
-                contentDescription = "Kunci layar",
-                tint = Color.White
-            )
+            IconButton(
+                onClick = onLock,
+                modifier = Modifier
+                    .padding(12.dp)
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0x990A1420))
+            ) {
+                Icon(
+                    imageVector = Icons.Default.LockOpen,
+                    contentDescription = "Kunci layar",
+                    tint = Color.White
+                )
+            }
         }
     }
 }
