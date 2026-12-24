@@ -404,174 +404,177 @@ fun PublicStreamScreen(
             }
 
             else -> {
-                val featured = streams.first()
-                Column(
-                    modifier = Modifier.fillMaxSize()
-                ) {
+                val featured = streams.firstOrNull { !it.liveEnded } ?: streams.first()
+                Column(modifier = Modifier.fillMaxSize()) {
+                    // Featured broadcast: compact editorial header, no oversized decorative card.
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(16f / 9f)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(Brush.linearGradient(listOf(Color(0xFF1B3D55), Color(0xFF101D2D), Color(0xFF080F19))))
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(Color(0xFF173B53), Color(0xFF0B1B2B), Color(0xFF07111D))
+                                )
+                            )
                             .clickable(enabled = !featured.liveEnded) { selectedStream = featured }
+                            .padding(horizontal = 18.dp, vertical = 17.dp)
                     ) {
                         Column(
-                            modifier = Modifier
-                                .align(Alignment.TopStart)
-                                .padding(horizontal = 16.dp, vertical = 13.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(11.dp)
                         ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    "PILIHAN SIARAN",
+                                    color = Color(0xFF9ACFE8),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 1.5.sp
+                                )
+                                Surface(
+                                    color = if (featured.liveStartedAt > 0L && !featured.liveEnded) Color(0xFFD93645) else Color(0xFF526577),
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Text(
+                                        if (featured.liveEnded) "SELESAI" else if (featured.liveStartedAt > 0L) "● LIVE" else "SEGERA",
+                                        color = Color.White,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
                             Text(
                                 featured.matchName,
                                 color = Color.White,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1
+                                fontSize = 19.sp,
+                                lineHeight = 24.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 2
                             )
                             Text(
-                                featured.competition,
-                                color = Color(0xFFBFC8D2),
-                                fontSize = 11.sp
+                                featured.competition.ifBlank { "Pertandingan pilihan" },
+                                color = Color(0xFFB9C9D5),
+                                fontSize = 11.sp,
+                                maxLines = 1
                             )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                                    Text("TONTON SIARAN", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Text(
+                                    if (featured.liveStartedAt > 0L && !featured.liveEnded) "Sedang berlangsung" else if (featured.scheduledStartAt > 0L) "${formatWib(featured.scheduledStartAt)} WIB" else "Buka channel",
+                                    color = Color(0xFF9ACFE8),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
-                        Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = "Putar live",
-                            tint = Color.White,
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .size(62.dp)
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(Color(0xAA152C40))
-                                .padding(11.dp)
-                        )
-                        Text(
-                            "LIVE",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(14.dp)
-                                .clip(RoundedCornerShape(7.dp))
-                                .background(Color(0xFF252A30))
-                                .padding(horizontal = 11.dp, vertical = 7.dp)
-                        )
-                        Text(
-                            "PUTAR SIARAN",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(14.dp)
-                        )
                     }
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 9.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("JADWAL SIARAN", color = StreamWhite, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("${streams.size} pertandingan tersedia", color = StreamMuted, fontSize = 10.sp)
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("SEMUA SIARAN", color = StreamWhite, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.4.sp)
+                            Text("Pilih pertandingan untuk membuka pemutar", color = StreamMuted, fontSize = 10.sp)
                         }
+                        Text("${streams.size} CHANNEL", color = StreamBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
 
                     LazyColumn(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = PaddingValues(bottom = 24.dp)
+                        verticalArrangement = Arrangement.spacedBy(0.dp),
+                        contentPadding = PaddingValues(bottom = 26.dp)
                     ) {
-                        items(
-                            items = streams,
-                            key = { it.id }
-                        ) { stream ->
-                            Row(
+                        items(items = streams, key = { it.id }) { stream ->
+                            val ended = stream.liveEnded
+                            val live = !ended && stream.liveStartedAt > 0L
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(StreamPanel)
-                                    .border(1.dp, ZoraThemeColors.border.copy(alpha = 0.65f), RoundedCornerShape(17.dp))
-                                    .clickable(enabled = !stream.liveEnded) { selectedStream = stream }
-                                    .padding(horizontal = 13.dp, vertical = 13.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                    .clickable(enabled = !ended) { selectedStream = stream }
+                                    .padding(vertical = 13.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(56.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(Brush.linearGradient(listOf(StreamPanelLight, Color(0xFF1C4058)))),
-                                    contentAlignment = Alignment.Center
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        stream.competition.take(3).uppercase(),
-                                        color = Color.White,
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                                Column(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(start = 11.dp)
-                                ) {
-                                    Text(
-                                        stream.matchName,
-                                        color = StreamWhite,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 14.sp,
-                                        maxLines = 1
-                                    )
-                                    Text(
-                                        stream.competition,
-                                        color = StreamMuted,
-                                        fontSize = 12.sp,
-                                        maxLines = 1
-                                    )
-                                    if (stream.information.isNotBlank()) {
-                                        Text(
-                                            stream.information,
-                                            color = StreamWhite,
-                                            fontSize = 11.sp,
-                                            maxLines = 1
-                                        )
-                                    }
-                                    if (stream.description.isNotBlank()) {
-                                        Text(
-                                            stream.description,
-                                            color = StreamMuted,
-                                            fontSize = 10.sp,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-                                val ended = stream.liveEnded
-                                val live = !ended && stream.liveStartedAt > 0L
-                                Column(horizontalAlignment = Alignment.End) {
-                                    Text(
-                                        if (ended) "SELESAI LIVE" else if (live) "LIVE" else if (stream.scheduledStartAt > 0L) formatWib(stream.scheduledStartAt) else "BELUM DIJADWALKAN",
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 10.sp,
+                                    Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(
-                                                if (ended) Color(0xFF777D85)
-                                                else if (live) Color(0xFFD62836)
-                                                else Color(0xFF70757D)
-                                            )
-                                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                                            .width(3.dp)
+                                            .height(48.dp)
+                                            .clip(RoundedCornerShape(3.dp))
+                                            .background(if (live) Color(0xFFE04B59) else if (ended) StreamMuted.copy(alpha = 0.45f) else StreamBlue)
                                     )
-                                    Text(
-                                        if (ended) "Admin mengakhiri siaran"
-                                        else if (stream.scheduledStartAt > 0L) "Jadwal ${formatWib(stream.scheduledStartAt)}"
-                                        else "Menunggu admin memulai",
-                                        color = Color(0xFF454C54),
-                                        fontSize = 9.sp
-                                    )
+                                    Column(
+                                        modifier = Modifier.weight(1f).padding(start = 12.dp, end = 8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(
+                                            stream.competition.ifBlank { "Pertandingan" }.uppercase(),
+                                            color = StreamBlue,
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            letterSpacing = 0.8.sp,
+                                            maxLines = 1
+                                        )
+                                        Text(
+                                            stream.matchName,
+                                            color = StreamWhite,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2,
+                                            lineHeight = 17.sp
+                                        )
+                                        if (stream.information.isNotBlank()) {
+                                            Text(stream.information, color = StreamMuted, fontSize = 10.sp, maxLines = 1)
+                                        } else if (stream.description.isNotBlank()) {
+                                            Text(stream.description, color = StreamMuted, fontSize = 10.sp, maxLines = 1)
+                                        }
+                                    }
+                                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Text(
+                                            when {
+                                                ended -> "SELESAI"
+                                                live -> "● LIVE"
+                                                stream.scheduledStartAt > 0L -> "${formatWib(stream.scheduledStartAt)} WIB"
+                                                else -> "MENUNGGU"
+                                            },
+                                            color = when {
+                                                ended -> StreamMuted
+                                                live -> Color(0xFFE45A66)
+                                                else -> StreamBlue
+                                            },
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                        Text(
+                                            when {
+                                                ended -> "Tidak tersedia"
+                                                live -> "Tonton"
+                                                stream.scheduledStartAt > 0L -> "Jadwal"
+                                                else -> "Segera"
+                                            },
+                                            color = StreamMuted,
+                                            fontSize = 9.sp
+                                        )
+                                    }
+                                    Spacer(Modifier.width(3.dp))
                                 }
+                                Spacer(Modifier.height(13.dp))
+                                Box(Modifier.fillMaxWidth().height(1.dp).background(ZoraThemeColors.border.copy(alpha = 0.65f)))
                             }
                         }
                     }
