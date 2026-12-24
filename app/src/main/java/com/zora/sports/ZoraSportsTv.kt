@@ -1,6 +1,9 @@
 package com.zora.sports
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -20,6 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.text.font.FontWeight
@@ -91,10 +95,23 @@ fun ZoraSportsTvApp() {
             Modifier.fillMaxSize().background(ZoraThemeColors.background)
         ) {
             Column(
-                Modifier.width(224.dp).fillMaxHeight()
-                    .background(ZoraThemeColors.navigation)
+                Modifier.width(236.dp).fillMaxHeight()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                ZoraThemeColors.panelLight.copy(alpha = 0.82f),
+                                ZoraThemeColors.navigation.copy(alpha = 0.96f),
+                                ZoraThemeColors.background.copy(alpha = 0.98f)
+                            )
+                        )
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = ZoraThemeColors.border.copy(alpha = 0.72f),
+                        shape = RoundedCornerShape(topEnd = 26.dp, bottomEnd = 26.dp)
+                    )
                     .padding(horizontal = 17.dp, vertical = 25.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Text("ZORA", color = ZoraThemeColors.accent, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
                 Text("SPORTS", color = ZoraThemeColors.text, fontSize = 27.sp, fontWeight = FontWeight.Black)
@@ -104,6 +121,29 @@ fun ZoraSportsTvApp() {
                     val active = selected == index
                     val interaction = remember { MutableInteractionSource() }
                     val focused by interaction.collectIsFocusedAsState()
+                    val scale by animateFloatAsState(
+                        targetValue = if (focused) 1.045f else if (active) 1.015f else 1f,
+                        animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f),
+                        label = "tvNavScale"
+                    )
+                    val glassTop by animateColorAsState(
+                        targetValue = when {
+                            focused -> ZoraThemeColors.accent.copy(alpha = 0.34f)
+                            active -> ZoraThemeColors.accent.copy(alpha = 0.20f)
+                            else -> ZoraThemeColors.panelLight.copy(alpha = 0.06f)
+                        },
+                        animationSpec = spring(stiffness = 360f),
+                        label = "tvNavGlassTop"
+                    )
+                    val glassBottom by animateColorAsState(
+                        targetValue = when {
+                            focused -> ZoraThemeColors.panelLight.copy(alpha = 0.72f)
+                            active -> ZoraThemeColors.panelLight.copy(alpha = 0.42f)
+                            else -> ZoraThemeColors.panel.copy(alpha = 0.12f)
+                        },
+                        animationSpec = spring(stiffness = 360f),
+                        label = "tvNavGlassBottom"
+                    )
                     Button(
                         onClick = { selected = index },
                         interactionSource = interaction,
@@ -111,16 +151,33 @@ fun ZoraSportsTvApp() {
                             .fillMaxWidth()
                             .height(54.dp)
                             .then(if (index == 0) Modifier.focusRequester(firstNavFocus) else Modifier)
-                            .border(
-                                width = if (focused) 2.dp else 1.dp,
-                                color = if (focused) ZoraThemeColors.accent else if (active) ZoraThemeColors.border else Color.Transparent,
-                                shape = RoundedCornerShape(14.dp)
+                            .scale(scale)
+                            .clip(RoundedCornerShape(17.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    colors = listOf(glassTop, glassBottom)
+                                )
                             )
-                            .scale(if (focused) 1.025f else 1f),
-                        shape = RoundedCornerShape(14.dp),
+                            .border(
+                                width = if (focused) 1.8.dp else if (active) 1.dp else 0.6.dp,
+                                brush = Brush.linearGradient(
+                                    listOf(
+                                        if (focused || active) ZoraThemeColors.accent.copy(alpha = 0.92f)
+                                        else ZoraThemeColors.border.copy(alpha = 0.32f),
+                                        ZoraThemeColors.panelLight.copy(alpha = if (focused) 0.72f else 0.18f),
+                                        ZoraThemeColors.border.copy(alpha = 0.30f)
+                                    )
+                                ),
+                                shape = RoundedCornerShape(17.dp)
+                            ),
+                        shape = RoundedCornerShape(17.dp),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 0.dp,
+                            focusedElevation = 0.dp,
+                            pressedElevation = 0.dp
+                        ),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (focused) ZoraThemeColors.panelLight.copy(alpha = 0.95f)
-                                else if (active) ZoraThemeColors.panelLight else Color.Transparent,
+                            containerColor = Color.Transparent,
                             contentColor = if (active || focused) ZoraThemeColors.accent else ZoraThemeColors.muted
                         ),
                         contentPadding = PaddingValues(horizontal = 14.dp)
