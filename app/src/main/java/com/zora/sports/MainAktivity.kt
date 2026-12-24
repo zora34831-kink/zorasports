@@ -72,9 +72,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Subscribe this installation to published app-release push alerts.
-        com.google.firebase.messaging.FirebaseMessaging.getInstance()
-            .subscribeToTopic("zorasports_updates")
+        UpdateNotificationHelper.createChannel(this)
+        if (UpdateNotificationHelper.isEnabled(this)) {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance()
+                .subscribeToTopic("zorasports_updates")
+        }
 
         val isAndroidTv = packageManager.hasSystemFeature(
             android.content.pm.PackageManager.FEATURE_LEANBACK
