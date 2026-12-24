@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -30,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
 
 private data class TvDestination(val label: String, val icon: ImageVector)
 
@@ -55,6 +58,21 @@ fun ZoraSportsTvApp() {
     SideEffect { ZoraThemeColors.isLight = lightMode }
     var selected by remember { mutableIntStateOf(0) }
     var settings by remember { mutableStateOf(false) }
+    var showTvWelcome by remember { mutableStateOf(true) }
+    val welcomeAlpha by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (showTvWelcome) 1f else 0f,
+        animationSpec = tween(durationMillis = 650),
+        label = "tvWelcomeFade"
+    )
+    val welcomeScale by animateFloatAsState(
+        targetValue = if (showTvWelcome) 1f else 1.035f,
+        animationSpec = tween(durationMillis = 850),
+        label = "tvWelcomeScale"
+    )
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(2600)
+        showTvWelcome = false
+    }
     val firstNavFocus = remember { FocusRequester() }
     val settingsFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstNavFocus.requestFocus() } }
@@ -91,6 +109,7 @@ fun ZoraSportsTvApp() {
             )
         }
     ) {
+        Box(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxSize().background(ZoraThemeColors.background)
         ) {
@@ -241,6 +260,62 @@ fun ZoraSportsTvApp() {
                     }
                 }
             }
+        }
+        if (welcomeAlpha > 0.01f) {
+            Box(
+                Modifier.fillMaxSize()
+                    .graphicsLayer {
+                        alpha = welcomeAlpha
+                        scaleX = welcomeScale
+                        scaleY = welcomeScale
+                    }
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(
+                                ZoraThemeColors.panelLight,
+                                ZoraThemeColors.background,
+                                ZoraThemeColors.background
+                            )
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Box(
+                        Modifier.width(74.dp).height(4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(ZoraThemeColors.accent)
+                    )
+                    Text(
+                        "MODE ANDROID TV",
+                        color = ZoraThemeColors.accent,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 5.sp,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        "WELCOME TO ZORASPORTS",
+                        color = ZoraThemeColors.text,
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 2.sp,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        "CREATED BY ZORADEV",
+                        color = ZoraThemeColors.muted,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 4.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
         }
     }
 }
