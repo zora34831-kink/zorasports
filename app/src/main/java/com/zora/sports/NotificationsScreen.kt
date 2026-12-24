@@ -69,7 +69,7 @@ fun NotificationsScreen(
     }
 
     var updateNotificationsEnabled by remember {
-        mutableStateOf(UpdateNotificationHelper.isEnabled(context))
+        mutableStateOf(UpdateNotificationHelper.isEnabled(context) && permissionGranted)
     }
 
     val updatePermissionLauncher = rememberLauncherForActivityResult(
@@ -223,7 +223,7 @@ fun NotificationsScreen(
                         Spacer(Modifier.height(5.dp))
 
                         Text(
-                            "Terima notifikasi saat pertandingan memasuki jadwal mulai.",
+                            "Terima pengingat sekitar 15 menit sebelum jadwal siaran dimulai.",
                             color = NotificationMuted,
                             fontSize = 11.sp
                         )
