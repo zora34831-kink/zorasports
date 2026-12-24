@@ -5,6 +5,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -59,18 +63,43 @@ fun ZoraSportsTvApp() {
     var selected by remember { mutableIntStateOf(0) }
     var settings by remember { mutableStateOf(false) }
     var showTvWelcome by remember { mutableStateOf(true) }
-    val welcomeAlpha by androidx.compose.animation.core.animateFloatAsState(
+    var introStage by remember { mutableIntStateOf(0) }
+    val welcomeAlpha by animateFloatAsState(
         targetValue = if (showTvWelcome) 1f else 0f,
-        animationSpec = tween(durationMillis = 650),
+        animationSpec = tween(durationMillis = 800),
         label = "tvWelcomeFade"
     )
     val welcomeScale by animateFloatAsState(
-        targetValue = if (showTvWelcome) 1f else 1.035f,
-        animationSpec = tween(durationMillis = 850),
+        targetValue = if (showTvWelcome) 1f else 1.025f,
+        animationSpec = tween(durationMillis = 900),
         label = "tvWelcomeScale"
     )
+    val welcomeLift by animateFloatAsState(
+        targetValue = if (showTvWelcome) 0f else -12f,
+        animationSpec = tween(durationMillis = 800),
+        label = "tvWelcomeLift"
+    )
+    val introGlow = rememberInfiniteTransition(label = "tvIntroGlow")
+    val glowAlpha by introGlow.animateFloat(
+        initialValue = 0.28f,
+        targetValue = 0.72f,
+        animationSpec = infiniteRepeatable(tween(1700), repeatMode = RepeatMode.Reverse),
+        label = "tvIntroGlowAlpha"
+    )
+    val lightSweep by introGlow.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2300), repeatMode = RepeatMode.Restart),
+        label = "tvIntroSweep"
+    )
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(2600)
+        kotlinx.coroutines.delay(250)
+        introStage = 1
+        kotlinx.coroutines.delay(550)
+        introStage = 2
+        kotlinx.coroutines.delay(600)
+        introStage = 3
+        kotlinx.coroutines.delay(2300)
         showTvWelcome = false
     }
     val firstNavFocus = remember { FocusRequester() }
@@ -268,53 +297,138 @@ fun ZoraSportsTvApp() {
                         alpha = welcomeAlpha
                         scaleX = welcomeScale
                         scaleY = welcomeScale
+                        translationY = welcomeLift
                     }
                     .background(
                         Brush.radialGradient(
                             colors = listOf(
-                                ZoraThemeColors.panelLight,
+                                ZoraThemeColors.panelLight.copy(alpha = 0.72f),
+                                ZoraThemeColors.navigation,
                                 ZoraThemeColors.background,
                                 ZoraThemeColors.background
-                            )
+                            ),
+                            radius = 1150f
                         )
                     ),
                 contentAlignment = Alignment.Center
             ) {
+                Box(
+                    Modifier.fillMaxWidth(0.34f)
+                        .height(2.dp)
+                        .align(Alignment.Center)
+                        .offset(x = (lightSweep * 760f - 380f).dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Color.Transparent,
+                                    ZoraThemeColors.accent.copy(alpha = 0.10f),
+                                    ZoraThemeColors.accent.copy(alpha = glowAlpha),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                )
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     Box(
-                        Modifier.width(74.dp).height(4.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(ZoraThemeColors.accent)
+                        Modifier.size(78.dp)
+                            .clip(RoundedCornerShape(25.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        ZoraThemeColors.accent.copy(alpha = 0.24f),
+                                        ZoraThemeColors.panelLight.copy(alpha = 0.72f),
+                                        ZoraThemeColors.panel.copy(alpha = 0.40f)
+                                    )
+                                )
+                            )
+                            .border(
+                                1.dp,
+                                ZoraThemeColors.accent.copy(alpha = glowAlpha),
+                                RoundedCornerShape(25.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "Z",
+                            color = ZoraThemeColors.text,
+                            fontSize = 49.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = (-3).sp
+                        )
+                    }
+                    Spacer(Modifier.height(23.dp))
+                    Text(
+                        "ZORA SPORTS",
+                        color = ZoraThemeColors.text,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 6.sp,
+                        modifier = Modifier.graphicsLayer {
+                            alpha = if (introStage >= 1) 1f else 0f
+                            translationY = if (introStage >= 1) 0f else 13f
+                        }
                     )
+                    Spacer(Modifier.height(25.dp))
                     Text(
                         "MODE ANDROID TV",
                         color = ZoraThemeColors.accent,
-                        fontSize = 17.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 5.sp,
-                        textAlign = TextAlign.Center
+                        letterSpacing = 4.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.graphicsLayer {
+                            alpha = if (introStage >= 1) 1f else 0f
+                            translationY = if (introStage >= 1) 0f else 16f
+                        }
                     )
+                    Spacer(Modifier.height(12.dp))
                     Text(
                         "WELCOME TO ZORASPORTS",
                         color = ZoraThemeColors.text,
-                        fontSize = 34.sp,
+                        fontSize = 36.sp,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 2.sp,
-                        textAlign = TextAlign.Center
+                        letterSpacing = 1.5.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.graphicsLayer {
+                            alpha = if (introStage >= 2) 1f else 0f
+                            translationY = if (introStage >= 2) 0f else 22f
+                            scaleX = if (introStage >= 2) 1f else 0.97f
+                            scaleY = if (introStage >= 2) 1f else 0.97f
+                        }
                     )
+                    Spacer(Modifier.height(15.dp))
                     Text(
                         "CREATED BY ZORADEV",
                         color = ZoraThemeColors.muted,
-                        fontSize = 13.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 4.sp,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.graphicsLayer {
+                            alpha = if (introStage >= 3) 1f else 0f
+                            translationY = if (introStage >= 3) 0f else 12f
+                        }
                     )
+                    Spacer(Modifier.height(30.dp))
+                    Box(
+                        Modifier.width(190.dp)
+                            .height(2.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(ZoraThemeColors.border.copy(alpha = 0.55f))
+                    ) {
+                        Box(
+                            Modifier.fillMaxWidth(glowAlpha.coerceIn(0.25f, 0.85f))
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(50))
+                                .background(ZoraThemeColors.accent)
+                        )
+                    }
                 }
             }
+        }
         }
         }
     }
