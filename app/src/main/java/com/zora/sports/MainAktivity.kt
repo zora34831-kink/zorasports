@@ -348,7 +348,7 @@ fun ZoraSportsApp() {
                         )
 
                         3 -> LeaguePage(modifier = pageModifier)
-                        4 -> TransferCenterPage(modifier = pageModifier)
+                        4 -> FootballNewsPage(modifier = pageModifier)
                     }
                 }
             }
