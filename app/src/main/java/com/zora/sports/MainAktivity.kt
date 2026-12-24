@@ -419,78 +419,97 @@ fun LiquidGlassNavigationBar(
     var dragX by remember { mutableFloatStateOf(0f) }
     var barWidthPx by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
-    val bubbleWidthPx = with(density) { 58.dp.toPx() }
+    val bubbleWidthPx = with(density) { 48.dp.toPx() }
+    val slotWidth = if (tabs.isEmpty()) 0f else barWidthPx / tabs.size
+    val restingX = if (slotWidth > 0f) {
+        (slotWidth * selectedTab + (slotWidth - bubbleWidthPx) / 2f)
+            .coerceIn(0f, (barWidthPx - bubbleWidthPx).coerceAtLeast(0f))
+    } else 0f
+    val bubbleX by animateFloatAsState(
+        targetValue = if (draggingTab >= 0) dragX else restingX,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 430f),
+        label = "liquid_bubble_position"
+    )
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 13.dp, vertical = 9.dp)
+            .padding(horizontal = 13.dp, vertical = 8.dp)
             .shadow(
-                elevation = 14.dp,
-                shape = RoundedCornerShape(27.dp),
-                ambientColor = Cyan.copy(alpha = 0.20f),
-                spotColor = Cyan.copy(alpha = 0.24f)
+                elevation = 9.dp,
+                shape = RoundedCornerShape(25.dp),
+                ambientColor = Color.Black.copy(alpha = 0.12f),
+                spotColor = Color.Black.copy(alpha = 0.16f)
             )
-            .clip(RoundedCornerShape(27.dp))
+            .clip(RoundedCornerShape(25.dp))
             .background(
-                Brush.linearGradient(
-                    colors = if (ZoraThemeColors.isLight) {
-                        listOf(Color(0xF9FFFFFF), Color(0xF3F3F7FA), Color(0xF9FFFFFF))
-                    } else {
-                        listOf(Color(0xF21B3043), Color(0xF2112435), Color(0xF21B3043))
-                    }
-                )
+                if (ZoraThemeColors.isLight) Color(0xEFFFFFFF)
+                else Color(0xE916293B)
             )
             .border(
-                width = 1.dp,
-                brush = Brush.linearGradient(
-                    listOf(
-                        (if (ZoraThemeColors.isLight) Color(0xFF7890A2) else Color.White).copy(alpha = 0.34f),
-                        Cyan.copy(alpha = 0.20f),
-                        (if (ZoraThemeColors.isLight) Color(0xFF7890A2) else Color.White).copy(alpha = 0.08f)
-                    )
-                ),
-                shape = RoundedCornerShape(27.dp)
+                1.dp,
+                (if (ZoraThemeColors.isLight) Color.White else Color(0xFF7892A8))
+                    .copy(alpha = 0.24f),
+                RoundedCornerShape(25.dp)
             )
-            .padding(horizontal = 5.dp, vertical = 8.dp)
+            .padding(horizontal = 6.dp, vertical = 6.dp)
             .onSizeChanged { barWidthPx = it.width.toFloat() }
     ) {
+        Box(
+            modifier = Modifier
+                .offset { IntOffset(bubbleX.roundToInt(), 3.dp.roundToPx()) }
+                .size(width = 48.dp, height = 44.dp)
+                .graphicsLayer {
+                    translationY = if (draggingTab >= 0) -5.dp.toPx() else 0f
+                    scaleX = if (draggingTab >= 0) 1.08f else 1f
+                    scaleY = if (draggingTab >= 0) 1.08f else 1f
+                }
+                .shadow(
+                    elevation = if (draggingTab >= 0) 10.dp else 0.dp,
+                    shape = RoundedCornerShape(17.dp),
+                    ambientColor = Cyan.copy(alpha = 0.18f)
+                )
+                .clip(RoundedCornerShape(17.dp))
+                .background(
+                    if (ZoraThemeColors.isLight) Color(0xFFDCEEF4)
+                    else Color(0xFF28465D)
+                )
+                .border(
+                    1.dp,
+                    Cyan.copy(alpha = if (draggingTab >= 0) 0.48f else 0.20f),
+                    RoundedCornerShape(17.dp)
+                )
+        )
+
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(1.dp)
+            modifier = Modifier.fillMaxWidth().height(50.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEachIndexed { index, tab ->
-                val selected = selectedTab == index
-                val isDragging = draggingTab == index
+                val active = selectedTab == index || draggingTab == index
                 val iconScale by animateFloatAsState(
-                    targetValue = if (selected || isDragging) 1.16f else 1f,
-                    animationSpec = spring(dampingRatio = 0.62f, stiffness = 520f),
+                    targetValue = if (active) 1.12f else 1f,
+                    animationSpec = spring(dampingRatio = 0.68f, stiffness = 520f),
                     label = "nav_icon_scale"
                 )
                 val tint by animateColorAsState(
-                    targetValue = if (selected || isDragging) {
-                        if (ZoraThemeColors.isLight) Color(0xFF142536) else Color.White
+                    targetValue = if (active) {
+                        if (ZoraThemeColors.isLight) Color(0xFF087F9A)
+                        else Color.White
                     } else Muted,
-                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 650f),
+                    animationSpec = tween(170),
                     label = "nav_icon_tint"
-                )
-                val pillColor by animateColorAsState(
-                    targetValue = if (selected && draggingTab == -1) Cyan.copy(alpha = 0.28f) else Color.Transparent,
-                    animationSpec = spring(dampingRatio = 0.78f, stiffness = 560f),
-                    label = "nav_pill"
                 )
 
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(19.dp))
-                        .background(pillColor)
-                        .pointerInput(index, barWidthPx) {
+                        .fillMaxHeight()
+                        .pointerInput(index, barWidthPx, tabs.size) {
                             detectDragGesturesAfterLongPress(
                                 onDragStart = {
                                     draggingTab = index
-                                    dragX = ((barWidthPx / tabs.size) * (index + 0.5f) - bubbleWidthPx / 2f)
+                                    dragX = (slotWidth * index + (slotWidth - bubbleWidthPx) / 2f)
                                         .coerceIn(0f, (barWidthPx - bubbleWidthPx).coerceAtLeast(0f))
                                 },
                                 onDrag = { change, dragAmount ->
@@ -499,79 +518,40 @@ fun LiquidGlassNavigationBar(
                                         .coerceIn(0f, (barWidthPx - bubbleWidthPx).coerceAtLeast(0f))
                                 },
                                 onDragEnd = {
-                                    if (draggingTab >= 0 && barWidthPx > 0f && tabs.isNotEmpty()) {
-                                        val slotWidth = barWidthPx / tabs.size
-                                        onTabSelected(((dragX + bubbleWidthPx / 2f) / slotWidth).toInt().coerceIn(tabs.indices))
+                                    if (barWidthPx > 0f && tabs.isNotEmpty()) {
+                                        val destination = ((dragX + bubbleWidthPx / 2f) / slotWidth)
+                                            .toInt().coerceIn(tabs.indices)
+                                        onTabSelected(destination)
                                     }
                                     draggingTab = -1
                                 },
                                 onDragCancel = { draggingTab = -1 }
                             )
                         }
-                        .clickable { if (draggingTab == -1) onTabSelected(index) }
-                        .padding(vertical = 7.dp),
+                        .clickable { if (draggingTab == -1) onTabSelected(index) },
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                    verticalArrangement = Arrangement.Center
                 ) {
                     Icon(
                         imageVector = tab.icon,
                         contentDescription = tab.title,
                         tint = tint,
-                        modifier = Modifier.size(21.dp).graphicsLayer {
+                        modifier = Modifier.size(20.dp).graphicsLayer {
                             scaleX = iconScale
                             scaleY = iconScale
                         }
                     )
+                    Spacer(Modifier.height(3.dp))
                     Text(
                         text = tab.title,
-                        color = if (selected || isDragging) White else Muted,
+                        color = if (active) White else Muted,
                         fontSize = 8.sp,
-                        fontWeight = if (selected || isDragging) FontWeight.Bold else FontWeight.Medium,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1
-                    )
-                    Box(
-                        modifier = Modifier
-                            .width(if (selected) 13.dp else 3.dp)
-                            .height(2.dp)
-                            .clip(CircleShape)
-                            .background(if (selected) Cyan else Color.Transparent)
                     )
                 }
             }
         }
-
-        if (draggingTab in tabs.indices) {
-            val dragged = tabs[draggingTab]
-            Box(
-                modifier = Modifier
-                    .offset { IntOffset(dragX.roundToInt(), 0) }
-                    .size(56.dp)
-                    .shadow(14.dp, CircleShape, ambientColor = Cyan.copy(alpha = 0.18f))
-                    .clip(CircleShape)
-                    .background(if (ZoraThemeColors.isLight) Color(0xF2FFFFFF) else Color(0xF2254058))
-                    .border(1.dp, Color.White.copy(alpha = 0.42f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = dragged.icon,
-                    contentDescription = "Menu sedang digeser",
-                    tint = if (ZoraThemeColors.isLight) Color(0xFF087F9A) else Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 1.dp)
-                .fillMaxWidth(0.42f)
-                .height(1.dp)
-                .clip(CircleShape)
-                .background(
-                    (if (ZoraThemeColors.isLight) Color(0xFF7890A2) else Color.White).copy(alpha = 0.42f)
-                )
-        )
     }
 }
 
@@ -1160,34 +1140,60 @@ fun HomeScreen(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize().background(Navy),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
-        verticalArrangement = Arrangement.spacedBy(17.dp)
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 13.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         item {
-            Header(onFullscreen = onFullscreen, fullscreen = fullscreen,
-                onMenuClick = onMenuClick, onNotificationsClick = onNotificationsClick)
+            Header(
+                onFullscreen = onFullscreen,
+                fullscreen = fullscreen,
+                onMenuClick = onMenuClick,
+                onNotificationsClick = onNotificationsClick
+            )
         }
         item {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-                    .background(Panel)
-                    .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(22.dp))
-                    .padding(horizontal = 18.dp, vertical = 19.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.width(3.dp).height(15.dp).clip(CircleShape).background(Cyan))
+                    Text(
+                        "FOOTBALL CENTER",
+                        color = Cyan,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.5.sp
+                    )
+                    Spacer(Modifier.width(9.dp))
+                    Box(
+                        Modifier.width(4.dp).height(4.dp)
+                            .clip(CircleShape).background(Muted)
+                    )
                     Spacer(Modifier.width(8.dp))
-                    Text("FOOTBALL CENTER", color = Cyan, fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
-                    Spacer(Modifier.weight(1f))
-                    Text("1.6.1", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        BuildConfig.VERSION_NAME,
+                        color = Muted,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
-                Text("Semua tentang\nsepak bola.", color = White, fontSize = 27.sp,
-                    lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Skor, siaran, kompetisi, dan kabar terbaru dalam satu tempat.",
-                    color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Semua tentang\nsepak bola.",
+                    color = White,
+                    fontSize = 29.sp,
+                    lineHeight = 33.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    "Skor langsung, siaran, kompetisi, dan berita terbaru.",
+                    color = Muted,
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     HomeShortcut("LIVE", Icons.Default.SportsSoccer) { onNavigate(1) }
                     HomeShortcut("SIARAN", Icons.Default.PlayCircle) { onNavigate(2) }
                     HomeShortcut("LIGA", Icons.Default.EmojiEvents) { onNavigate(3) }
@@ -1195,29 +1201,64 @@ fun HomeScreen(
             }
         }
         item {
+            HorizontalDivider(color = ZoraThemeColors.border)
+        }
+        item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("PUSAT PERTANDINGAN", color = Cyan, fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                    Text("Skor hari ini", color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Column(
+                    Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    Text(
+                        "PUSAT PERTANDINGAN",
+                        color = Cyan,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp
+                    )
+                    Text(
+                        "Skor hari ini",
+                        color = White,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
                 TextButton(onClick = { onNavigate(1) }) {
                     Text("SEMUA SKOR", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Icon(Icons.Default.ArrowForward, null, tint = Cyan, modifier = Modifier.size(14.dp))
+                    Icon(
+                        Icons.Default.ArrowForward,
+                        null,
+                        tint = Cyan,
+                        modifier = Modifier.size(14.dp)
+                    )
                 }
             }
         }
-        item { LiveMatchSection(showHeader = false, matchLimit = 10, enableSearch = true) }
         item {
-            Column(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 20.dp),
+            LiveMatchSection(showHeader = false, matchLimit = 10, enableSearch = true)
+        }
+        item {
+            Column(
+                Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 HorizontalDivider(color = ZoraThemeColors.border)
-                Spacer(Modifier.height(5.dp))
-                Text("DIDUKUNG OLEH", color = Muted, fontSize = 8.sp,
-                    fontWeight = FontWeight.SemiBold, letterSpacing = 1.4.sp)
-                Text("ZORA STORE SUMSEL", color = White, fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold, letterSpacing = 0.6.sp)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "DIDUKUNG OLEH",
+                    color = Muted,
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.4.sp
+                )
+                Text(
+                    "ZORA STORE SUMSEL",
+                    color = White,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.6.sp
+                )
             }
         }
     }
