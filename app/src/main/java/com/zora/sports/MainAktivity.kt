@@ -280,6 +280,20 @@ fun ZoraSportsApp() {
                 label = "zora_page_transition"
             ) { targetPage ->
             when {
+                targetPage == "extra:PREDIKSI" -> {
+                    CommunityPredictionsPage(
+                        modifier = pageModifier,
+                        onBack = { extraPage = "" }
+                    )
+                }
+
+                targetPage == "extra:LIVE CHAT" -> {
+                    CommunityLiveChatPage(
+                        modifier = pageModifier,
+                        onBack = { extraPage = "" }
+                    )
+                }
+
                 targetPage == "extra:DUKUNGAN" -> {
                     SupportPage(
                         modifier = pageModifier,
@@ -317,7 +331,9 @@ fun ZoraSportsApp() {
                             },
                             onNotificationsClick = {
                                 showNotifications = true
-                            }
+                            },
+                            onPredictions = { extraPage = "PREDIKSI" },
+                            onCommunityChat = { extraPage = "LIVE CHAT" }
                         )
 
                         1 -> MatchPage(
@@ -1137,7 +1153,9 @@ fun HomeScreen(
     onFullscreen: () -> Unit,
     fullscreen: Boolean,
     onMenuClick: () -> Unit,
-    onNotificationsClick: () -> Unit
+    onNotificationsClick: () -> Unit,
+    onPredictions: () -> Unit,
+    onCommunityChat: () -> Unit
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize().background(Navy),
@@ -1198,6 +1216,13 @@ fun HomeScreen(
                     HomeShortcut("LIVE", Icons.Default.SportsSoccer) { onNavigate(1) }
                     HomeShortcut("SIARAN", Icons.Default.PlayCircle) { onNavigate(2) }
                     HomeShortcut("LIGA", Icons.Default.EmojiEvents) { onNavigate(3) }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HomeShortcut("PREDIKSI SKOR", Icons.Default.SportsScore, onPredictions)
+                    HomeShortcut("LIVE CHAT", Icons.Default.Chat, onCommunityChat)
                 }
             }
         }
