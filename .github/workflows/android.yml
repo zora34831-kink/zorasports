@@ -209,6 +209,7 @@ jobs:
             - Notifikasi saat pembaruan versi baru ZORASPORTS tersedia.
             - Pengaturan notifikasi pertandingan dan pembaruan tersedia di halaman Notifikasi.
             - Halaman Rating Pemain menampilkan nilai dari statistik pertandingan yang tersedia.
+            - Ruang Music dengan tampilan native, pencarian lagu, dan pintasan YouTube Music.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -227,6 +228,7 @@ jobs:
             - Daftar pemain diurutkan berdasarkan rating tertinggi.
             - Statistik gol, assist, tembakan, dan key pass ditampilkan.
             - Perbaikan notifikasi pembaruan agar tidak terkirim berulang.
+            - Ruang Music hadir dengan pencarian lagu dan kategori musik.
         shell: bash
         run: |
           set -euo pipefail
