@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: zorasports-release-main
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build ZORASPORTS and ZORAADMIN
@@ -218,10 +222,11 @@ jobs:
           VERSION_NAME: ${{ steps.app_version.outputs.name }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
-            Pengingat pertandingan dikirim sekitar 15 menit sebelum jadwal siaran dimulai.
-            Notifikasi pembaruan versi baru ZORASPORTS tersedia.
-            Pengaturan notifikasi pertandingan dan pembaruan tersedia di halaman Notifikasi.
-            Rating pemain ditampilkan berdasarkan data statistik resmi yang tersedia.
+            Apa yang baru?
+            - Rating Pemain berdasarkan statistik pertandingan yang tersedia.
+            - Daftar pemain diurutkan berdasarkan rating tertinggi.
+            - Statistik gol, assist, tembakan, dan key pass ditampilkan.
+            - Perbaikan notifikasi pembaruan agar tidak terkirim berulang.
         shell: bash
         run: |
           set -euo pipefail
@@ -255,42 +260,51 @@ jobs:
             published: true,
             popupEnabled: true
           };
-          database.ref().update({
-            announcement: payload,
-            appRelease: {
-              versionCode,
-              versionName,
-              apkUrl,
-              notes,
-              updatedAt,
-              minimumVersionCode: versionCode
-            }
-          }).then(async () => {
-            console.log(`Firebase update notice published for ZORASPORTS ${versionName}.`);
-            await getMessaging(firebaseApp).send({
-              topic: "zorasports_updates",
-              notification: {
-                title: `Pembaruan ZORASPORTS ${versionName} tersedia`,
-                body: "Versi baru sudah tersedia. Ketuk untuk melihat pembaruan."
-              },
-              data: {
-                versionCode: String(versionCode),
-                versionName,
-                apkUrl
-              },
-              android: {
-                priority: "high",
-                notification: {
-                  channelId: "zora_app_updates",
-                  sound: "default"
-                }
+          (async () => {
+            try {
+              // Atomically publish only a version newer than the one already announced.
+              // This prevents concurrent push builds from sending duplicate FCM alerts.
+              const releaseRef = database.ref("appRelease");
+              const transaction = await releaseRef.transaction(current => {
+                const publishedCode = Number(current?.versionCode || 0);
+                if (publishedCode >= versionCode) return;
+                return {
+                  versionCode,
+                  versionName,
+                  apkUrl,
+                  notes,
+                  updatedAt,
+                  minimumVersionCode: versionCode
+                };
+              });
+              if (!transaction.committed) {
+                console.log(`Skipping duplicate/older release ${versionName}; a same or newer version is already published.`);
+                await firebaseApp.delete();
+                return;
               }
-            });
-            console.log("FCM update notification sent to topic zorasports_updates.");
-            return firebaseApp.delete();
-          }).catch(async error => {
-            console.error("Failed to publish Firebase update notice:", error.message);
-            await firebaseApp.delete();
-            process.exit(1);
-          });
+
+              await database.ref("announcement").set(payload);
+              console.log(`Firebase update notice published for ZORASPORTS ${versionName}.`);
+
+              // Data-only message: Android service handles it and de-duplicates by versionCode.
+              // Avoid the system-rendered notification payload, which bypasses app-side de-duplication.
+              await getMessaging(firebaseApp).send({
+                topic: "zorasports_updates",
+                data: {
+                  versionCode: String(versionCode),
+                  versionName,
+                  apkUrl,
+                  title: `Pembaruan ZORASPORTS ${versionName} tersedia`,
+                  body: "Versi baru sudah tersedia. Ketuk untuk melihat pembaruan."
+                },
+                android: { priority: "high" }
+              });
+              console.log("Single data-only FCM update notification sent.");
+              await firebaseApp.delete();
+            } catch (error) {
+              console.error("Failed to publish Firebase update notice:", error.message);
+              await firebaseApp.delete();
+              process.exit(1);
+            }
+          })();
           NODE
