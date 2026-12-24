@@ -201,9 +201,9 @@ jobs:
           name: ZORASPORTS ${{ steps.app_version.outputs.name }}
           body: |
             ## Apa yang baru?
-            - Klasemen liga diaktifkan kembali dengan data dari Football API.
-            - News kini menampilkan berita sepak bola Indonesia dan internasional dari beberapa sumber.
-            - Tab News diarahkan ke halaman berita yang benar, lengkap dengan pencarian dan filter.
+            - Pengingat pertandingan dikirim sekitar 15 menit sebelum jadwal siaran dimulai.
+            - Notifikasi saat pembaruan versi baru ZORASPORTS tersedia.
+            - Pengaturan notifikasi pertandingan dan pembaruan tersedia di halaman Notifikasi.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -217,9 +217,9 @@ jobs:
           VERSION_NAME: ${{ steps.app_version.outputs.name }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
-            Klasemen liga diaktifkan kembali menggunakan sumber Football API yang sudah dipakai aplikasi.
-            News menampilkan berita sepak bola Indonesia dan internasional melalui beberapa feed.
-            Tab News diperbaiki agar membuka halaman berita, termasuk fitur pencarian dan filter kategori.
+            Pengingat pertandingan dikirim sekitar 15 menit sebelum jadwal siaran dimulai.
+            Notifikasi pembaruan versi baru ZORASPORTS tersedia.
+            Pengaturan notifikasi pertandingan dan pembaruan tersedia di halaman Notifikasi.
         shell: bash
         run: |
           set -euo pipefail
