@@ -437,3 +437,89 @@ fun ZoraSportsTvApp() {
         }
     }
 }
+
+
+@Composable
+private fun TvHomeDashboard(
+    onNavigate: (Int) -> Unit,
+    onNotificationsClick: () -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp)
+    ) {
+        item {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(22.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    Modifier.weight(1.15f)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF123B68), Color(0xFF0A203A), Color(0xFF071426))))
+                        .border(1.dp, ZoraThemeColors.accent.copy(alpha = 0.28f), RoundedCornerShape(24.dp))
+                        .padding(horizontal = 30.dp, vertical = 28.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("FOOTBALL • LIVE • NEWS", color = ZoraThemeColors.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text("SEMUA TENTANG\\nSEPAK BOLA.", color = ZoraThemeColors.text, fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.Black)
+                    Text("Ikuti skor, siaran, kompetisi, dan berita sepak bola dari satu layar.", color = ZoraThemeColors.muted, fontSize = 15.sp, lineHeight = 21.sp)
+                }
+                Column(Modifier.weight(0.85f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TvDashboardAction("LIVE SCORE", "Pantau pertandingan", Icons.Default.SportsSoccer) { onNavigate(1) }
+                    TvDashboardAction("SIARAN LANGSUNG", "Tonton kanal pilihan", Icons.Default.PlayCircle) { onNavigate(2) }
+                    TvDashboardAction("KOMPETISI & LIGA", "Klasemen dan tim", Icons.Default.EmojiEvents) { onNavigate(4) }
+                    TvDashboardAction("BERITA TERBARU", "Update sepak bola", Icons.Default.Newspaper) { onNavigate(6) }
+                }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("MATCH CENTER", color = ZoraThemeColors.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text("Skor pertandingan", color = ZoraThemeColors.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                }
+                TextButton(onClick = { onNavigate(1) }) {
+                    Text("LIHAT SEMUA", color = ZoraThemeColors.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Default.ArrowForward, null, tint = ZoraThemeColors.accent)
+                }
+            }
+        }
+        item { LiveMatchSection(showHeader = false, matchLimit = 8, enableSearch = false) }
+    }
+}
+
+@Composable
+private fun TvDashboardAction(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    onClick: () -> Unit
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.045f else 1f,
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = 360f),
+        label = "tvDashboardActionScale"
+    )
+    Surface(
+        onClick = onClick,
+        interactionSource = interaction,
+        modifier = Modifier.fillMaxWidth().height(76.dp).scale(scale),
+        shape = RoundedCornerShape(17.dp),
+        color = if (focused) ZoraThemeColors.panelLight else ZoraThemeColors.panel,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (focused) ZoraThemeColors.accent else ZoraThemeColors.border)
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 17.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Icon(icon, null, tint = ZoraThemeColors.accent, modifier = Modifier.size(27.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, color = ZoraThemeColors.text, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                Text(subtitle, color = ZoraThemeColors.muted, fontSize = 11.sp)
+            }
+            Icon(Icons.Default.ChevronRight, null, tint = ZoraThemeColors.muted)
+        }
+    }
+}
