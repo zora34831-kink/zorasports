@@ -348,7 +348,7 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         Text(if (databaseConnected == false) "Periksa internet lalu coba lagi." else "Mulai percakapan dengan suporter lain.", color = ZoraThemeColors.muted, fontSize = 11.sp)
                     }
                 }
-            }
+            } else {
             LazyColumn(
                 state = chatListState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -370,6 +370,7 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         }
                     )
                 }
+            }
             }
             Row(
                 Modifier.fillMaxWidth().background(ZoraThemeColors.panel).padding(10.dp),
