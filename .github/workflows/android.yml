@@ -201,7 +201,7 @@ jobs:
           name: ZORASPORTS ${{ steps.app_version.outputs.name }}
           body: |
             ## Apa yang baru?
-            - - Navigasi Liquid Glass diperhalus dengan bubble yang mengikuti gerakan saat ditahan dan digeser.
+            - Navigasi Liquid Glass diperhalus dengan bubble yang mengikuti gerakan saat ditahan dan digeser.
             - Beranda dirapikan dengan tampilan lebih bersih, tanpa card dekoratif.
             - Hierarki teks, jarak, dan tombol pintasan diperbarui tanpa mengubah fungsi utama.
           files: |
@@ -218,8 +218,8 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Navigasi Liquid Glass lebih smooth dengan bubble yang bisa digeser.
-Beranda diperbarui dengan layout lebih bersih tanpa card hiasan.
-Tipografi, jarak, dan tombol pintasan dirapikan tanpa mengubah fitur utama.
+            Beranda diperbarui dengan layout lebih bersih tanpa card hiasan.
+            Tipografi, jarak, dan tombol pintasan dirapikan tanpa mengubah fitur utama.
         shell: bash
         run: |
           set -euo pipefail
