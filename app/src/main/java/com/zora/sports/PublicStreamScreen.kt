@@ -286,7 +286,7 @@ fun PublicStreamScreen(
             .background(StreamBackground)
             .padding(horizontal = 16.dp)
     ) {
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(12.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -294,9 +294,9 @@ fun PublicStreamScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("ZORA SPORTS  /  BROADCAST", color = StreamBlue, fontSize = 9.sp,
+                Text("ZORASPORTS  •  LIVE", color = StreamBlue, fontSize = 9.sp,
                     fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
-                Text("Siaran langsung", color = StreamWhite,
+                Text("Siaran", color = StreamWhite,
                     style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                 Text("Pertandingan pilihan, dalam satu layar.", color = StreamMuted,
                     style = MaterialTheme.typography.bodySmall)
@@ -315,7 +315,7 @@ fun PublicStreamScreen(
             }
         }
 
-        Spacer(Modifier.height(17.dp))
+        Spacer(Modifier.height(12.dp))
 
         when {
             !releaseChecked -> {
@@ -328,7 +328,7 @@ fun PublicStreamScreen(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(
                         modifier = Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(22.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(StreamPanel)
                             .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(22.dp))
                             .padding(22.dp),
@@ -491,7 +491,7 @@ fun PublicStreamScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(17.dp))
+                                    .clip(RoundedCornerShape(14.dp))
                                     .background(StreamPanel)
                                     .border(1.dp, ZoraThemeColors.border.copy(alpha = 0.65f), RoundedCornerShape(17.dp))
                                     .clickable(enabled = !stream.liveEnded) { selectedStream = stream }
@@ -501,7 +501,7 @@ fun PublicStreamScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(56.dp)
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .clip(RoundedCornerShape(12.dp))
                                         .background(Brush.linearGradient(listOf(StreamPanelLight, Color(0xFF1C4058)))),
                                     contentAlignment = Alignment.Center
                                 ) {
