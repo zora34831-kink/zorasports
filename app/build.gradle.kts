@@ -1,4 +1,3 @@
-
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -16,13 +15,13 @@ android {
         applicationId = "com.zora.sports"
         minSdk = 24
         targetSdk = 35
-        versionCode = 20
-        versionName = "1.7.2"
+        versionCode = 21
+        versionName = "1.7.3"
 
         buildConfigField(
             "String",
             "FOOTBALL_API_KEY",
-            "\"${project.findProperty("FOOTBALL_API_KEY") ?: ""}\""
+            "\"\u0024{project.findProperty("FOOTBALL_API_KEY") ?: ""}\""
         )
     }
 
