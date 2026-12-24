@@ -14,9 +14,9 @@ import com.google.firebase.database.ValueEventListener
 @Composable
 fun ApkReleaseManager() {
     var expanded by remember { mutableStateOf(false) }
-    var versionName by remember { mutableStateOf("1.8.8") }
-    var versionCode by remember { mutableStateOf("30") }
-    var notes by remember { mutableStateOf("Apa yang baru?\n- Intro Android TV baru dengan animasi cinematic yang lebih halus.\n- Efek cahaya bergerak dan logo ZORASPORTS bergaya glass.\n- Transisi masuk ke Beranda lebih smooth.") }
+    var versionName by remember { mutableStateOf("1.8.9") }
+    var versionCode by remember { mutableStateOf("31") }
+    var notes by remember { mutableStateOf("Apa yang baru?\n- Navigasi Android TV kini bisa digulir pada layar yang lebih pendek.\n- Fokus remote dan perpindahan ke Pengaturan diperbaiki.\n- Deteksi perangkat TV diperluas dan intro dibuat lebih singkat.") }
     var selectedUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var current by remember { mutableStateOf<ApkRelease?>(null) }
     var busy by remember { mutableStateOf(false) }
