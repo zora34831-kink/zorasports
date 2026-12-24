@@ -13,6 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -122,6 +124,9 @@ fun FootballNewsPage(modifier: Modifier = Modifier) {
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
+    var category by remember { mutableStateOf("SEMUA") }
+    var searchText by remember { mutableStateOf("") }
+    val categories = listOf("SEMUA", "BERITA", "TRANSFER", "KLUB")
 
     LaunchedEffect(refresh) {
         loading = true
@@ -149,7 +154,7 @@ fun FootballNewsPage(modifier: Modifier = Modifier) {
                     fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
                 Text("Football News", color = ZoraThemeColors.text,
                     fontSize = 23.sp, fontWeight = FontWeight.Black)
-                Text("Berita sepak bola dari BBC Sport", color = ZoraThemeColors.muted, fontSize = 11.sp)
+                Text("Berita sepak bola terbaru • BBC Sport", color = ZoraThemeColors.muted, fontSize = 11.sp)
             }
             IconButton(onClick = { refresh++ }, enabled = !loading) {
                 Icon(Icons.Default.Refresh, contentDescription = "Muat ulang berita",
@@ -157,6 +162,37 @@ fun FootballNewsPage(modifier: Modifier = Modifier) {
             }
         }
 
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            categories.forEach { item ->
+                val active = category == item
+                Surface(onClick = { category = item }, shape = RoundedCornerShape(20.dp),
+                    color = if (active) ZoraThemeColors.accent.copy(alpha = 0.18f) else ZoraThemeColors.panel,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (active) ZoraThemeColors.accent.copy(alpha = 0.55f) else ZoraThemeColors.border)) {
+                    Text(item, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        color = if (active) ZoraThemeColors.accent else ZoraThemeColors.muted,
+                        fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        OutlinedTextField(
+            value = searchText, onValueChange = { searchText = it },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            singleLine = true, placeholder = { Text("Cari berita, klub, atau pemain…", fontSize = 12.sp) },
+            leadingIcon = { Icon(Icons.Default.Search, null, tint = ZoraThemeColors.muted) },
+            trailingIcon = { if (searchText.isNotEmpty()) IconButton(onClick = { searchText = "" }) { Icon(Icons.Default.Close, "Hapus", tint = ZoraThemeColors.muted) } },
+            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ZoraThemeColors.accent, unfocusedBorderColor = ZoraThemeColors.border)
+        )
+        val visibleNews = news.filter { article ->
+            val text = (article.title + " " + article.summary).lowercase()
+            val matchesSearch = searchText.isBlank() || text.contains(searchText.trim().lowercase())
+            val matchesCategory = when (category) {
+                "TRANSFER" -> listOf("transfer", "sign", "loan", "deal", "bid", "rumour", "rumor", "joins", "contract").any { text.contains(it) }
+                "KLUB" -> listOf("club", "manager", "coach", "league", "champions", "premier", "arsenal", "chelsea", "liverpool", "barcelona", "madrid").any { text.contains(it) }
+                "BERITA" -> true
+                else -> true
+            }
+            matchesSearch && matchesCategory
+        }
         when {
             loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally,
@@ -182,11 +218,11 @@ fun FootballNewsPage(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(13.dp)
             ) {
                 item {
-                    Text(news.size.toString() + " ARTIKEL TERBARU",
+                    Text(visibleNews.size.toString() + " ARTIKEL DITEMUKAN",
                         color = ZoraThemeColors.muted, fontSize = 9.sp,
                         fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                 }
-                items(news) { item ->
+                items(visibleNews, key = { it.link }) { item ->
                     Column(
                         Modifier.fillMaxWidth()
                             .clickable { runCatching { uriHandler.openUri(item.link) } },
@@ -227,6 +263,11 @@ fun FootballNewsPage(modifier: Modifier = Modifier) {
                                 }
                             }
                     HorizontalDivider(color = ZoraThemeColors.border)
+                    }
+                }
+                if (visibleNews.isEmpty()) item {
+                    Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) {
+                        Text("Tidak ada berita yang cocok dengan pencarian ini.", color = ZoraThemeColors.muted, fontSize = 12.sp)
                     }
                 }
             }
