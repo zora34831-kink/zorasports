@@ -1295,13 +1295,25 @@ fun HomeScreen(
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.4.sp
                 )
-                Text(
-                    "ZORA STORE SUMSEL",
-                    color = White,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 0.6.sp
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.logo_zoraft),
+                        contentDescription = "Logo ZORFT FT CS PEPENG",
+                        modifier = Modifier.width(126.dp).height(84.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Image(
+                        painter = painterResource(R.drawable.logo_zorastore),
+                        contentDescription = "Logo ZORA STORE",
+                        modifier = Modifier.size(84.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                }
             }
         }
     }
