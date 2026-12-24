@@ -32,12 +32,14 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +63,7 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import kotlinx.coroutines.delay
 
 private data class PublicAppRelease(
     val versionCode: Long = 0L,
@@ -161,6 +164,49 @@ private fun AnnouncementNotice() {
     var release by remember { mutableStateOf<PublicAppRelease?>(null) }
     var shownAt by remember { mutableStateOf(0L) }
     var expanded by remember { mutableStateOf(false) }
+    var activeDownloadId by remember { mutableStateOf<Long?>(null) }
+    var downloadProgress by remember { mutableIntStateOf(0) }
+    var downloadMessage by remember { mutableStateOf("") }
+
+    LaunchedEffect(activeDownloadId) {
+        val id = activeDownloadId ?: return@LaunchedEffect
+        val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        while (activeDownloadId == id) {
+            var finished = false
+            var failed = false
+            manager.query(DownloadManager.Query().setFilterById(id))?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val total = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                    val soFar = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+                    val status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+                    if (total > 0L) downloadProgress = ((soFar * 100L) / total).toInt().coerceIn(0, 100)
+                    finished = status == DownloadManager.STATUS_SUCCESSFUL
+                    failed = status == DownloadManager.STATUS_FAILED
+                } else failed = true
+            } ?: run { failed = true }
+            if (finished) {
+                downloadProgress = 100
+                downloadMessage = "Unduhan selesai. Membuka pemasang APK…"
+                val apkUri = manager.getUriForDownloadedFile(id)
+                if (apkUri != null) {
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(apkUri, "application/vnd.android.package-archive")
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        })
+                    }.onFailure { downloadMessage = "APK selesai diunduh, tetapi pemasang tidak dapat dibuka." }
+                } else downloadMessage = "Unduhan selesai, tetapi file APK tidak ditemukan."
+                activeDownloadId = null
+                break
+            }
+            if (failed) {
+                downloadMessage = "Unduhan gagal. Periksa koneksi lalu coba lagi."
+                activeDownloadId = null
+                break
+            }
+            delay(450)
+        }
+    }
 
     DisposableEffect(Unit) {
         val announcementListener = PublicAnnouncementSource.listen(
@@ -322,6 +368,31 @@ private fun AnnouncementNotice() {
                         }
                     }
 
+                    if (activeDownloadId != null || downloadMessage.isNotBlank()) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth()
+                                .background(panelInner, RoundedCornerShape(14.dp))
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Text(
+                                if (activeDownloadId != null) "Mengunduh pembaruan… $downloadProgress%"
+                                else downloadMessage,
+                                color = body,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            if (activeDownloadId != null) {
+                                LinearProgressIndicator(
+                                    progress = { downloadProgress / 100f },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    color = accent,
+                                    trackColor = outline.copy(alpha = 0.35f)
+                                )
+                            }
+                        }
+                    }
+
                     OutlinedButton(
                         onClick = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -352,20 +423,20 @@ private fun AnnouncementNotice() {
                     Button(
                         onClick = {
                             val url = current.link.trim()
-                            if (!url.startsWith("https://") && !url.startsWith("http://")) {
-                                Toast.makeText(context, "Link APK belum tersedia.", Toast.LENGTH_SHORT).show()
+                            if (activeDownloadId != null) {
+                                Toast.makeText(context, "Unduhan sedang berlangsung.", Toast.LENGTH_SHORT).show()
+                            } else if (!url.startsWith("https://")) {
+                                Toast.makeText(context, "Link APK HTTPS belum tersedia.", Toast.LENGTH_SHORT).show()
                             } else if (
                                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                                 !context.packageManager.canRequestPackageInstalls()
                             ) {
-                                Toast.makeText(context, "Izinkan pemasangan dari aplikasi ini terlebih dahulu.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "Izinkan pemasangan APK dari ZORASPORTS terlebih dahulu.", Toast.LENGTH_LONG).show()
                                 runCatching {
-                                    context.startActivity(
-                                        Intent(
-                                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                            Uri.parse("package:${context.packageName}")
-                                        )
-                                    )
+                                    context.startActivity(Intent(
+                                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        Uri.parse("package:${context.packageName}")
+                                    ))
                                 }
                             } else {
                                 runCatching {
@@ -375,32 +446,33 @@ private fun AnnouncementNotice() {
                                         .setMimeType("application/vnd.android.package-archive")
                                         .setAllowedOverMetered(true)
                                         .setAllowedOverRoaming(false)
-                                        .setNotificationVisibility(
-                                            DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
-                                        )
+                                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                                         .setDestinationInExternalPublicDir(
                                             Environment.DIRECTORY_DOWNLOADS,
                                             "ZORASPORTS-${current.versionName}.apk"
                                         )
                                     val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-                                    manager.enqueue(request)
-                                    Toast.makeText(context, "Unduhan pembaruan dimulai.", Toast.LENGTH_SHORT).show()
-                                    shownAt = current.updatedAt
+                                    downloadMessage = ""
+                                    downloadProgress = 0
+                                    activeDownloadId = manager.enqueue(request)
                                 }.onFailure {
-                                    Toast.makeText(
-                                        context,
-                                        it.localizedMessage ?: "Unduhan gagal dimulai.",
-                                        Toast.LENGTH_LONG
-                                    ).show()
+                                    downloadMessage = it.localizedMessage ?: "Unduhan gagal dimulai."
+                                    Toast.makeText(context, downloadMessage, Toast.LENGTH_LONG).show()
                                 }
                             }
                         },
+                        enabled = activeDownloadId == null,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
                         contentPadding = PaddingValues(vertical = 14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2D91B9))
                     ) {
-                        Text("Unduh Pembaruan", fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(
+                            if (activeDownloadId != null) "Mengunduh…"
+                            else "Unduh & Pasang Pembaruan",
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
                     }
 
                     Text(
