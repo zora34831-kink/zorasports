@@ -48,7 +48,7 @@ private val ExtraBorder
 
 private data class StandingsLeagueOption(
     val name: String,
-    val footballId: Int
+    val espnSlug: String
 )
 
 private data class StandingsDisplayRow(
@@ -63,7 +63,7 @@ private data class StandingsDisplayRow(
 )
 
 // ======================================================
-// KLASEMEN
+// KLASEMEN - ESPN PUBLIC DATA SOURCE
 // ======================================================
 
 @Composable
@@ -71,164 +71,81 @@ fun StandingsSection(
     modifier: Modifier = Modifier
 ) {
     val leagues = listOf(
-        StandingsLeagueOption("Premier League", 39),
-        StandingsLeagueOption("La Liga", 140),
-        StandingsLeagueOption("Serie A", 135),
-        StandingsLeagueOption("Bundesliga", 78),
-        StandingsLeagueOption("Ligue 1", 61),
-        StandingsLeagueOption("Champions League", 2),
-        StandingsLeagueOption("Europa League", 3),
-        StandingsLeagueOption("MLS", 253),
-        StandingsLeagueOption("Liga 1 Indonesia", 274)
+        StandingsLeagueOption("Premier League", "eng.1"),
+        StandingsLeagueOption("La Liga", "esp.1"),
+        StandingsLeagueOption("Serie A", "ita.1"),
+        StandingsLeagueOption("Bundesliga", "ger.1"),
+        StandingsLeagueOption("Ligue 1", "fra.1"),
+        StandingsLeagueOption("Champions League", "uefa.champions"),
+        StandingsLeagueOption("Europa League", "uefa.europa"),
+        StandingsLeagueOption("MLS", "usa.1"),
+        StandingsLeagueOption("Liga 1 Indonesia", "idn.1")
     )
 
-    var selectedLeague by remember {
-        mutableStateOf(leagues[0])
-    }
-
-    var expanded by remember {
-        mutableStateOf(false)
-    }
-
-    var standings by remember {
-        mutableStateOf<List<StandingsDisplayRow>>(emptyList())
-    }
-
-    var loading by remember {
-        mutableStateOf(true)
-    }
-
-    var error by remember {
-        mutableStateOf<String?>(null)
-    }
-
-    var seasonLabel by remember {
-        mutableStateOf("MUSIM BERJALAN")
-    }
-
-    var refresh by remember {
-        mutableIntStateOf(0)
-    }
+    var selectedLeague by remember { mutableStateOf(leagues[0]) }
+    var expanded by remember { mutableStateOf(false) }
+    var standings by remember { mutableStateOf<List<StandingsDisplayRow>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var seasonLabel by remember { mutableStateOf("KLASEMEN TERKINI") }
+    var refresh by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(selectedLeague, refresh) {
         loading = true
         error = null
         standings = emptyList()
-
         try {
-            val result = withTimeout(25000L) {
-                val seasonsToTry = listOf(2026, 2025)
-                var loaded: List<StandingTeam> = emptyList()
-                var loadedSeason = 2026
-                var lastError: Exception? = null
-
-                for (season in seasonsToTry) {
-                    try {
-                        val response = FootballRepository.getStandings(
-                            leagueId = selectedLeague.footballId,
-                            season = season
-                        )
-                        if (response.isNotEmpty()) {
-                            loaded = response
-                            loadedSeason = season
-                            break
-                        }
-                    } catch (e: Exception) {
-                        lastError = e
-                    }
-                }
-
-                if (loaded.isEmpty() && lastError != null) throw lastError
-                seasonLabel = "MUSIM $loadedSeason"
-
-                loaded.map { item ->
-                    StandingsDisplayRow(
-                        rank = item.rank,
-                        teamName = item.team?.name ?: "Klub",
-                        played = item.all?.played ?: 0,
-                        won = item.all?.win ?: 0,
-                        drawn = item.all?.draw ?: 0,
-                        lost = item.all?.lose ?: 0,
-                        goalsDiff = item.goalsDiff,
-                        points = item.points
-                    )
-                }
+            val rows = withTimeout(25000L) {
+                FootballRepository.getEspnStandings(selectedLeague.espnSlug)
             }
-
-            standings = result
-
-            if (result.isEmpty()) {
-                error = "Data klasemen belum tersedia untuk kompetisi ini."
+            standings = rows.mapIndexed { index, item ->
+                StandingsDisplayRow(
+                    rank = item.rank.takeIf { it > 0 } ?: index + 1,
+                    teamName = item.team?.name ?: "Klub",
+                    played = item.all?.played ?: 0,
+                    won = item.all?.win ?: 0,
+                    drawn = item.all?.draw ?: 0,
+                    lost = item.all?.lose ?: 0,
+                    goalsDiff = item.goalsDiff,
+                    points = item.points
+                )
             }
-
+            seasonLabel = "KLASEMEN TERKINI"
+            if (standings.isEmpty()) error = "Data klasemen belum tersedia untuk liga ini."
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            error = e.message ?: "Gagal mengambil data klasemen."
+            error = e.message ?: "Gagal mengambil klasemen dari sumber data."
         } finally {
             loading = false
         }
     }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(ExtraNavy)
-            .verticalScroll(rememberScrollState())
-            .padding(18.dp),
+        modifier = modifier.fillMaxSize().background(ExtraNavy)
+            .verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Column {
-            Text(
-                "KLASEMEN",
-                color = ExtraWhite,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                "Posisi klub dalam kompetisi",
-                color = ExtraMuted,
-                fontSize = 12.sp
-            )
+            Text("KLASEMEN", color = ExtraWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text("Posisi klub dalam kompetisi", color = ExtraMuted, fontSize = 12.sp)
         }
 
         Box {
             OutlinedButton(
                 onClick = { expanded = true },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = ExtraCyan
-                ),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    ExtraBorder
-                )
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = ExtraCyan),
+                border = androidx.compose.foundation.BorderStroke(1.dp, ExtraBorder)
             ) {
-                Text(
-                    selectedLeague.name,
-                    modifier = Modifier.weight(1f)
-                )
+                Text(selectedLeague.name, modifier = Modifier.weight(1f))
                 Text("⌄")
             }
-
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-                containerColor = ExtraPanel
-            ) {
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = ExtraPanel) {
                 leagues.forEach { league ->
                     DropdownMenuItem(
-                        text = {
-                            Text(
-                                league.name,
-                                color = ExtraWhite
-                            )
-                        },
-                        onClick = {
-                            selectedLeague = league
-                            expanded = false
-                        }
+                        text = { Text(league.name, color = ExtraWhite) },
+                        onClick = { selectedLeague = league; expanded = false }
                     )
                 }
             }
@@ -239,178 +156,56 @@ fun StandingsSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                seasonLabel,
-                color = ExtraCyan,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            TextButton(
-                onClick = { refresh++ },
-                enabled = !loading
-            ) {
-                Text(
-                    "MUAT ULANG",
-                    color = ExtraCyan,
-                    fontSize = 10.sp
-                )
+            Text(seasonLabel, color = ExtraCyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            TextButton(onClick = { refresh++ }, enabled = !loading) {
+                Text("MUAT ULANG", color = ExtraCyan, fontSize = 10.sp)
             }
         }
 
         when {
             loading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(35.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
+                Box(Modifier.fillMaxWidth().padding(35.dp), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(color = ExtraCyan)
-
                         Spacer(Modifier.height(12.dp))
-
-                        Text(
-                            "Mengambil data klasemen...",
-                            color = ExtraMuted,
-                            fontSize = 12.sp
-                        )
+                        Text("Mengambil klasemen...", color = ExtraMuted, fontSize = 12.sp)
                     }
                 }
             }
-
             error != null -> {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            ExtraPanel,
-                            RoundedCornerShape(16.dp)
-                        )
-                        .padding(18.dp),
+                    modifier = Modifier.fillMaxWidth().background(ExtraPanel, RoundedCornerShape(16.dp)).padding(18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        error ?: "Terjadi kesalahan",
-                        color = ExtraMuted,
-                        fontSize = 12.sp,
-                        textAlign = TextAlign.Center
-                    )
-
-                    TextButton(onClick = { refresh++ }) {
-                        Text("COBA LAGI", color = ExtraCyan)
-                    }
+                    Text(error ?: "Terjadi kesalahan", color = ExtraMuted, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    TextButton(onClick = { refresh++ }) { Text("COBA LAGI", color = ExtraCyan) }
                 }
             }
-
             else -> {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            ExtraPanel,
-                            RoundedCornerShape(12.dp)
-                        )
-                        .padding(10.dp),
+                    modifier = Modifier.fillMaxWidth().background(ExtraPanel, RoundedCornerShape(12.dp)).padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        "POS",
-                        color = ExtraMuted,
-                        modifier = Modifier.width(34.dp),
-                        fontSize = 10.sp
-                    )
-
-                    Text(
-                        "KLUB",
-                        color = ExtraMuted,
-                        modifier = Modifier.weight(1f),
-                        fontSize = 10.sp
-                    )
-
-                    Text(
-                        "M",
-                        color = ExtraMuted,
-                        modifier = Modifier.width(25.dp),
-                        fontSize = 10.sp
-                    )
-
-                    Text(
-                        "SG",
-                        color = ExtraMuted,
-                        modifier = Modifier.width(30.dp),
-                        fontSize = 10.sp
-                    )
-
-                    Text(
-                        "POIN",
-                        color = ExtraCyan,
-                        modifier = Modifier.width(38.dp),
-                        fontSize = 10.sp
-                    )
+                    Text("POS", color = ExtraMuted, modifier = Modifier.width(34.dp), fontSize = 10.sp)
+                    Text("KLUB", color = ExtraMuted, modifier = Modifier.weight(1f), fontSize = 10.sp)
+                    Text("M", color = ExtraMuted, modifier = Modifier.width(25.dp), fontSize = 10.sp)
+                    Text("SG", color = ExtraMuted, modifier = Modifier.width(30.dp), fontSize = 10.sp)
+                    Text("POIN", color = ExtraCyan, modifier = Modifier.width(38.dp), fontSize = 10.sp)
                 }
-
                 standings.forEach { item ->
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                ExtraPanel,
-                                RoundedCornerShape(12.dp)
-                            )
-                            .padding(
-                                horizontal = 10.dp,
-                                vertical = 14.dp
-                            ),
+                        modifier = Modifier.fillMaxWidth().background(ExtraPanel, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 10.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            item.rank.toString(),
-                            color = ExtraCyan,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.width(34.dp)
-                        )
-
-                        Text(
-                            item.teamName,
-                            color = ExtraWhite,
-                            fontSize = 11.sp,
-                            modifier = Modifier.weight(1f),
-                            maxLines = 1
-                        )
-
-                        Text(
-                            item.played.toString(),
-                            color = ExtraMuted,
-                            modifier = Modifier.width(25.dp),
-                            fontSize = 11.sp
-                        )
-
-                        Text(
-                            item.goalsDiff.toString(),
-                            color = ExtraMuted,
-                            modifier = Modifier.width(30.dp),
-                            fontSize = 11.sp
-                        )
-
-                        Text(
-                            item.points.toString(),
-                            color = ExtraCyan,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.width(38.dp),
-                            fontSize = 12.sp
-                        )
+                        Text(item.rank.toString(), color = ExtraCyan, fontWeight = FontWeight.Bold, modifier = Modifier.width(34.dp))
+                        Text(item.teamName, color = ExtraWhite, fontSize = 11.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                        Text(item.played.toString(), color = ExtraMuted, modifier = Modifier.width(25.dp), fontSize = 11.sp)
+                        Text(item.goalsDiff.toString(), color = ExtraMuted, modifier = Modifier.width(30.dp), fontSize = 11.sp)
+                        Text(item.points.toString(), color = ExtraCyan, fontWeight = FontWeight.Bold, modifier = Modifier.width(38.dp), fontSize = 12.sp)
                     }
                 }
-
-                Text(
-                    "M = Main | SG = Selisih gol",
-                    color = ExtraMuted,
-                    fontSize = 10.sp
-                )
+                Text("M = Main | SG = Selisih gol", color = ExtraMuted, fontSize = 10.sp)
             }
         }
     }
