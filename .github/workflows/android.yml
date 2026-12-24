@@ -201,11 +201,9 @@ jobs:
           name: ZORASPORTS ${{ steps.app_version.outputs.name }}
           body: |
             ## Apa yang baru?
-            - Navigasi Liquid Glass diperhalus dengan gelembung aktif yang membesar saat dipilih.
-            - Gelembung navigasi bisa digeser langsung antar-tab dengan animasi lebih lembut.
-            - Live Chat ditingkatkan dengan auto-scroll, status koneksi, dan tampilan ruang kosong.
-            - Prediksi skor memperbarui hitungan pilihan skor secara langsung.
-            - News mendapat filter kategori dan pencarian artikel.
+            - Klasemen liga diaktifkan kembali dengan data dari Football API.
+            - News kini menampilkan berita sepak bola Indonesia dan internasional dari beberapa sumber.
+            - Tab News diarahkan ke halaman berita yang benar, lengkap dengan pencarian dan filter.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -219,10 +217,9 @@ jobs:
           VERSION_NAME: ${{ steps.app_version.outputs.name }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
-            Navigasi Liquid Glass diperhalus dengan gelembung aktif dan animasi geser antar-tab.
-            Live Chat ditingkatkan dengan auto-scroll dan status koneksi.
-            Hitungan pilihan skor pada Prediksi diperbarui secara langsung.
-            News kini memiliki filter kategori dan pencarian artikel.
+            Klasemen liga diaktifkan kembali menggunakan sumber Football API yang sudah dipakai aplikasi.
+            News menampilkan berita sepak bola Indonesia dan internasional melalui beberapa feed.
+            Tab News diperbaiki agar membuka halaman berita, termasuk fitur pencarian dan filter kategori.
         shell: bash
         run: |
           set -euo pipefail
