@@ -110,6 +110,9 @@ object StreamNotificationScheduler {
             .apply()
     }
 
+    private fun reminderTime(startAt: Long): Long =
+        (startAt - 15L * 60L * 1000L).coerceAtLeast(System.currentTimeMillis() + 1000L)
+
     private fun schedule(
         context: Context,
         stream: StreamLink
@@ -130,21 +133,21 @@ object StreamNotificationScheduler {
             ) {
                 alarmManager.setExactAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
-                    stream.scheduledStartAt,
+                    reminderTime(stream.scheduledStartAt),
                     pendingIntent
                 )
             } else {
                 // Fallback jika akses alarm tepat belum diberikan.
                 alarmManager.setAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
-                    stream.scheduledStartAt,
+                    reminderTime(stream.scheduledStartAt),
                     pendingIntent
                 )
             }
         } catch (_: SecurityException) {
             alarmManager.setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
-                stream.scheduledStartAt,
+                reminderTime(stream.scheduledStartAt),
                 pendingIntent
             )
         }
@@ -287,15 +290,15 @@ object StreamNotificationScheduler {
             CHANNEL_ID
         )
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
-            .setContentTitle("Jadwal live sekarang!")
+            .setContentTitle("Pertandingan segera dimulai!")
             .setContentText(
-                "$matchName — cek halaman Notifikasi ZORASPORTS."
+                "$matchName dimulai sekitar 15 menit lagi."
             )
             .setStyle(
                 NotificationCompat.BigTextStyle()
                     .bigText(
-                        "$matchName sudah memasuki jadwal mulai. " +
-                            "Cek halaman Notifikasi ZORASPORTS."
+                        "$matchName dijadwalkan mulai sekitar 15 menit lagi. " +
+                            "Buka ZORASPORTS untuk melihat siaran."
                     )
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
