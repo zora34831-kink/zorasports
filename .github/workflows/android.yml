@@ -205,11 +205,11 @@ jobs:
           name: ZORASPORTS ${{ steps.app_version.outputs.name }}
           body: |
             ## Apa yang baru?
-            - Pengingat pertandingan dikirim sekitar 15 menit sebelum jadwal siaran dimulai.
-            - Notifikasi saat pembaruan versi baru ZORASPORTS tersedia.
-            - Pengaturan notifikasi pertandingan dan pembaruan tersedia di halaman Notifikasi.
-            - Halaman Rating Pemain menampilkan nilai dari statistik pertandingan yang tersedia.
-            - Ruang Music dengan tampilan native, pencarian lagu, dan pintasan YouTube Music.
+            - Mode Android TV otomatis dengan tampilan landscape 16:9.
+            - Navigasi khusus remote TV dengan fokus pilihan yang jelas.
+            - Akses Live Score, Siaran, Jadwal, Liga, Favorit, Berita, dan Notifikasi dari layar TV.
+            - Tampilan TV terpisah dari navigasi HP, tetap dalam satu APK.
+            - Perbaikan pengalaman navigasi dan orientasi layar.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -224,11 +224,11 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Rating Pemain berdasarkan statistik pertandingan yang tersedia.
-            - Daftar pemain diurutkan berdasarkan rating tertinggi.
-            - Statistik gol, assist, tembakan, dan key pass ditampilkan.
-            - Perbaikan notifikasi pembaruan agar tidak terkirim berulang.
-            - Ruang Music hadir dengan pencarian lagu dan kategori musik.
+            - Mode Android TV otomatis dengan tampilan landscape 16:9.
+            - Navigasi khusus remote TV dengan fokus pilihan yang jelas.
+            - Live Score, Siaran, Jadwal, Liga, Favorit, Berita, dan Notifikasi tersedia di TV.
+            - Satu APK menyesuaikan tampilan berdasarkan perangkat.
+            - Perbaikan orientasi dan navigasi TV.
         shell: bash
         run: |
           set -euo pipefail
