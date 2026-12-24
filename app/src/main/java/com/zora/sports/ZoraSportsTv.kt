@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.*
@@ -42,10 +43,20 @@ fun ZoraSportsTvApp() {
         TvDestination("BERITA", Icons.Default.Newspaper),
         TvDestination("NOTIFIKASI", Icons.Default.Notifications)
     )
+    val context = LocalContext.current
+    val themePrefs = remember {
+        context.getSharedPreferences("zora_theme_settings", android.content.Context.MODE_PRIVATE)
+    }
+    var lightMode by remember { mutableStateOf(themePrefs.getBoolean("light_mode", false)) }
+    SideEffect { ZoraThemeColors.isLight = lightMode }
     var selected by remember { mutableIntStateOf(0) }
     var settings by remember { mutableStateOf(false) }
     val firstNavFocus = remember { FocusRequester() }
+    val settingsFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstNavFocus.requestFocus() } }
+    LaunchedEffect(settings) {
+        if (!settings) runCatching { firstNavFocus.requestFocus() }
+    }
     BackHandler(enabled = settings || selected != 0) {
         if (settings) settings = false else selected = 0
     }
@@ -120,7 +131,10 @@ fun ZoraSportsTvApp() {
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = { settings = !settings }) {
+                TextButton(
+                    onClick = { settings = !settings },
+                    modifier = Modifier.focusRequester(settingsFocus)
+                ) {
                     Icon(Icons.Default.Settings, null, tint = ZoraThemeColors.muted)
                     Spacer(Modifier.width(8.dp))
                     Text("PENGATURAN", color = ZoraThemeColors.muted)
@@ -144,8 +158,13 @@ fun ZoraSportsTvApp() {
                     when {
                         settings -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text("PENGATURAN", color = ZoraThemeColors.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                            Button(onClick = { ZoraThemeColors.isLight = !ZoraThemeColors.isLight }) { Text("GANTI TEMA") }
-                            Text("Navigasi dirancang untuk remote D-pad Android TV.", color = ZoraThemeColors.muted)
+                            Button(onClick = {
+                                lightMode = !lightMode
+                                themePrefs.edit().putBoolean("light_mode", lightMode).apply()
+                            }) {
+                                Text(if (lightMode) "AKTIFKAN MODE GELAP" else "AKTIFKAN MODE TERANG")
+                            }
+                            Text("Gunakan tombol arah, OK, dan Back pada remote TV.", color = ZoraThemeColors.muted)
                         }
                         selected == 0 -> HomeScreen(
                             modifier = Modifier.fillMaxSize(),
@@ -153,7 +172,7 @@ fun ZoraSportsTvApp() {
                             onFullscreen = {},
                             fullscreen = false,
                             onMenuClick = { settings = true },
-                            onNotificationsClick = { selected = 6 }
+                            onNotificationsClick = { selected = 7 }
                         )
                         selected == 1 -> MatchPage("SKOR LANGSUNG", "Pantau pertandingan yang sedang berlangsung.", Modifier.fillMaxSize())
                         selected == 2 -> UpdateAwareStreamScreen(Modifier.fillMaxSize())
