@@ -27,9 +27,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import org.json.JSONArray
-import java.net.HttpURLConnection
-import java.net.URL
 
 private val ExtraNavy
     get() = ZoraThemeColors.background
@@ -51,8 +48,7 @@ private val ExtraBorder
 
 private data class StandingsLeagueOption(
     val name: String,
-    val apiNinjasId: String? = null,
-    val footballId: Int? = null
+    val footballId: Int
 )
 
 private data class StandingsDisplayRow(
@@ -66,15 +62,6 @@ private data class StandingsDisplayRow(
     val points: Int
 )
 
-private data class NinjasStandingsResult(
-    val teams: List<StandingsDisplayRow>,
-    val season: String
-)
-
-// Masukkan API key BARU milik lu di sini.
-// Jangan gunakan key lama yang sudah terlanjur terekspos.
-private const val API_NINJAS_KEY = "juNpvcVMKDsxtsJbOVhZLB3FVbvOdB0xXaQzhozG"
-
 // ======================================================
 // KLASEMEN
 // ======================================================
@@ -84,15 +71,15 @@ fun StandingsSection(
     modifier: Modifier = Modifier
 ) {
     val leagues = listOf(
-        StandingsLeagueOption("Premier League", "epl", 39),
-        StandingsLeagueOption("La Liga", "laliga", 140),
-        StandingsLeagueOption("Serie A", "seriea", 135),
-        StandingsLeagueOption("Bundesliga", "bundesliga", 78),
-        StandingsLeagueOption("Ligue 1", "ligue1", 61),
-        StandingsLeagueOption("Champions League", "ucl"),
-        StandingsLeagueOption("Europa League", "uel"),
-        StandingsLeagueOption("MLS", "mls"),
-        StandingsLeagueOption("Liga 1 Indonesia", footballId = 274)
+        StandingsLeagueOption("Premier League", 39),
+        StandingsLeagueOption("La Liga", 140),
+        StandingsLeagueOption("Serie A", 135),
+        StandingsLeagueOption("Bundesliga", 78),
+        StandingsLeagueOption("Ligue 1", 61),
+        StandingsLeagueOption("Champions League", 2),
+        StandingsLeagueOption("Europa League", 3),
+        StandingsLeagueOption("MLS", 253),
+        StandingsLeagueOption("Liga 1 Indonesia", 274)
     )
 
     var selectedLeague by remember {
@@ -130,39 +117,41 @@ fun StandingsSection(
 
         try {
             val result = withTimeout(25000L) {
-                val apiNinjasId = selectedLeague.apiNinjasId
+                val seasonsToTry = listOf(2026, 2025)
+                var loaded: List<StandingTeam> = emptyList()
+                var loadedSeason = 2026
+                var lastError: Exception? = null
 
-                if (apiNinjasId != null) {
-                    val response = fetchNinjasStandings(apiNinjasId)
-
-                    seasonLabel = response.season.ifBlank {
-                        "MUSIM BERJALAN"
-                    }
-
-                    response.teams
-                } else {
-                    val footballId = selectedLeague.footballId
-                        ?: throw Exception("ID liga tidak tersedia.")
-
-                    val response = FootballRepository.getStandings(
-                        leagueId = footballId,
-                        season = 2026
-                    )
-
-                    seasonLabel = "MUSIM 2026"
-
-                    response.map { item ->
-                        StandingsDisplayRow(
-                            rank = item.rank,
-                            teamName = item.team?.name ?: "Klub",
-                            played = item.all?.played ?: 0,
-                            won = item.all?.win ?: 0,
-                            drawn = item.all?.draw ?: 0,
-                            lost = item.all?.lose ?: 0,
-                            goalsDiff = item.goalsDiff,
-                            points = item.points
+                for (season in seasonsToTry) {
+                    try {
+                        val response = FootballRepository.getStandings(
+                            leagueId = selectedLeague.footballId,
+                            season = season
                         )
+                        if (response.isNotEmpty()) {
+                            loaded = response
+                            loadedSeason = season
+                            break
+                        }
+                    } catch (e: Exception) {
+                        lastError = e
                     }
+                }
+
+                if (loaded.isEmpty() && lastError != null) throw lastError
+                seasonLabel = "MUSIM $loadedSeason"
+
+                loaded.map { item ->
+                    StandingsDisplayRow(
+                        rank = item.rank,
+                        teamName = item.team?.name ?: "Klub",
+                        played = item.all?.played ?: 0,
+                        won = item.all?.win ?: 0,
+                        drawn = item.all?.draw ?: 0,
+                        lost = item.all?.lose ?: 0,
+                        goalsDiff = item.goalsDiff,
+                        points = item.points
+                    )
                 }
             }
 
@@ -424,99 +413,6 @@ fun StandingsSection(
                 )
             }
         }
-    }
-}
-
-private suspend fun fetchNinjasStandings(
-    leagueId: String
-): NinjasStandingsResult = withContext(Dispatchers.IO) {
-
-    if (
-        API_NINJAS_KEY.isBlank() ||
-        API_NINJAS_KEY == "juNpvcVMKDsxtsJbOVhZLB3FVbvOdB0xXaQzhozG"
-    ) {
-        throw Exception("API Key API Ninjas belum dimasukkan.")
-    }
-
-    val url = URL(
-        "https://api.api-ninjas.com/v1/soccerstandings?league=$leagueId"
-    )
-
-    val connection = url.openConnection() as HttpURLConnection
-
-    try {
-        connection.requestMethod = "GET"
-        connection.setRequestProperty(
-            "X-Api-Key",
-            API_NINJAS_KEY
-        )
-        connection.connectTimeout = 15000
-        connection.readTimeout = 15000
-
-        val responseCode = connection.responseCode
-
-        if (responseCode !in 200..299) {
-            val errorBody = connection.errorStream
-                ?.bufferedReader()
-                ?.use { it.readText() }
-                .orEmpty()
-
-            throw Exception(
-                when (responseCode) {
-                    401, 403 ->
-                        "API Key tidak valid atau akses ditolak."
-                    429 ->
-                        "Batas penggunaan API tercapai."
-                    else ->
-                        "API Ninjas gagal. Kode: $responseCode $errorBody"
-                }
-            )
-        }
-
-        val response = connection.inputStream
-            .bufferedReader()
-            .use { it.readText() }
-
-        val array = JSONArray(response)
-        val teams = mutableListOf<StandingsDisplayRow>()
-        var season = ""
-
-        for (i in 0 until array.length()) {
-            val item = array.optJSONObject(i) ?: continue
-
-            if (season.isBlank()) {
-                season = item.optString(
-                    "season_label",
-                    item.optString("season", "")
-                )
-            }
-
-            val teamObject = item.optJSONObject("team")
-
-            val teamName = teamObject?.optString("name")
-                ?: item.optString("team", "Klub")
-
-            teams.add(
-                StandingsDisplayRow(
-                    rank = item.optInt("league_rank", i + 1),
-                    teamName = teamName,
-                    played = item.optInt("games_played"),
-                    won = item.optInt("wins"),
-                    drawn = item.optInt("draws"),
-                    lost = item.optInt("losses"),
-                    goalsDiff = item.optInt("goal_difference"),
-                    points = item.optInt("points")
-                )
-            )
-        }
-
-        NinjasStandingsResult(
-            teams = teams.sortedBy { it.rank },
-            season = season
-        )
-
-    } finally {
-        connection.disconnect()
     }
 }
 
