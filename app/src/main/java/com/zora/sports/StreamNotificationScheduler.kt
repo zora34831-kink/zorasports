@@ -76,7 +76,7 @@ object StreamNotificationScheduler {
         // Batalkan pengingat yang sudah dihapus atau tidak dipublikasikan.
         (previousIds - currentIds).forEach { id ->
             cancel(context, id)
-            prefs.edit().remove("time_$id").apply()
+            prefs.edit().remove("time_$id").remove("lead_minutes_$id").apply()
         }
 
         upcoming.forEach { stream ->
@@ -86,7 +86,8 @@ object StreamNotificationScheduler {
             )
 
             // Jadwal tidak berubah, tidak perlu membuat alarm baru.
-            if (oldTime == stream.scheduledStartAt) {
+            val oldLeadMinutes = prefs.getInt("lead_minutes_${stream.id}", 0)
+            if (oldTime == stream.scheduledStartAt && oldLeadMinutes == 15) {
                 return@forEach
             }
 
@@ -102,6 +103,7 @@ object StreamNotificationScheduler {
                     "time_${stream.id}",
                     stream.scheduledStartAt
                 )
+                .putInt("lead_minutes_${stream.id}", 15)
                 .apply()
         }
 
@@ -229,7 +231,7 @@ object StreamNotificationScheduler {
             .remove(KEY_IDS)
 
         ids.forEach { id ->
-            editor.remove("time_$id")
+            editor.remove("time_$id").remove("lead_minutes_$id")
         }
 
         editor.apply()
@@ -363,6 +365,7 @@ class StreamReminderReceiver : BroadcastReceiver() {
         prefs.edit()
             .putStringSet("scheduled_ids", ids)
             .remove("time_$streamId")
+            .remove("lead_minutes_$streamId")
             .apply()
     }
 }
