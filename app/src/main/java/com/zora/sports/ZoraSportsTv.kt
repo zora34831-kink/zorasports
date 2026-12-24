@@ -148,7 +148,7 @@ fun ZoraSportsTvApp() {
             Modifier.fillMaxSize().background(ZoraThemeColors.background)
         ) {
             Column(
-                Modifier.width(236.dp).fillMaxHeight()
+                Modifier.width(218.dp).fillMaxHeight()
                     .background(
                         Brush.verticalGradient(
                             listOf(
@@ -163,7 +163,7 @@ fun ZoraSportsTvApp() {
                         color = ZoraThemeColors.border.copy(alpha = 0.72f),
                         shape = RoundedCornerShape(topEnd = 26.dp, bottomEnd = 26.dp)
                     )
-                    .padding(horizontal = 17.dp, vertical = 25.dp),
+                    .padding(horizontal = 15.dp, vertical = 22.dp),
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Text("ZORA", color = ZoraThemeColors.accent, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
@@ -257,23 +257,21 @@ fun ZoraSportsTvApp() {
                     Text("PENGATURAN", color = ZoraThemeColors.muted)
                 }
             }
-            Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 23.dp)) {
+            Column(Modifier.fillMaxSize().padding(start = 34.dp, end = 38.dp, top = 25.dp, bottom = 22.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
                         Text("ZORASPORTS / ANDROID TV", color = ZoraThemeColors.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                        Text(destinations[selected].label, color = ZoraThemeColors.text, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                        Text(destinations[selected].label, color = ZoraThemeColors.text, fontSize = 29.sp, fontWeight = FontWeight.Black)
                     }
                     Text("REMOTE READY", color = ZoraThemeColors.muted, fontSize = 9.sp, letterSpacing = 1.sp)
                 }
                 Spacer(Modifier.height(18.dp))
-                Box(
-                    Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp))
-                        .background(ZoraThemeColors.panel)
-                        .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(22.dp))
-                        .padding(15.dp)
-                ) {
+                Box(Modifier.fillMaxSize()) {
                     when {
-                        settings -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        settings -> Column(
+                            Modifier.fillMaxSize().padding(28.dp),
+                            verticalArrangement = Arrangement.spacedBy(18.dp)
+                        ) {
                             Text("PENGATURAN", color = ZoraThemeColors.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             Button(onClick = {
                                 lightMode = !lightMode
@@ -283,12 +281,8 @@ fun ZoraSportsTvApp() {
                             }
                             Text("Gunakan tombol arah, OK, dan Back pada remote TV.", color = ZoraThemeColors.muted)
                         }
-                        selected == 0 -> HomeScreen(
-                            modifier = Modifier.fillMaxSize(),
+                        selected == 0 -> TvHomeDashboard(
                             onNavigate = { selected = it },
-                            onFullscreen = {},
-                            fullscreen = false,
-                            onMenuClick = { settings = true },
                             onNotificationsClick = { selected = 7 }
                         )
                         selected == 1 -> MatchPage("SKOR LANGSUNG", "Pantau pertandingan yang sedang berlangsung.", Modifier.fillMaxSize())
