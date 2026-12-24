@@ -108,14 +108,15 @@ private fun PredictionMatchRow(match: FixtureItem) {
     val fixtureId = match.fixture?.id ?: return
     val home = match.teams?.home?.name ?: "Home"
     val away = match.teams?.away?.name ?: "Away"
-    val status = match.fixture?.status?.short ?: "NS"
+    val status = match.fixture?.status?.short ?: "TBD"
     var uid by remember { mutableStateOf(CommunitySession.auth.currentUser?.uid) }
     var authError by remember { mutableStateOf<String?>(null) }
-    var homeScore by remember { mutableStateOf("1") }
-    var awayScore by remember { mutableStateOf("0") }
+    var homeScore by remember { mutableStateOf("") }
+    var awayScore by remember { mutableStateOf("") }
     var submitted by remember { mutableStateOf(false) }
     var voteCount by remember { mutableIntStateOf(0) }
     var exactCount by remember { mutableIntStateOf(0) }
+    val predictionOpen = status == "NS" || status == "TBD"
     var saving by remember { mutableStateOf(false) }
     var resultMessage by remember { mutableStateOf<String?>(null) }
     val votesRef = remember(fixtureId) {
@@ -135,7 +136,7 @@ private fun PredictionMatchRow(match: FixtureItem) {
                 voteCount = snapshot.childrenCount.toInt()
                 val mine = uid?.let { snapshot.child(it) }
                 if (mine?.exists() == true) {
-                    homeScore = (mine.child("home").getValue(Int::class.java) ?: 1).toString()
+                    homeScore = (mine.child("home").getValue(Int::class.java) ?: 0).toString()
                     awayScore = (mine.child("away").getValue(Int::class.java) ?: 0).toString()
                     submitted = true
                 }
@@ -145,7 +146,7 @@ private fun PredictionMatchRow(match: FixtureItem) {
                 }
             }
             override fun onCancelled(error: DatabaseError) {
-                resultMessage = "Prediksi belum dapat dimuat."
+                resultMessage = "Gagal memuat prediksi: ${error.message}"
             }
         }
         votesRef.addValueEventListener(listener)
@@ -175,7 +176,7 @@ private fun PredictionMatchRow(match: FixtureItem) {
                     val a = awayScore.toIntOrNull()
                     if (h == null || a == null || h > 30 || a > 30) {
                         resultMessage = "Masukkan skor 0–30."
-                    } else if (status != "NS") {
+                    } else if (!predictionOpen) {
                         resultMessage = "Prediksi ditutup setelah pertandingan dimulai."
                     } else if (uid == null) {
                         resultMessage = authError ?: "Menyiapkan akun komunitas…"
@@ -193,13 +194,13 @@ private fun PredictionMatchRow(match: FixtureItem) {
                         }
                     }
                 },
-                enabled = !saving && status == "NS",
+                enabled = !saving && predictionOpen && uid != null,
                 contentPadding = PaddingValues(horizontal = 13.dp, vertical = 7.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = ZoraThemeColors.accent, contentColor = Color(0xFF061522))
             ) { Text(if (saving) "..." else if (submitted) "UBAH" else "PREDIKSI", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("$voteCount prediksi komunitas", color = ZoraThemeColors.muted, fontSize = 10.sp)
+            Text("$voteCount prediksi komunitas • $exactCount memilih skor ini", color = ZoraThemeColors.muted, fontSize = 10.sp)
             Text(if (submitted) "Prediksimu tersimpan" else "Belum memilih", color = ZoraThemeColors.accent, fontSize = 10.sp)
         }
         resultMessage?.let { Text(it, color = ZoraThemeColors.muted, fontSize = 10.sp) }
@@ -248,6 +249,17 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
     var sending by remember { mutableStateOf(false) }
     var lastSentAt by remember { mutableLongStateOf(0L) }
     val messagesRef = remember { CommunitySession.database.reference.child("community/chat/messages") }
+    var databaseConnected by remember { mutableStateOf<Boolean?>(null) }
+
+    DisposableEffect(Unit) {
+        val connectionRef = CommunitySession.database.getReference(".info/connected")
+        val connectionListener = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) { databaseConnected = snapshot.getValue(Boolean::class.java) == true }
+            override fun onCancelled(error: DatabaseError) { databaseConnected = false }
+        }
+        connectionRef.addValueEventListener(connectionListener)
+        onDispose { connectionRef.removeEventListener(connectionListener) }
+    }
 
     LaunchedEffect(Unit) {
         CommunitySession.ensureSignedIn { id, problem ->
@@ -266,7 +278,7 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 }.sortedBy { it.second.createdAt }
             }
             override fun onCancelled(problem: DatabaseError) {
-                error = "Chat tidak dapat dimuat. Periksa izin Firebase."
+                error = "Chat gagal dimuat: ${problem.message}"
             }
         }
         query.addValueEventListener(listener)
@@ -303,6 +315,7 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Kamu masuk sebagai $nickname", color = ZoraThemeColors.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(when (databaseConnected) { true -> "TERHUBUNG"; false -> "KONEKSI TERPUTUS"; null -> "MENGHUBUNGKAN…" }, color = if (databaseConnected == true) ZoraThemeColors.accent else ZoraThemeColors.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Text("Jaga obrolan tetap sopan. Pesan dan nama tampil ke pengguna lain.", color = ZoraThemeColors.muted, fontSize = 9.sp)
                 }
                 TextButton(onClick = {
@@ -366,7 +379,7 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
                                     error = null
                                     sending = false
                                 }.addOnFailureListener {
-                                    error = "Pesan gagal dikirim. Periksa izin Firebase."
+                                    error = "Pesan gagal dikirim: ${it.message ?: "Periksa aturan akses Firebase."}"
                                     sending = false
                                 }
                             }
