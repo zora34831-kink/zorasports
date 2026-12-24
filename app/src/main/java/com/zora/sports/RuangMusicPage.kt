@@ -1,6 +1,7 @@
 package com.zora.sports
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -44,6 +45,10 @@ fun RuangMusicPage(
 ) {
     val context = LocalContext.current
     val player = remember { ZoraMusicPlayer.get(context) }
+    DisposableEffect(context) {
+        runCatching { context.startService(Intent(context, ZoraMusicPlaybackService::class.java)) }
+        onDispose { }
+    }
     var playing by remember { mutableStateOf(player.isPlaying) }
     var currentIndex by remember { mutableIntStateOf(player.currentMediaItemIndex.coerceAtLeast(0)) }
     var position by remember { mutableLongStateOf(player.currentPosition) }
