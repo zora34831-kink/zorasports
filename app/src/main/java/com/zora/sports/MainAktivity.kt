@@ -80,9 +80,12 @@ class MainActivity : ComponentActivity() {
                 .subscribeToTopic("zorasports_updates")
         }
 
-        val isAndroidTv = packageManager.hasSystemFeature(
-            android.content.pm.PackageManager.FEATURE_LEANBACK
-        )
+        val uiMode = resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_TYPE_MASK
+        val isAndroidTv =
+            uiMode == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION ||
+            packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK) ||
+            packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TELEVISION)
         if (isAndroidTv) {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             WindowCompat.setDecorFitsSystemWindows(window, false)
