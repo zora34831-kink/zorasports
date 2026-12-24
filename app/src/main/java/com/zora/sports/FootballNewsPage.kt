@@ -40,83 +40,114 @@ private data class FootballNewsItem(
     val link: String,
     val summary: String,
     val publishedAt: String,
-    val imageUrl: String?
+    val imageUrl: String?,
+    val source: String
 )
 
 private object FootballNewsRepository {
-    private const val BBC_FEED = "https://feeds.bbci.co.uk/sport/football/rss.xml"
+    private val feeds = listOf(
+        "https://news.google.com/rss/search?q=sepak+bola+OR+Liga+1+OR+transfer+pemain&hl=id&gl=ID&ceid=ID:id",
+        "https://feeds.bbci.co.uk/sport/football/rss.xml",
+        "https://www.skysports.com/rss/11095"
+    )
 
     suspend fun load(): List<FootballNewsItem> = withContext(Dispatchers.IO) {
-        val connection = URL(BBC_FEED).openConnection() as HttpURLConnection
-        try {
-            connection.instanceFollowRedirects = true
-            connection.requestMethod = "GET"
-            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) ZORASPORTS/1.5")
-            connection.setRequestProperty("Accept", "application/rss+xml, application/xml, text/xml, */*")
-            connection.connectTimeout = 15000
-            connection.readTimeout = 20000
-            if (connection.responseCode !in 200..299) {
-                throw IllegalStateException("Sumber berita sedang tidak bisa diakses (HTTP " + connection.responseCode + ").")
-            }
+        val collected = linkedMapOf<String, FootballNewsItem>()
+        val errors = mutableListOf<String>()
 
-            val parser = Xml.newPullParser()
-            parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
-            connection.inputStream.buffered().use { parser.setInput(it, "UTF-8") }
-            val results = mutableListOf<FootballNewsItem>()
-            var event = parser.eventType
+        feeds.forEach { feedUrl ->
+            try {
+                val connection = URL(feedUrl).openConnection() as HttpURLConnection
+                try {
+                    connection.instanceFollowRedirects = true
+                    connection.requestMethod = "GET"
+                    connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Android 16; ZORASPORTS/1.8)")
+                    connection.setRequestProperty("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml, */*")
+                    connection.connectTimeout = 9000
+                    connection.readTimeout = 12000
 
-            while (event != XmlPullParser.END_DOCUMENT && results.size < 30) {
-                if (event == XmlPullParser.START_TAG && parser.name.substringAfter(':').equals("item", true)) {
-                    var title = ""
-                    var link = ""
-                    var description = ""
-                    var date = ""
-                    var image: String? = null
-                    var inside = true
+                    val code = connection.responseCode
+                    if (code !in 200..299) throw IllegalStateException("HTTP $code")
 
-                    while (inside) {
-                        event = parser.next()
-                        when (event) {
-                            XmlPullParser.START_TAG -> when (parser.name.substringAfter(':').lowercase()) {
-                                "title" -> title = parser.nextText().trim()
-                                "link" -> link = parser.nextText().trim()
-                                "description" -> description = parser.nextText().trim()
-                                "pubdate" -> date = parser.nextText().trim()
-                                "enclosure" -> image = parser.getAttributeValue(null, "url")
-                                "content" -> image = parser.getAttributeValue(
-                                    "http://search.yahoo.com/mrss/", "url"
-                                ) ?: image
+                    val parser = Xml.newPullParser()
+                    parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
+                    connection.inputStream.buffered().use { parser.setInput(it, "UTF-8") }
+                    var event = parser.eventType
+
+                    while (event != XmlPullParser.END_DOCUMENT && collected.size < 60) {
+                        if (event == XmlPullParser.START_TAG &&
+                            parser.name.substringAfter(':').equals("item", true)
+                        ) {
+                            var title = ""
+                            var link = ""
+                            var description = ""
+                            var date = ""
+                            var image: String? = null
+                            var source = ""
+                            var inside = true
+
+                            while (inside) {
+                                event = parser.next()
+                                if (event == XmlPullParser.START_TAG) {
+                                    val tag = parser.name.substringAfter(':').lowercase()
+                                    when (tag) {
+                                        "title" -> title = parser.nextText().trim()
+                                        "link" -> link = parser.nextText().trim()
+                                        "description", "summary" -> description = parser.nextText().trim()
+                                        "pubdate", "published", "updated" -> date = parser.nextText().trim()
+                                        "source" -> source = parser.nextText().trim()
+                                        "enclosure", "thumbnail", "content" -> {
+                                            image = parser.getAttributeValue(null, "url")
+                                                ?: parser.getAttributeValue("http://search.yahoo.com/mrss/", "url")
+                                                ?: image
+                                        }
+                                    }
+                                } else if (event == XmlPullParser.END_TAG &&
+                                    parser.name.substringAfter(':').equals("item", true)
+                                ) {
+                                    inside = false
+                                } else if (event == XmlPullParser.END_DOCUMENT) {
+                                    inside = false
+                                }
                             }
-                            XmlPullParser.END_TAG -> if (parser.name.equals("item", true)) inside = false
-                            XmlPullParser.END_DOCUMENT -> inside = false
+
+                            val cleanTitle = Html.fromHtml(title, Html.FROM_HTML_MODE_COMPACT)
+                                .toString().replace(Regex("\\s+"), " ").trim()
+                            if (cleanTitle.isNotBlank() && link.startsWith("http")) {
+                                val cleanSummary = Html.fromHtml(description, Html.FROM_HTML_MODE_COMPACT)
+                                    .toString().replace(Regex("\\s+"), " ").trim()
+                                val host = runCatching { URL(link).host.removePrefix("www.") }.getOrDefault("Sumber berita")
+                                val item = FootballNewsItem(
+                                    title = cleanTitle,
+                                    link = link,
+                                    summary = cleanSummary,
+                                    publishedAt = date,
+                                    imageUrl = image,
+                                    source = source.ifBlank { host.uppercase() }
+                                )
+                                collected.putIfAbsent(link, item)
+                            }
+                        } else {
+                            event = parser.next()
                         }
                     }
-
-                    if (title.isNotBlank() && link.startsWith("https://")) {
-                        val cleanSummary = Html.fromHtml(
-                            description, Html.FROM_HTML_MODE_COMPACT
-                        ).toString().replace(Regex("\\s+"), " ").trim()
-                        results.add(
-                            FootballNewsItem(
-                                title = Html.fromHtml(title, Html.FROM_HTML_MODE_COMPACT).toString(),
-                                link = link,
-                                summary = cleanSummary,
-                                publishedAt = date,
-                                imageUrl = image
-                            )
-                        )
-                    }
-                } else {
-                    event = parser.next()
+                } finally {
+                    connection.disconnect()
                 }
+            } catch (e: Exception) {
+                errors += e.message ?: "Feed gagal"
             }
-            results
-        } finally {
-            connection.disconnect()
         }
+
+        if (collected.isEmpty()) {
+            throw IllegalStateException(
+                if (errors.isEmpty()) "Belum ada berita sepak bola yang tersedia."
+                else "Sumber berita tidak dapat dimuat. Periksa koneksi lalu coba lagi."
+            )
+        }
+        collected.values.toList().sortedByDescending { it.publishedAt }.take(50)
     }
 }
-
 @Composable
 fun FootballNewsPage(modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
@@ -237,7 +268,7 @@ fun FootballNewsPage(modifier: Modifier = Modifier) {
                                 )
                             }
                             Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                Text("BBC SPORT  •  FOOTBALL", color = ZoraThemeColors.accent,
+                                Text(item.source + "  •  FOOTBALL", color = ZoraThemeColors.accent,
                                     fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                                 Text(item.title, color = ZoraThemeColors.text,
                                     fontSize = 15.sp, lineHeight = 20.sp,
