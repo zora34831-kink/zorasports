@@ -204,6 +204,7 @@ jobs:
             - Pengingat pertandingan dikirim sekitar 15 menit sebelum jadwal siaran dimulai.
             - Notifikasi saat pembaruan versi baru ZORASPORTS tersedia.
             - Pengaturan notifikasi pertandingan dan pembaruan tersedia di halaman Notifikasi.
+            - Halaman Rating Pemain menampilkan nilai dari statistik pertandingan yang tersedia.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -220,6 +221,7 @@ jobs:
             Pengingat pertandingan dikirim sekitar 15 menit sebelum jadwal siaran dimulai.
             Notifikasi pembaruan versi baru ZORASPORTS tersedia.
             Pengaturan notifikasi pertandingan dan pembaruan tersedia di halaman Notifikasi.
+            Rating pemain ditampilkan berdasarkan data statistik resmi yang tersedia.
         shell: bash
         run: |
           set -euo pipefail
