@@ -420,6 +420,7 @@ fun LiquidGlassNavigationBar(
     var barWidthPx by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
     val bubbleWidthPx = with(density) { 48.dp.toPx() }
+    val bubbleTopPx = with(density) { 3.dp.roundToPx() }
     val slotWidth = if (tabs.isEmpty()) 0f else barWidthPx / tabs.size
     val restingX = if (slotWidth > 0f) {
         (slotWidth * selectedTab + (slotWidth - bubbleWidthPx) / 2f)
@@ -457,7 +458,7 @@ fun LiquidGlassNavigationBar(
     ) {
         Box(
             modifier = Modifier
-                .offset { IntOffset(bubbleX.roundToInt(), 3.dp.roundToPx()) }
+                .offset { IntOffset(bubbleX.roundToInt(), bubbleTopPx) }
                 .size(width = 48.dp, height = 44.dp)
                 .graphicsLayer {
                     translationY = if (draggingTab >= 0) -5.dp.toPx() else 0f
