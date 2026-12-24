@@ -27,15 +27,7 @@ object UpdateNotificationHelper {
             .edit().putBoolean(KEY_ENABLED, enabled).apply()
     }
 
-    fun showIfNew(context: Context, versionCode: Long, versionName: String) {
-        if (!isEnabled(context) || versionCode <= 0L) return
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
-
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (prefs.getLong(KEY_LAST_VERSION, 0L) >= versionCode) return
-
+    fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
@@ -47,6 +39,18 @@ object UpdateNotificationHelper {
             context.getSystemService(NotificationManager::class.java)
                 .createNotificationChannel(channel)
         }
+    }
+
+    fun showIfNew(context: Context, versionCode: Long, versionName: String) {
+        if (!isEnabled(context) || versionCode <= 0L) return
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getLong(KEY_LAST_VERSION, 0L) >= versionCode) return
+
+        createChannel(context)
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
