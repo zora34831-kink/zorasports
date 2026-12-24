@@ -93,20 +93,24 @@ fun ZoraSportsTvApp() {
         label = "tvIntroSweep"
     )
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(250)
+        kotlinx.coroutines.delay(180)
         introStage = 1
-        kotlinx.coroutines.delay(550)
+        kotlinx.coroutines.delay(420)
         introStage = 2
-        kotlinx.coroutines.delay(600)
+        kotlinx.coroutines.delay(520)
         introStage = 3
-        kotlinx.coroutines.delay(2300)
+        kotlinx.coroutines.delay(1550)
         showTvWelcome = false
     }
     val firstNavFocus = remember { FocusRequester() }
     val settingsFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstNavFocus.requestFocus() } }
     LaunchedEffect(settings) {
-        if (!settings) runCatching { firstNavFocus.requestFocus() }
+        if (settings) {
+            runCatching { settingsFocus.requestFocus() }
+        } else {
+            runCatching { firstNavFocus.requestFocus() }
+        }
     }
     BackHandler(enabled = settings || selected != 0) {
         if (settings) settings = false else selected = 0
@@ -165,7 +169,13 @@ fun ZoraSportsTvApp() {
                 Text("SPORTS", color = ZoraThemeColors.text, fontSize = 27.sp, fontWeight = FontWeight.Black)
                 Text("SPORTS CENTER", color = ZoraThemeColors.muted, fontSize = 9.sp, letterSpacing = 2.sp)
                 Spacer(Modifier.height(22.dp))
-                destinations.forEachIndexed { index, item ->
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp)
+                ) {
+                    items(destinations.size) { index ->
+                    val item = destinations[index]
                     val active = selected == index
                     val interaction = remember { MutableInteractionSource() }
                     val focused by interaction.collectIsFocusedAsState()
@@ -233,6 +243,7 @@ fun ZoraSportsTvApp() {
                         Icon(item.icon, null, Modifier.size(19.dp))
                         Spacer(Modifier.width(12.dp))
                         Text(item.label, modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
                     }
                 }
                 Spacer(Modifier.weight(1f))
