@@ -372,6 +372,14 @@ fun ZoraSportsApp() {
                 showHamburger = false
                 extraPage = "INFO APK"
             },
+            onPredictions = {
+                showHamburger = false
+                extraPage = "PREDIKSI"
+            },
+            onCommunityChat = {
+                showHamburger = false
+                extraPage = "LIVE CHAT"
+            },
             lightMode = lightMode,
             onThemeChange = {
                 lightMode = it
@@ -577,6 +585,8 @@ fun HamburgerMenu(
     onDismiss: () -> Unit,
     onSupport: () -> Unit,
     onInfo: () -> Unit,
+    onPredictions: () -> Unit,
+    onCommunityChat: () -> Unit,
     lightMode: Boolean,
     onThemeChange: (Boolean) -> Unit
 ) {
@@ -650,6 +660,20 @@ fun HamburgerMenu(
 
                 HorizontalDivider(
                     color = ZoraThemeColors.border
+                )
+
+                MenuOption(
+                    title = "KOMUNITAS · PREDIKSI SKOR",
+                    subtitle = "Bagikan prediksi pertandingan bersama pengguna",
+                    icon = Icons.Default.SportsScore,
+                    onClick = onPredictions
+                )
+
+                MenuOption(
+                    title = "KOMUNITAS · LIVE CHAT",
+                    subtitle = "Ngobrol langsung dengan sesama suporter",
+                    icon = Icons.Default.Chat,
+                    onClick = onCommunityChat
                 )
 
                 MenuOption(
@@ -1216,13 +1240,6 @@ fun HomeScreen(
                     HomeShortcut("LIVE", Icons.Default.SportsSoccer) { onNavigate(1) }
                     HomeShortcut("SIARAN", Icons.Default.PlayCircle) { onNavigate(2) }
                     HomeShortcut("LIGA", Icons.Default.EmojiEvents) { onNavigate(3) }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    HomeShortcut("PREDIKSI SKOR", Icons.Default.SportsScore, onPredictions)
-                    HomeShortcut("LIVE CHAT", Icons.Default.Chat, onCommunityChat)
                 }
             }
         }
