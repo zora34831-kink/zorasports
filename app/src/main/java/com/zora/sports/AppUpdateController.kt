@@ -265,18 +265,6 @@ private fun AnnouncementNotice() {
     val needsUpdate = current != null && current.published &&
         current.minimumVersionCode > installedVersionCode
 
-    // Notify once per published version while the app receives the Firebase release update.
-    LaunchedEffect(current?.minimumVersionCode, current?.updatedAt) {
-        val update = current ?: return@LaunchedEffect
-        if (update.published && update.minimumVersionCode > installedVersionCode) {
-            UpdateNotificationHelper.showIfNew(
-                context = context,
-                versionCode = update.minimumVersionCode,
-                versionName = update.versionName
-            )
-        }
-    }
-
     LaunchedEffect(current?.updatedAt) { expanded = false }
 
     if (current != null && current.published && current.popupEnabled &&
