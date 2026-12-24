@@ -320,61 +320,34 @@ private fun AnnouncementNotice() {
                     )
 
                     val updateNotes = remember(current.description) {
-                        current.description
-                            .lineSequence()
-                            .map { it.trim() }
+                        current.description.lineSequence()
+                            .map { it.trim().removePrefix("-").removePrefix("•").trim() }
                             .filter { it.isNotBlank() }
                             .filterNot { it.equals("Apa yang baru?", ignoreCase = true) || it.equals("## Apa yang baru?", ignoreCase = true) }
-                            .distinct()
-                            .joinToString("\n")
-                            .ifBlank { "Pembaruan ZORASPORTS ${current.versionName} sudah tersedia." }
+                            .distinct().toList()
+                            .ifEmpty { listOf("Pembaruan ZORASPORTS tersedia.") }
                     }
-                    val previewNotes = updateNotes.lineSequence().take(2).joinToString("\n")
-
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            "Apa yang baru?",
-                            color = title,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        if (expanded) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(max = 190.dp)
-                                    .verticalScroll(rememberScrollState())
-                                    .background(panelInner, RoundedCornerShape(14.dp))
-                                    .padding(12.dp)
-                            ) {
-                                Text(
-                                    updateNotes,
-                                    color = body,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
+                    val visibleNotes = if (expanded) updateNotes else updateNotes.take(3)
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("Apa yang baru?", color = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Column(
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 210.dp)
+                                .verticalScroll(rememberScrollState())
+                                .background(panelInner, RoundedCornerShape(14.dp))
+                                .padding(horizontal = 13.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            visibleNotes.forEach { note ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.Top) {
+                                    Text("•", color = accent, fontWeight = FontWeight.Bold)
+                                    Text(note, color = body, style = MaterialTheme.typography.bodyMedium)
+                                }
                             }
-                        } else {
-                            Text(
-                                previewNotes,
-                                color = body,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
                         }
-
-                        Text(
-                            if (expanded) "Lebih sedikit  ▲" else "Selengkapnya  ▼",
-                            color = if (isLight) Color(0xFF087F9A) else accent,
-                            fontWeight = FontWeight.SemiBold,
-                            style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(panelInner)
-                                .padding(horizontal = 10.dp, vertical = 7.dp)
-                                .clickable { expanded = !expanded }
-                        )
+                        if (updateNotes.size > 3) {
+                            Text(if (expanded) "Lebih sedikit  ▲" else "Selengkapnya  ▼", color = if (isLight) Color(0xFF087F9A) else accent, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(panelInner).clickable { expanded = !expanded }.padding(horizontal = 10.dp, vertical = 7.dp))
+                        }
                     }
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
