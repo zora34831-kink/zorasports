@@ -165,7 +165,7 @@ private fun AnnouncementNotice() {
     var shownAt by remember { mutableStateOf(0L) }
     var expanded by remember { mutableStateOf(false) }
     var activeDownloadId by remember { mutableStateOf<Long?>(null) }
-    var downloadProgress by remember { mutableIntStateOf(0) }
+    var downloadProgress by remember { mutableStateOf(0) }
     var downloadMessage by remember { mutableStateOf("") }
 
     LaunchedEffect(activeDownloadId) {
