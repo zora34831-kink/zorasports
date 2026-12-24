@@ -78,6 +78,10 @@ fun NotificationsScreen(
         permissionGranted = granted
         updateNotificationsEnabled = granted
         UpdateNotificationHelper.setEnabled(context, granted)
+        if (granted) {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance()
+                .subscribeToTopic("zorasports_updates")
+        }
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -324,11 +328,15 @@ fun NotificationsScreen(
                             if (!enabled) {
                                 updateNotificationsEnabled = false
                                 UpdateNotificationHelper.setEnabled(context, false)
+                                com.google.firebase.messaging.FirebaseMessaging.getInstance()
+                                    .unsubscribeFromTopic("zorasports_updates")
                             } else if (Build.VERSION.SDK_INT >= 33 && !permissionGranted) {
                                 updatePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             } else {
                                 updateNotificationsEnabled = true
                                 UpdateNotificationHelper.setEnabled(context, true)
+                                com.google.firebase.messaging.FirebaseMessaging.getInstance()
+                                    .subscribeToTopic("zorasports_updates")
                             }
                         },
                         colors = SwitchDefaults.colors(
