@@ -83,6 +83,15 @@ class MainActivity : ComponentActivity() {
         val isAndroidTv = packageManager.hasSystemFeature(
             android.content.pm.PackageManager.FEATURE_LEANBACK
         )
+        if (isAndroidTv) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            WindowInsetsControllerCompat(window, window.decorView).apply {
+                hide(WindowInsetsCompat.Type.systemBars())
+                systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+        }
         setContent {
             if (isAndroidTv) ZoraSportsTvApp() else ZoraSportsApp()
         }
