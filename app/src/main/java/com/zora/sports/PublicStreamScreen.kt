@@ -7,6 +7,10 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.view.ViewGroup
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.activity.compose.BackHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -788,21 +792,34 @@ private fun StreamPlayerDialog(
         }
     }
 
+    BackHandler(enabled = fullScreen) {
+        fullScreen = false
+    }
+
     DisposableEffect(activity, fullScreen) {
-        val previousOrientation =
-            activity?.requestedOrientation
-                ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        val previousOrientation = activity?.requestedOrientation
+            ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        val window = activity?.window
+        val controller = window?.let {
+            WindowInsetsControllerCompat(it, it.decorView)
+        }
 
         if (fullScreen) {
-            activity?.requestedOrientation =
-                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            window?.let { WindowCompat.setDecorFitsSystemWindows(it, false) }
+            controller?.hide(WindowInsetsCompat.Type.systemBars())
+            controller?.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         } else {
-            activity?.requestedOrientation =
-                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            window?.let { WindowCompat.setDecorFitsSystemWindows(it, true) }
+            controller?.show(WindowInsetsCompat.Type.systemBars())
         }
 
         onDispose {
             activity?.requestedOrientation = previousOrientation
+            window?.let { WindowCompat.setDecorFitsSystemWindows(it, true) }
+            controller?.show(WindowInsetsCompat.Type.systemBars())
         }
     }
 
@@ -846,58 +863,8 @@ private fun StreamPlayerDialog(
                     )
                 }
 
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .background(Color(0xCC071321))
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = stream.matchName,
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1
-                        )
-
-                        LiveTimerInfo(
-                            startTime = startTime,
-                            elapsed = elapsed
-                        )
-                    }
-
-                    StreamChannelPicker(
-                        streams = availableStreams,
-                        selectedId = stream.id,
-                        onSelect = onSelectStream
-                    )
-
-                    IconButton(
-                        onClick = {
-                            fullScreen = false
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.FullscreenExit,
-                            contentDescription = "Keluar dari layar penuh",
-                            tint = Color.White
-                        )
-                    }
-
-                    IconButton(
-                        onClick = onDismiss
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Tutup pemutar",
-                            tint = Color.White
-                        )
-                    }
-                }
+                // Immersive mode: video owns the entire display.
+                // Use Android Back to leave fullscreen; transient system bars appear only on swipe.
             }
         } else {
             Column(
@@ -1159,8 +1126,11 @@ private fun StreamExoPlayer(
                     PlayerView(viewContext).apply {
                         this.player = player
                         useController = true
-                        resizeMode =
+                        resizeMode = if (fullScreen) {
+                            AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                        } else {
                             AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        }
 
                         layoutParams = ViewGroup.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
