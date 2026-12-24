@@ -278,7 +278,17 @@ jobs:
                 };
               });
               if (!transaction.committed) {
-                console.log(`Skipping duplicate/older release ${versionName}; a same or newer version is already published.`);
+                const currentSnapshot = await releaseRef.get();
+                const publishedCode = Number(currentSnapshot.child("versionCode").val() || 0);
+                if (publishedCode > versionCode) {
+                  console.log(`Skipping older release ${versionName}; version code ${publishedCode} is already published.`);
+                  await firebaseApp.delete();
+                  return;
+                }
+                // Refresh the notes for the already-published same version, without sending another alert.
+                await releaseRef.update({ notes, apkUrl, versionName, minimumVersionCode: versionCode });
+                await database.ref("announcement").set(payload);
+                console.log(`Release notes refreshed for existing version ${versionName}; no notification sent.`);
                 await firebaseApp.delete();
                 return;
               }
