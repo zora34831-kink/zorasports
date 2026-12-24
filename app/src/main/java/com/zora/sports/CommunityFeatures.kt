@@ -131,6 +131,9 @@ private fun PredictionMatchRow(match: FixtureItem) {
     }
 
     DisposableEffect(votesRef, uid) {
+        if (uid == null) {
+            onDispose { }
+        } else {
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 voteCount = snapshot.childrenCount.toInt()
@@ -151,6 +154,7 @@ private fun PredictionMatchRow(match: FixtureItem) {
         }
         votesRef.addValueEventListener(listener)
         onDispose { votesRef.removeEventListener(listener) }
+        }
     }
 
     Column(
