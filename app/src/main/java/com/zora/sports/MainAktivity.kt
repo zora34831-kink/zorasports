@@ -1154,8 +1154,8 @@ fun HomeScreen(
     fullscreen: Boolean,
     onMenuClick: () -> Unit,
     onNotificationsClick: () -> Unit,
-    onPredictions: () -> Unit,
-    onCommunityChat: () -> Unit
+    onPredictions: () -> Unit = {},
+    onCommunityChat: () -> Unit = {}
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize().background(Navy),
