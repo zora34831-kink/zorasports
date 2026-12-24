@@ -101,7 +101,7 @@ object FootballRepository {
     suspend fun getEspnStandings(leagueSlug: String): List<StandingTeam> =
         withContext(Dispatchers.IO) {
             val client = OkHttpClient.Builder()
-                .callTimeout(java.time.Duration.ofSeconds(18))
+                .callTimeout(18, java.util.concurrent.TimeUnit.SECONDS)
                 .build()
             val hosts = listOf("site.api.espn.com", "site.web.api.espn.com")
             var lastFailure: Exception? = null
