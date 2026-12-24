@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -115,7 +116,8 @@ private fun PredictionMatchRow(match: FixtureItem) {
     var awayScore by remember { mutableStateOf("") }
     var submitted by remember { mutableStateOf(false) }
     var voteCount by remember { mutableIntStateOf(0) }
-    var exactCount by remember { mutableIntStateOf(0) }
+    var voteRows by remember { mutableStateOf<List<Pair<Int, Int>>>(emptyList()) }
+    val exactCount = voteRows.count { it.first == homeScore.toIntOrNull() && it.second == awayScore.toIntOrNull() && homeScore.isNotBlank() && awayScore.isNotBlank() }
     val predictionOpen = status == "NS" || status == "TBD"
     var saving by remember { mutableStateOf(false) }
     var resultMessage by remember { mutableStateOf<String?>(null) }
@@ -143,9 +145,10 @@ private fun PredictionMatchRow(match: FixtureItem) {
                     awayScore = (mine.child("away").getValue(Int::class.java) ?: 0).toString()
                     submitted = true
                 }
-                exactCount = snapshot.children.count {
-                    it.child("home").getValue(Int::class.java) == homeScore.toIntOrNull() &&
-                        it.child("away").getValue(Int::class.java) == awayScore.toIntOrNull()
+                voteRows = snapshot.children.mapNotNull { row ->
+                    val h = row.child("home").getValue(Int::class.java)
+                    val a = row.child("away").getValue(Int::class.java)
+                    if (h != null && a != null) h to a else null
                 }
             }
             override fun onCancelled(error: DatabaseError) {
@@ -208,7 +211,7 @@ private fun PredictionMatchRow(match: FixtureItem) {
             Text(if (submitted) "Prediksimu tersimpan" else "Belum memilih", color = ZoraThemeColors.accent, fontSize = 10.sp)
         }
         resultMessage?.let { Text(it, color = ZoraThemeColors.muted, fontSize = 10.sp) }
-        if (authError != null) Text(authError.orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+        if (authError != null) Text(authError.orEmpty() + "  •  Periksa Firebase Authentication anonim.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
     }
 }
 
@@ -254,6 +257,7 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
     var lastSentAt by remember { mutableLongStateOf(0L) }
     val messagesRef = remember { CommunitySession.database.reference.child("community/chat/messages") }
     var databaseConnected by remember { mutableStateOf<Boolean?>(null) }
+    val chatListState = rememberLazyListState()
 
     DisposableEffect(Unit) {
         val connectionRef = CommunitySession.database.getReference(".info/connected")
@@ -270,6 +274,10 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
             uid = id
             authError = problem
         }
+    }
+
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) chatListState.animateScrollToItem(messages.lastIndex)
     }
 
     DisposableEffect(messagesRef, uid) {
@@ -333,7 +341,16 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 }) { Text("GANTI", color = ZoraThemeColors.accent, fontSize = 10.sp) }
             }
             HorizontalDivider(color = ZoraThemeColors.border)
+            if (messages.isEmpty()) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(if (databaseConnected == false) "Koneksi chat terputus" else "Belum ada obrolan", color = ZoraThemeColors.text, fontWeight = FontWeight.SemiBold)
+                        Text(if (databaseConnected == false) "Periksa internet lalu coba lagi." else "Mulai percakapan dengan suporter lain.", color = ZoraThemeColors.muted, fontSize = 11.sp)
+                    }
+                }
+            }
             LazyColumn(
+                state = chatListState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(9.dp)
