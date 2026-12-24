@@ -300,6 +300,13 @@ fun ZoraSportsApp() {
                     )
                 }
 
+                targetPage == "extra:RATING PEMAIN" -> {
+                    PlayerRatingsPage(
+                        modifier = pageModifier,
+                        onBack = { extraPage = "" }
+                    )
+                }
+
                 targetPage == "extra:DUKUNGAN" -> {
                     SupportPage(
                         modifier = pageModifier,
@@ -385,6 +392,10 @@ fun ZoraSportsApp() {
             onCommunityChat = {
                 showHamburger = false
                 extraPage = "LIVE CHAT"
+            },
+            onPlayerRatings = {
+                showHamburger = false
+                extraPage = "RATING PEMAIN"
             },
             lightMode = lightMode,
             onThemeChange = {
@@ -586,6 +597,7 @@ fun HamburgerMenu(
     onInfo: () -> Unit,
     onPredictions: () -> Unit,
     onCommunityChat: () -> Unit,
+    onPlayerRatings: () -> Unit,
     lightMode: Boolean,
     onThemeChange: (Boolean) -> Unit
 ) {
@@ -673,6 +685,13 @@ fun HamburgerMenu(
                     subtitle = "Ngobrol langsung dengan sesama suporter",
                     icon = Icons.Default.Chat,
                     onClick = onCommunityChat
+                )
+
+                MenuOption(
+                    title = "RATING PEMAIN",
+                    subtitle = "Lihat penilaian pemain dari statistik pertandingan",
+                    icon = Icons.Default.Star,
+                    onClick = onPlayerRatings
                 )
 
                 MenuOption(
