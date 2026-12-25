@@ -1249,58 +1249,6 @@ fun HomeScreen(
             )
         }
         item {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "FOOTBALL CENTER",
-                        color = Cyan,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.5.sp
-                    )
-                    Spacer(Modifier.width(9.dp))
-                    Box(
-                        Modifier.width(4.dp).height(4.dp)
-                            .clip(CircleShape).background(Muted)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        BuildConfig.VERSION_NAME,
-                        color = Muted,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-                Text(
-                    "Semua tentang\nsepak bola.",
-                    color = White,
-                    fontSize = 29.sp,
-                    lineHeight = 33.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Text(
-                    "Skor langsung, siaran, kompetisi, dan berita terbaru.",
-                    color = Muted,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    HomeShortcut("LIVE", Icons.Default.SportsSoccer) { onNavigate(1) }
-                    HomeShortcut("SIARAN", Icons.Default.PlayCircle) { onNavigate(2) }
-                    HomeShortcut("LIGA", Icons.Default.EmojiEvents) { onNavigate(3) }
-                }
-            }
-        }
-        item {
-            HorizontalDivider(color = ZoraThemeColors.border)
-        }
-        item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(
                     Modifier.weight(1f),
