@@ -14,9 +14,9 @@ import com.google.firebase.database.ValueEventListener
 @Composable
 fun ApkReleaseManager() {
     var expanded by remember { mutableStateOf(false) }
-    var versionName by remember { mutableStateOf("1.9.0") }
-    var versionCode by remember { mutableStateOf("32") }
-    var notes by remember { mutableStateOf("Apa yang baru?\n- Beranda Android TV didesain ulang khusus layar lebar.\n- Shortcut Live Score, Siaran, Liga, dan Berita lebih mudah dipilih dengan remote.\n- Tata letak Match Center dan area konten TV diperluas.") }
+    var versionName by remember { mutableStateOf("1.9.1") }
+    var versionCode by remember { mutableStateOf("33") }
+    var notes by remember { mutableStateOf("Apa yang baru?\n- Tampilan Beranda lebih ringkas dengan menghapus bagian Football Center.\n- Skor pertandingan langsung ditampilkan setelah header.\n- Beranda lebih fokus pada konten sepak bola.") }
     var selectedUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var current by remember { mutableStateOf<ApkRelease?>(null) }
     var busy by remember { mutableStateOf(false) }
