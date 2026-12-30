@@ -312,7 +312,31 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
     }
 
     Column(modifier.fillMaxSize().background(ZoraThemeColors.background)) {
-        CommunityPageHeader("LIVE CHAT", "Ruang obrolan suporter ZORASPORTS", onBack)
+        Row(
+            Modifier.fillMaxWidth().background(ZoraThemeColors.panel).padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "Kembali", tint = ZoraThemeColors.text)
+            }
+            Box(
+                Modifier.size(38.dp).clip(CircleShape)
+                    .background(ZoraThemeColors.accent.copy(alpha = 0.16f))
+                    .border(1.dp, ZoraThemeColors.accent.copy(alpha = 0.45f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.Chat, contentDescription = null, tint = ZoraThemeColors.accent, modifier = Modifier.size(19.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("ZORA GLOBAL CHAT", color = ZoraThemeColors.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("Grup publik suporter ZORASPORTS", color = ZoraThemeColors.muted, fontSize = 10.sp)
+            }
+            Box(Modifier.size(7.dp).clip(CircleShape).background(if (databaseConnected == true) Color(0xFF42C98A) else ZoraThemeColors.muted))
+            Spacer(Modifier.width(5.dp))
+            Text(if (databaseConnected == true) "ONLINE" else "LIVE", color = ZoraThemeColors.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        }
+        HorizontalDivider(color = ZoraThemeColors.border)
         if (nickname.isBlank()) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Buat nama tampilan", color = ZoraThemeColors.text, fontWeight = FontWeight.Bold)
@@ -340,9 +364,9 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
         } else {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Kamu masuk sebagai $nickname", color = ZoraThemeColors.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Masuk sebagai $nickname", color = ZoraThemeColors.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     Text(when (databaseConnected) { true -> "TERHUBUNG"; false -> "KONEKSI TERPUTUS"; null -> "MENGHUBUNGKAN…" }, color = if (databaseConnected == true) ZoraThemeColors.accent else ZoraThemeColors.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Text("Jaga obrolan tetap sopan. Pesan dan nama tampil ke pengguna lain.", color = ZoraThemeColors.muted, fontSize = 9.sp)
+                    Text("Semua pengguna ZORASPORTS dapat membaca dan mengirim pesan di grup ini.", color = ZoraThemeColors.muted, fontSize = 9.sp)
                 }
                 TextButton(onClick = {
                     nickname = ""
@@ -383,14 +407,14 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
             }
             }
             Row(
-                Modifier.fillMaxWidth().background(ZoraThemeColors.panel).padding(10.dp),
+                Modifier.fillMaxWidth().background(ZoraThemeColors.panel.copy(alpha = 0.96f)).padding(horizontal = 11.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedTextField(
                     value = draft, onValueChange = { draft = it.take(260) },
-                    modifier = Modifier.weight(1f), placeholder = { Text("Tulis pesan…", fontSize = 12.sp) },
-                    maxLines = 3, colors = OutlinedTextFieldDefaults.colors(
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(24.dp)), placeholder = { Text("Pesan ke grup…", fontSize = 12.sp) },
+                    maxLines = 3, shape = RoundedCornerShape(24.dp), colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ZoraThemeColors.accent,
                         unfocusedBorderColor = ZoraThemeColors.border
                     )
@@ -441,12 +465,16 @@ private fun ChatMessageRow(
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start) {
         Column(
             Modifier.widthIn(max = 300.dp).clip(RoundedCornerShape(13.dp))
-                .background(if (isMine) ZoraThemeColors.panelLight else ZoraThemeColors.panel)
-                .padding(horizontal = 11.dp, vertical = 8.dp),
+                 .background(
+                    if (isMine) Color(0xFF164A62).copy(alpha = if (ZoraThemeColors.isLight) 0.16f else 0.92f)
+                    else ZoraThemeColors.panel
+                )
+                .border(0.7.dp, if (isMine) ZoraThemeColors.accent.copy(alpha = 0.28f) else ZoraThemeColors.border.copy(alpha = 0.55f), RoundedCornerShape(15.dp))
+                .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (isMine) "Kamu" else message.name.take(22), color = ZoraThemeColors.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(if (isMine) "Kamu" else message.name.take(22), color = if (isMine) ZoraThemeColors.accent else Color(0xFF63B9D7), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 if (!isMine) IconButton(onClick = onReport, modifier = Modifier.size(22.dp)) {
                     Icon(Icons.Default.Flag, contentDescription = "Laporkan pesan", tint = ZoraThemeColors.muted, modifier = Modifier.size(13.dp))
                 }
