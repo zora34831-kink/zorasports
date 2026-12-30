@@ -1272,7 +1272,7 @@ fun HomeScreen(
             "Serie A" to "135", "Bundesliga" to "78",
             "Ligue 1" to "61", "UEFA Champions League" to "2",
             "UEFA Europa League" to "3", "Saudi Pro League" to "307",
-            "Liga 1 Indonesia" to " Liga 1"
+            "Liga 1 Indonesia" to "274"
         )
     }
     var selectedLeagues by remember {
