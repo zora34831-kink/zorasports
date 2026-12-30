@@ -72,7 +72,7 @@ private object AnnouncementAdminRepository {
 fun AnnouncementManager() {
     var information by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var versionName by remember { mutableStateOf("1.9.3") }
+    var versionName by remember { mutableStateOf("1.9.4") }
     var loaded by remember { mutableStateOf(false) }
     var popupEnabled by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
@@ -86,7 +86,7 @@ fun AnnouncementManager() {
                 if (!loaded && data != null) {
                     information = data.information
                     description = data.description
-                    versionName = data.versionName.ifBlank { "1.9.3" }
+                    versionName = data.versionName.ifBlank { "1.9.4" }
                 }
                 popupEnabled = data?.popupEnabled ?: true
                 loaded = true
@@ -161,7 +161,7 @@ fun AnnouncementManager() {
                 value = versionName,
                 onValueChange = { versionName = it },
                 label = { Text("VERSI PEMBARUAN") },
-                placeholder = { Text("1.9.3") },
+                placeholder = { Text("1.9.4") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
