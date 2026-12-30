@@ -1264,6 +1264,86 @@ fun HomeScreen(
     onPredictions: () -> Unit = {},
     onCommunityChat: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("zora_home_preferences", android.content.Context.MODE_PRIVATE) }
+    val availableLeagues = remember {
+        listOf(
+            "Premier League" to "39", "La Liga" to "140",
+            "Serie A" to "135", "Bundesliga" to "78",
+            "Ligue 1" to "61", "UEFA Champions League" to "2",
+            "UEFA Europa League" to "3", "Saudi Pro League" to "307",
+            "Liga 1 Indonesia" to " Liga 1"
+        )
+    }
+    var selectedLeagues by remember {
+        mutableStateOf(prefs.getStringSet("leagues", emptySet())?.toSet() ?: emptySet())
+    }
+    var favoriteClubsText by remember { mutableStateOf(prefs.getString("favorite_clubs", "") ?: "") }
+    var feedMode by remember { mutableStateOf(prefs.getString("feed_mode", "all") ?: "all") }
+    var showPreferences by remember { mutableStateOf(false) }
+
+    if (showPreferences) {
+        AlertDialog(
+            onDismissRequest = { showPreferences = false },
+            containerColor = Panel,
+            title = { Text("Preferensi Beranda", color = White, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 470.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text("PILIH LIGA", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text("Kosongkan pilihan untuk menampilkan semua liga.", color = Muted, fontSize = 11.sp)
+                    availableLeagues.forEach { (name, id) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = id in selectedLeagues,
+                                onCheckedChange = { checked ->
+                                    selectedLeagues = if (checked) selectedLeagues + id else selectedLeagues - id
+                                },
+                                colors = CheckboxDefaults.colors(checkedColor = Cyan)
+                            )
+                            Text(name, color = White, fontSize = 12.sp)
+                        }
+                    }
+                    HorizontalDivider(color = ZoraThemeColors.border)
+                    Text("URUTAN PERTANDINGAN", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("all" to "Normal", "random" to "Acak", "favorite" to "Tim favorit").forEach { (value, label) ->
+                            FilterChip(
+                                selected = feedMode == value,
+                                onClick = { feedMode = value },
+                                label = { Text(label, fontSize = 10.sp) }
+                            )
+                        }
+                    }
+                    Text("TIM FAVORIT", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    OutlinedTextField(
+                        value = favoriteClubsText,
+                        onValueChange = { favoriteClubsText = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("Contoh: Arsenal, Barcelona, Persib", fontSize = 11.sp) },
+                        supportingText = { Text("Pisahkan nama klub dengan koma.", fontSize = 10.sp) },
+                        singleLine = false
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    prefs.edit()
+                        .putStringSet("leagues", selectedLeagues)
+                        .putString("favorite_clubs", favoriteClubsText)
+                        .putString("feed_mode", feedMode)
+                        .apply()
+                    showPreferences = false
+                }) { Text("SIMPAN", color = Cyan, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPreferences = false }) { Text("BATAL", color = Muted) }
+            }
+        )
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize().background(Navy),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 13.dp),
@@ -1276,6 +1356,18 @@ fun HomeScreen(
                 onMenuClick = onMenuClick,
                 onNotificationsClick = onNotificationsClick
             )
+        }
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = { showPreferences = true }) {
+                    Icon(Icons.Default.Tune, contentDescription = null, tint = Cyan, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("ATUR BERANDA", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1309,7 +1401,14 @@ fun HomeScreen(
             }
         }
         item {
-            LiveMatchSection(showHeader = false, matchLimit = 10, enableSearch = true)
+            LiveMatchSection(
+                showHeader = false,
+                matchLimit = 10,
+                enableSearch = true,
+                selectedLeagueIds = selectedLeagues,
+                favoriteClubNames = favoriteClubsText.split(",").map { it.trim() }.filter { it.isNotBlank() },
+                feedMode = feedMode
+            )
         }
         item {
             Column(
