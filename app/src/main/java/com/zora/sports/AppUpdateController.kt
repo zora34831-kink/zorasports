@@ -451,7 +451,7 @@ private fun AnnouncementNotice() {
                         Column(
                             modifier = Modifier.fillMaxWidth()
                                 .animateContentSize()
-                                .heightIn(max = if (expanded) 220.dp else Dp.Unspecified)
+                                .heightIn(max = 220.dp)
                                 .background(panelInner, RoundedCornerShape(14.dp))
                                 .padding(horizontal = 13.dp, vertical = 12.dp)
                                 .then(
