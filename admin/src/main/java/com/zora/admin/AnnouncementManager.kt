@@ -13,6 +13,7 @@ import com.google.firebase.database.ValueEventListener
 
 private data class AdminAnnouncement(
     var information: String = "",
+    var whatsNewTitle: String = "Apa yang baru?",
     var description: String = "",
     var versionName: String = "",
     var link: String = "",
@@ -53,9 +54,10 @@ private object AnnouncementAdminRepository {
             }
     }
 
-    fun publish(info: String, description: String, versionName: String, done: (Boolean, String) -> Unit) {
+    fun publish(info: String, whatsNewTitle: String, description: String, versionName: String, done: (Boolean, String) -> Unit) {
         val data = mapOf<String, Any>(
             "information" to info.trim(),
+            "whatsNewTitle" to whatsNewTitle.trim(),
             "description" to description.trim(),
             "versionName" to versionName.trim(),
             "updatedAt" to System.currentTimeMillis(),
@@ -71,6 +73,7 @@ private object AnnouncementAdminRepository {
 @Composable
 fun AnnouncementManager() {
     var information by remember { mutableStateOf("") }
+    var whatsNewTitle by remember { mutableStateOf("Apa yang baru?") }
     var description by remember { mutableStateOf("") }
     var versionName by remember { mutableStateOf("1.9.3") }
     var loaded by remember { mutableStateOf(false) }
@@ -85,6 +88,7 @@ fun AnnouncementManager() {
             onValue = { data ->
                 if (!loaded && data != null) {
                     information = data.information
+                    whatsNewTitle = data.whatsNewTitle.ifBlank { "Apa yang baru?" }
                     description = data.description
                     versionName = data.versionName.ifBlank { "1.9.3" }
                 }
@@ -158,6 +162,15 @@ fun AnnouncementManager() {
             )
 
             OutlinedTextField(
+                value = whatsNewTitle,
+                onValueChange = { whatsNewTitle = it },
+                label = { Text("JUDUL APA YANG BARU?") },
+                placeholder = { Text("Apa yang baru?") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            OutlinedTextField(
                 value = versionName,
                 onValueChange = { versionName = it },
                 label = { Text("VERSI PEMBARUAN") },
@@ -184,7 +197,7 @@ fun AnnouncementManager() {
                         busy = true
                         message = "Mengirim informasi..."
                         isError = false
-                        AnnouncementAdminRepository.publish(information, description, versionName) { success, result ->
+                        AnnouncementAdminRepository.publish(information, whatsNewTitle, description, versionName) { success, result ->
                             busy = false
                             message = result
                             isError = !success
