@@ -266,10 +266,8 @@ private fun AnnouncementNotice() {
         )
     }
     val current = announcement?.takeIf {
-        it.published && it.popupEnabled && it.minimumVersionCode > installedVersionCode
+        it.published && it.popupEnabled && it.information.isNotBlank()
     } ?: releaseNotice
-    val needsUpdate = current != null && current.published &&
-        current.minimumVersionCode > installedVersionCode
 
     LaunchedEffect(current?.updatedAt) {
         expanded = false
@@ -283,7 +281,7 @@ private fun AnnouncementNotice() {
     val popupAlpha by animateFloatAsState(if (popupEntered) 1f else 0f, tween(220), label = "update_glass_alpha")
 
     if (current != null && current.published && current.popupEnabled &&
-        needsUpdate && current.updatedAt > shownAt
+        current.updatedAt > shownAt
     ) {
         val panel = if (isLight) Color(0xFFF8FBFE) else Color(0xFF142A40)
         val panelInner = if (isLight) Color(0xFFEAF2F8) else Color(0xFF0D2033)
@@ -333,7 +331,7 @@ private fun AnnouncementNotice() {
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        "PEMBARUAN TERSEDIA",
+                        "INFORMASI TERBARU",
                         color = if (isLight) Color(0xFF087F9A) else accent,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold
@@ -370,23 +368,25 @@ private fun AnnouncementNotice() {
                                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(panelInner).clickable { expanded = !expanded }.padding(horizontal = 10.dp, vertical = 7.dp))
                         }
                     }
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        color = panelInner
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(vertical = 11.dp, horizontal = 14.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                    if (current.versionName.isNotBlank()) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            color = panelInner
                         ) {
-                            Text("VERSI APLIKASI", color = muted, style = MaterialTheme.typography.labelSmall)
-                            Text(
-                                "$installedVersionName   →   ${current.versionName}",
-                                color = title,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Column(
+                                modifier = Modifier.padding(vertical = 11.dp, horizontal = 14.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Text("VERSI APLIKASI", color = muted, style = MaterialTheme.typography.labelSmall)
+                                Text(
+                                    "$installedVersionName   →   ${current.versionName}",
+                                    color = title,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
 
