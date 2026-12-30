@@ -213,6 +213,10 @@ jobs:
             - Ukuran popup pembaruan dipertahankan tanpa area scroll.
             - Tombol "Selengkapnya" hanya membuka lanjutan catatan pembaruan.
             - Data INFORMASI admin tetap terpisah dan tidak tertimpa saat rilis baru diterbitkan.
+            - Navigasi Liquid Glass diperhalus dengan bubble dan label yang lebih jelas.
+            - ZORA GLOBAL CHAT diperbarui sebagai ruang chat publik seluruh pengguna.
+            - Tampilan bubble pesan, nama pengirim, dan kolom penulisan pesan dirapikan.
+            - Identitas chat diperjelas sebagai grup publik suporter ZORASPORTS.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -236,6 +240,10 @@ jobs:
             - Tombol "Selengkapnya" hanya membuka lanjutan catatan pembaruan.
             - Informasi dan keterangan untuk seluruh pengguna tetap dikelola melalui ZORAADMIN.
             - Publikasi pembaruan tidak menimpa data popup INFORMASI dari admin.
+            - Navigasi Liquid Glass diperhalus dengan bubble dan label yang lebih jelas.
+            - ZORA GLOBAL CHAT diperbarui sebagai ruang chat publik seluruh pengguna.
+            - Tampilan bubble pesan, nama pengirim, dan kolom penulisan pesan dirapikan.
+            - Identitas chat diperjelas sebagai grup publik suporter ZORASPORTS.
         shell: bash
         run: |
           set -euo pipefail
