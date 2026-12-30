@@ -640,32 +640,72 @@ fun HamburgerMenu(
     lightMode: Boolean,
     onThemeChange: (Boolean) -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Panel,
-        title = {
-            Text(
-                "PENGATURAN",
-                color = White,
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.5.sp
-            )
-        },
-        text = {
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
+    val panelScale by animateFloatAsState(
+        targetValue = if (entered) 1f else 0.94f,
+        animationSpec = tween(230, easing = FastOutSlowInEasing),
+        label = "hamburger_glass_scale"
+    )
+    val panelAlpha by animateFloatAsState(
+        targetValue = if (entered) 1f else 0f,
+        animationSpec = tween(210),
+        label = "hamburger_glass_alpha"
+    )
+
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 590.dp)
+                .graphicsLayer {
+                    scaleX = panelScale
+                    scaleY = panelScale
+                    alpha = panelAlpha
+                }
+                .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = Cyan.copy(alpha = 0.24f))
+                .clip(RoundedCornerShape(28.dp))
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            Color(0xF52A4A68),
+                            Color(0xED102A43),
+                            Color(0xF20A1D32)
+                        )
+                    )
+                )
+                .border(
+                    1.dp,
+                    Brush.linearGradient(
+                        listOf(Cyan.copy(alpha = 0.72f), Color.White.copy(alpha = 0.20f), Cyan.copy(alpha = 0.28f))
+                    ),
+                    RoundedCornerShape(28.dp)
+                )
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("ZORASPORTS", color = White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("MENU APLIKASI", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                }
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, contentDescription = "Tutup menu", tint = White)
+                }
+            }
+
             Column(
                 modifier = Modifier
-                    .heightIn(max = 520.dp)
+                    .weight(1f, fill = false)
+                    .heightIn(max = 465.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(
-                    "TAMPILAN APLIKASI",
-                    color = Muted,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
+                Text("TAMPILAN APLIKASI", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -674,12 +714,7 @@ fun HamburgerMenu(
                         selected = !lightMode,
                         onClick = { onThemeChange(false) },
                         label = { Text("Gelap") },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Default.DarkMode,
-                                contentDescription = null
-                            )
-                        },
+                        leadingIcon = { Icon(Icons.Default.DarkMode, contentDescription = null) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Cyan,
                             selectedLabelColor = Navy,
@@ -689,17 +724,11 @@ fun HamburgerMenu(
                         ),
                         modifier = Modifier.weight(1f)
                     )
-
                     FilterChip(
                         selected = lightMode,
                         onClick = { onThemeChange(true) },
                         label = { Text("Terang") },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Default.LightMode,
-                                contentDescription = null
-                            )
-                        },
+                        leadingIcon = { Icon(Icons.Default.LightMode, contentDescription = null) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Cyan,
                             selectedLabelColor = Navy,
@@ -711,45 +740,37 @@ fun HamburgerMenu(
                     )
                 }
 
-                HorizontalDivider(
-                    color = ZoraThemeColors.border
-                )
-
+                HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
                 MenuOption(
                     title = "KOMUNITAS · PREDIKSI SKOR",
                     subtitle = "Bagikan prediksi pertandingan bersama pengguna",
                     icon = Icons.Default.SportsScore,
                     onClick = onPredictions
                 )
-
                 MenuOption(
                     title = "KOMUNITAS · LIVE CHAT",
                     subtitle = "Ngobrol langsung dengan sesama suporter",
                     icon = Icons.Default.Chat,
                     onClick = onCommunityChat
                 )
-
                 MenuOption(
                     title = "RATING PEMAIN",
                     subtitle = "Lihat penilaian pemain dari statistik pertandingan",
                     icon = Icons.Default.Star,
                     onClick = onPlayerRatings
                 )
-
                 MenuOption(
                     title = "RUANG MUSIC",
                     subtitle = "Jelajahi musik dengan tampilan khusus ZORASPORTS",
                     icon = Icons.Default.MusicNote,
                     onClick = onRuangMusic
                 )
-
                 MenuOption(
-                    title = "DUKUNGAN",
+                    title = "DUKUNG KAMI",
                     subtitle = "Dukung pengembangan ZORASPORTS",
                     icon = Icons.Default.Favorite,
                     onClick = onSupport
                 )
-
                 MenuOption(
                     title = "INFO APLIKASI",
                     subtitle = "Informasi aplikasi dan pengembang",
@@ -757,13 +778,8 @@ fun HamburgerMenu(
                     onClick = onInfo
                 )
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("TUTUP", color = Cyan)
-            }
         }
-    )
+    }
 }
 
 @Composable
