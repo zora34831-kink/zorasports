@@ -203,7 +203,7 @@ private fun PredictionMatchRow(match: FixtureItem) {
                 },
                 enabled = !saving && predictionOpen && uid != null,
                 contentPadding = PaddingValues(horizontal = 13.dp, vertical = 7.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ZoraThemeColors.accent, contentColor = Color(0xFF061522))
+                colors = ButtonDefaults.buttonColors(containerColor = ZoraThemeColors.accent, contentColor = ZoraThemeColors.background)
             ) { Text(if (saving) "..." else if (submitted) "UBAH" else "PREDIKSI", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -323,7 +323,7 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
                             prefs.edit().putString("nickname", clean).apply()
                         } else error = "Nama minimal 3 karakter."
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ZoraThemeColors.accent, contentColor = Color(0xFF061522))
+                    colors = ButtonDefaults.buttonColors(containerColor = ZoraThemeColors.accent, contentColor = ZoraThemeColors.background)
                 ) { Text("MASUK CHAT") }
                 Text("Gunakan nama samaran. Jangan tulis nomor telepon, alamat, atau data pribadi.", color = ZoraThemeColors.muted, fontSize = 10.sp)
             }
