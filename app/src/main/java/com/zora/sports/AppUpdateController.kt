@@ -335,7 +335,7 @@ private fun AnnouncementNotice() {
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        "APA YANG BARU!",
+                        "Apa yang baru?",
                         color = if (isLight) Color(0xFF087F9A) else accent,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold
