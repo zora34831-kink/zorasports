@@ -113,8 +113,6 @@ fun ZoraSportsApp() {
 
     // Sinkronisasi jadwal Firebase untuk pengingat lokal.
     NotificationScheduleSync()
-    // Tampilkan pemberitahuan pembaruan saat versi baru tersedia.
-    AppUpdateNotice()
 
     val themePrefs = remember {
         activity.getSharedPreferences(
@@ -160,6 +158,11 @@ fun ZoraSportsApp() {
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(2200)
         showSplash = false
+    }
+
+    // Popup baru dipasang setelah splash screen benar-benar selesai.
+    if (!showSplash) {
+        AppUpdateNotice()
     }
 
     fun toggleFullscreen() {
