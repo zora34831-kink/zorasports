@@ -210,8 +210,9 @@ jobs:
             - Popup INFORMASI muncul setelah splash screen selesai.
             - Popup INFORMASI dan popup pembaruan tidak muncul bersamaan.
             - Popup pembaruan memakai judul "Apa yang baru?" tanpa teks pemberitahuan lama.
-            - Ukuran popup pembaruan dipertahankan tanpa area scroll.
-            - Tombol "Selengkapnya" hanya membuka lanjutan catatan pembaruan.
+            - Catatan "Apa yang baru?" selalu diganti dengan catatan versi terbaru, bukan ditumpuk dengan versi lama.
+            - Saat diperluas, hanya area catatan yang dapat digulir; tombol popup tetap terlihat dan tidak tertimpa.
+            - Tombol "Selengkapnya" membuka lanjutan catatan pembaruan.
             - Data INFORMASI admin tetap terpisah dan tidak tertimpa saat rilis baru diterbitkan.
             - Navigasi Liquid Glass diperhalus dengan bubble dan label yang lebih jelas.
             - ZORA GLOBAL CHAT diperbarui sebagai ruang chat publik seluruh pengguna.
@@ -236,8 +237,9 @@ jobs:
             - Popup INFORMASI tampil setelah splash screen selesai, tidak bersamaan dengan splash.
             - Popup INFORMASI dan popup pembaruan ditampilkan bergantian, bukan bersamaan.
             - Popup pembaruan memakai judul "Apa yang baru?" tanpa teks "PEMBARUAN ZORASPORTS TERSEDIA".
-            - Ukuran popup pembaruan dipertahankan dan kontennya tidak memakai area scroll.
-            - Tombol "Selengkapnya" hanya membuka lanjutan catatan pembaruan.
+            - Catatan "Apa yang baru?" selalu diganti dengan catatan versi terbaru, bukan ditumpuk dengan versi lama.
+            - Saat diperluas, hanya area catatan yang dapat digulir; tombol popup tetap terlihat dan tidak tertimpa.
+            - Tombol "Selengkapnya" membuka lanjutan catatan pembaruan.
             - Informasi dan keterangan untuk seluruh pengguna tetap dikelola melalui ZORAADMIN.
             - Publikasi pembaruan tidak menimpa data popup INFORMASI dari admin.
             - Navigasi Liquid Glass diperhalus dengan bubble dan label yang lebih jelas.
