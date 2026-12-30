@@ -205,11 +205,13 @@ jobs:
           name: ZORASPORTS ${{ steps.app_version.outputs.name }}
           body: |
             ## Apa yang baru?
-            - Mode Android TV otomatis dengan tampilan landscape 16:9.
-            - Navigasi Liquid Glass dengan efek bubble dan animasi fokus yang lebih smooth.
-            - Efek kaca gradasi, border cyan, dan transisi pilihan remote yang halus.
-            - Navigasi remote TV untuk Live Score, Siaran, Jadwal, Liga, Favorit, Berita, dan Notifikasi.
-            - Tampilan TV terpisah dari navigasi HP, tetap dalam satu APK.
+            - Popup pembaruan menggunakan judul "Apa yang baru?" dengan tampilan Liquid Glass.
+            - Teks "PEMBARUAN ZORASPORTS TERSEDIA" dihilangkan dari popup pembaruan.
+            - Ukuran popup dipertahankan dan konten tidak lagi memakai area scroll.
+            - Tombol "Selengkapnya" hanya membuka lanjutan catatan pembaruan.
+            - Popup INFORMASI dipisahkan dari popup pembaruan.
+            - Informasi dan keterangan untuk seluruh pengguna tetap dikelola melalui ZORAADMIN.
+            - Publikasi pembaruan hanya memperbarui data appRelease dan tidak menimpa informasi admin.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -224,11 +226,13 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Mode Android TV otomatis dengan tampilan landscape 16:9.
-            - Navigasi Liquid Glass dengan efek bubble dan animasi fokus yang lebih smooth.
-            - Efek kaca gradasi, border cyan, dan transisi pilihan remote yang halus.
-            - Live Score, Siaran, Jadwal, Liga, Favorit, Berita, dan Notifikasi tersedia di TV.
-            - Satu APK menyesuaikan tampilan berdasarkan perangkat.
+            - Popup pembaruan menggunakan judul "Apa yang baru?" dengan tampilan Liquid Glass.
+            - Teks "PEMBARUAN ZORASPORTS TERSEDIA" dihilangkan dari popup pembaruan.
+            - Ukuran popup dipertahankan dan konten tidak lagi memakai area scroll.
+            - Tombol "Selengkapnya" hanya membuka lanjutan catatan pembaruan.
+            - Popup INFORMASI dipisahkan dari popup pembaruan.
+            - Informasi dan keterangan untuk seluruh pengguna tetap dikelola melalui ZORAADMIN.
+            - Publikasi pembaruan hanya memperbarui data appRelease dan tidak menimpa informasi admin.
         shell: bash
         run: |
           set -euo pipefail
@@ -252,16 +256,6 @@ jobs:
           const updatedAt = Date.now();
           const apkUrl = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/v${versionName}/app-debug.apk`;
           const notes = process.env.RELEASE_NOTES.trim();
-          const payload = {
-            information: `PEMBARUAN ZORASPORTS ${versionName} TERSEDIA`,
-            description: notes,
-            link: apkUrl,
-            versionName,
-            minimumVersionCode: versionCode,
-            updatedAt,
-            published: true,
-            popupEnabled: true
-          };
           (async () => {
             try {
               // Atomically publish only a version newer than the one already announced.
@@ -289,14 +283,12 @@ jobs:
                 }
                 // Refresh the notes for the already-published same version, without sending another alert.
                 await releaseRef.update({ notes, apkUrl, versionName, minimumVersionCode: versionCode });
-                await database.ref("announcement").set(payload);
                 console.log(`Release notes refreshed for existing version ${versionName}; no notification sent.`);
                 await firebaseApp.delete();
                 return;
               }
 
-              await database.ref("announcement").set(payload);
-              console.log(`Firebase update notice published for ZORASPORTS ${versionName}.`);
+              console.log(`Firebase appRelease published for ZORASPORTS ${versionName}; admin announcement data was left untouched.`);
 
               // Data-only message: Android service handles it and de-duplicates by versionCode.
               // Avoid the system-rendered notification payload, which bypasses app-side de-duplication.
