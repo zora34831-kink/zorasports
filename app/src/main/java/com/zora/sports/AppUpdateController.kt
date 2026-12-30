@@ -588,9 +588,6 @@ fun UpdateAwareStreamScreen(modifier: Modifier = Modifier) {
     }
 
     val update = announcement
-    val mustUpdate = update != null && update.published &&
-        update.minimumVersionCode > installedVersion
-
     when {
         loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = ZoraThemeColors.accent)
@@ -602,7 +599,7 @@ fun UpdateAwareStreamScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(24.dp)
             ) {
                 Text(
-                    "Tidak dapat memeriksa versi aplikasi. Periksa koneksi internet.",
+                    "Tidak dapat memuat informasi streaming. Periksa koneksi internet.",
                     color = ZoraThemeColors.text,
                     textAlign = TextAlign.Center
                 )
@@ -614,50 +611,6 @@ fun UpdateAwareStreamScreen(modifier: Modifier = Modifier) {
                     }
                 ) {
                     Text("COBA LAGI")
-                }
-            }
-        }
-        mustUpdate && update != null -> Box(
-            modifier = modifier.fillMaxSize()
-                .background(Brush.verticalGradient(listOf(pageTop, pageBottom)))
-                .padding(22.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Card(
-                modifier = Modifier.fillMaxWidth().border(1.dp, cardBorder, RoundedCornerShape(26.dp)),
-                shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = cardColor)
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("INFORMASI!", color = headingColor, fontWeight = FontWeight.Bold)
-                    Text(
-                        update.information.ifBlank { "ZORASPORTS MEMERLUKAN UPDATE VERSI BARU" },
-                        color = mainText,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center
-                    )
-                    Text(
-                        "UPDATE VERSI ${update.versionName} UNTUK MELIHAT STREAMING",
-                        color = secondaryText,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-                    if (update.description.isNotBlank()) {
-                        Text(update.description, color = mutedText, textAlign = TextAlign.Center)
-                    }
-                    Button(
-                        onClick = { uriHandler.openUri(update.link) },
-                        enabled = update.link.startsWith("https://") || update.link.startsWith("http://"),
-                        modifier = Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(vertical = 15.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = actionColor)
-                    ) { Text("DOWNLOAD APK TERBARU", fontWeight = FontWeight.Bold) }
-                    Text("Streaming terkunci sampai APK versi terbaru terpasang.", color = noteText, textAlign = TextAlign.Center)
                 }
             }
         }
