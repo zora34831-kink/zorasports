@@ -34,7 +34,10 @@ import java.io.IOException
 fun LiveMatchSection(
     showHeader: Boolean = true,
     matchLimit: Int? = 10,
-    enableSearch: Boolean = false
+    enableSearch: Boolean = false,
+    selectedLeagueIds: Set<String> = emptySet(),
+    favoriteClubNames: List<String> = emptyList(),
+    feedMode: String = "all"
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var matches by remember { mutableStateOf<List<FixtureItem>>(emptyList()) }
@@ -131,13 +134,28 @@ fun LiveMatchSection(
             )
         }
 
-        val filteredMatches = matches.filter { match ->
+        val leagueFilteredMatches = matches.filter { match ->
+            selectedLeagueIds.isEmpty() || match.league?.id?.toString() in selectedLeagueIds
+        }
+        val queryFilteredMatches = leagueFilteredMatches.filter { match ->
             val query = searchQuery.trim()
             query.isEmpty() ||
                 match.teams?.home?.name?.contains(query, ignoreCase = true) == true ||
                 match.teams?.away?.name?.contains(query, ignoreCase = true) == true ||
                 match.league?.name?.contains(query, ignoreCase = true) == true
         }
+        val favoriteNames = favoriteClubNames.map { it.trim() }.filter { it.isNotBlank() }
+        val orderedMatches = when (feedMode) {
+            "random" -> queryFilteredMatches.shuffled()
+            "favorite" -> queryFilteredMatches.sortedByDescending { match ->
+                favoriteNames.any { name ->
+                    match.teams?.home?.name?.contains(name, ignoreCase = true) == true ||
+                    match.teams?.away?.name?.contains(name, ignoreCase = true) == true
+                }
+            }
+            else -> queryFilteredMatches
+        }
+        val filteredMatches = orderedMatches
         val visibleMatches = if (matchLimit == null) filteredMatches else filteredMatches.take(matchLimit)
 
         when {
