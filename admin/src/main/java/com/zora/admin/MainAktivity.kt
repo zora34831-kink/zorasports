@@ -138,10 +138,6 @@ fun AdminApp(
         mutableStateOf(false)
     }
 
-    var showStandings by remember {
-        mutableStateOf(false)
-    }
-
     var studioStream by remember {
         mutableStateOf<StreamLink?>(null)
     }
@@ -180,14 +176,6 @@ fun AdminApp(
                     stream = studioStream!!,
                     onBack = {
                         studioStream = null
-                    }
-                )
-            }
-
-            showStandings -> {
-                StandingsManagerScreen(
-                    onBack = {
-                        showStandings = false
                     }
                 )
             }
@@ -271,18 +259,6 @@ fun AdminApp(
 
                     Spacer(Modifier.height(10.dp))
 
-                    OutlinedButton(
-                        onClick = {
-                            showStandings = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("MANAJEMEN KLASEMEN")
-                    }
-
-                    Spacer(Modifier.height(18.dp))
-
                     AnnouncementManager()
 
 
@@ -351,7 +327,7 @@ fun AdminApp(
     }
     }
 
-    if (showEditor && loggedIn && !showStandings && studioStream == null) {
+    if (showEditor && loggedIn && studioStream == null) {
         StreamEditor(
             initial = editing,
             onDismiss = {
