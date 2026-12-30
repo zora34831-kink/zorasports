@@ -444,6 +444,7 @@ private fun AnnouncementNotice() {
                         }
                     }
 
+                    if (current.link.startsWith("https://")) {
                     OutlinedButton(
                         onClick = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -529,6 +530,7 @@ private fun AnnouncementNotice() {
                         )
                     }
 
+                    }
                     Text(
                         "Nanti saja",
                         color = muted,
