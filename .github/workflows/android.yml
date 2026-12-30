@@ -205,13 +205,14 @@ jobs:
           name: ZORASPORTS ${{ steps.app_version.outputs.name }}
           body: |
             ## Apa yang baru?
-            - Popup pembaruan menggunakan judul "Apa yang baru?" dengan tampilan Liquid Glass.
-            - Teks "PEMBARUAN ZORASPORTS TERSEDIA" dihilangkan dari popup pembaruan.
-            - Ukuran popup dipertahankan dan konten tidak lagi memakai area scroll.
+            - Popup INFORMASI persegi panjang horizontal dengan desain Liquid Glass.
+            - Animasi fade, scale, dan gerakan masuk yang halus.
+            - Popup INFORMASI muncul setelah splash screen selesai.
+            - Popup INFORMASI dan popup pembaruan tidak muncul bersamaan.
+            - Popup pembaruan memakai judul "Apa yang baru?" tanpa teks pemberitahuan lama.
+            - Ukuran popup pembaruan dipertahankan tanpa area scroll.
             - Tombol "Selengkapnya" hanya membuka lanjutan catatan pembaruan.
-            - Popup INFORMASI dipisahkan dari popup pembaruan.
-            - Informasi dan keterangan untuk seluruh pengguna tetap dikelola melalui ZORAADMIN.
-            - Publikasi pembaruan hanya memperbarui data appRelease dan tidak menimpa informasi admin.
+            - Data INFORMASI admin tetap terpisah dan tidak tertimpa saat rilis baru diterbitkan.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -226,13 +227,15 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Popup pembaruan menggunakan judul "Apa yang baru?" dengan tampilan Liquid Glass.
-            - Teks "PEMBARUAN ZORASPORTS TERSEDIA" dihilangkan dari popup pembaruan.
-            - Ukuran popup dipertahankan dan konten tidak lagi memakai area scroll.
+            - Popup INFORMASI berbentuk persegi panjang horizontal dengan desain Liquid Glass.
+            - Animasi popup INFORMASI menggunakan efek fade, scale, dan gerakan masuk yang halus.
+            - Popup INFORMASI tampil setelah splash screen selesai, tidak bersamaan dengan splash.
+            - Popup INFORMASI dan popup pembaruan ditampilkan bergantian, bukan bersamaan.
+            - Popup pembaruan memakai judul "Apa yang baru?" tanpa teks "PEMBARUAN ZORASPORTS TERSEDIA".
+            - Ukuran popup pembaruan dipertahankan dan kontennya tidak memakai area scroll.
             - Tombol "Selengkapnya" hanya membuka lanjutan catatan pembaruan.
-            - Popup INFORMASI dipisahkan dari popup pembaruan.
             - Informasi dan keterangan untuk seluruh pengguna tetap dikelola melalui ZORAADMIN.
-            - Publikasi pembaruan hanya memperbarui data appRelease dan tidak menimpa informasi admin.
+            - Publikasi pembaruan tidak menimpa data popup INFORMASI dari admin.
         shell: bash
         run: |
           set -euo pipefail
