@@ -115,6 +115,7 @@ fun AppUpdateNotice() {
 
 private data class PublicAnnouncement(
     val information: String = "",
+    val whatsNewTitle: String = "Apa yang baru?",
     val description: String = "",
     val link: String = "",
     val versionName: String = "",
@@ -170,6 +171,7 @@ private fun AnnouncementNotice() {
     var announcement by remember { mutableStateOf<PublicAnnouncement?>(null) }
     var release by remember { mutableStateOf<PublicAppRelease?>(null) }
     var shownAt by remember { mutableStateOf(0L) }
+    var announcementLoaded by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     var popupEntered by remember { mutableStateOf(false) }
     var activeDownloadId by remember { mutableStateOf<Long?>(null) }
@@ -238,7 +240,7 @@ private fun AnnouncementNotice() {
 
     DisposableEffect(Unit) {
         val announcementListener = PublicAnnouncementSource.listen(
-            onData = { announcement = it },
+            onData = { announcement = it; announcementLoaded = true },
             onError = { /* Keep the update notice hidden if Firebase is unavailable. */ }
         )
         val releaseListener = PublicAppReleaseSource.listen(
@@ -256,6 +258,7 @@ private fun AnnouncementNotice() {
     }?.let {
         PublicAnnouncement(
             information = "PEMBARUAN ZORASPORTS " + it.versionName + " TERSEDIA",
+            whatsNewTitle = "Apa yang baru?",
             description = it.notes,
             link = it.apkUrl,
             versionName = it.versionName,
@@ -265,12 +268,28 @@ private fun AnnouncementNotice() {
             popupEnabled = true
         )
     }
+    fun versionParts(value: String): List<Int> =
+        Regex("\\d+").findAll(value).mapNotNull { it.value.toIntOrNull() }.toList()
+
+    fun installedAtLeast(target: String): Boolean {
+        val installed = versionParts(installedVersionName)
+        val announced = versionParts(target)
+        if (installed.isEmpty() || announced.isEmpty()) return false
+        for (index in 0 until maxOf(installed.size, announced.size)) {
+            val currentPart = installed.getOrElse(index) { 0 }
+            val targetPart = announced.getOrElse(index) { 0 }
+            if (currentPart != targetPart) return currentPart > targetPart
+        }
+        return true
+    }
+
     val current = if (announcement != null) {
         announcement?.takeIf {
-            it.published && it.popupEnabled && it.information.isNotBlank()
+            it.published && it.popupEnabled && it.information.isNotBlank() &&
+                (it.versionName.isBlank() || !installedAtLeast(it.versionName))
         }
     } else {
-        releaseNotice
+        releaseNotice?.takeIf { !installedAtLeast(it.versionName) }
     }
 
     LaunchedEffect(current?.updatedAt) {
@@ -284,7 +303,7 @@ private fun AnnouncementNotice() {
     val popupScale by animateFloatAsState(if (popupEntered) 1f else 0.93f, tween(260), label = "update_glass_scale")
     val popupAlpha by animateFloatAsState(if (popupEntered) 1f else 0f, tween(220), label = "update_glass_alpha")
 
-    if (current != null && current.published && current.popupEnabled &&
+    if (announcementLoaded && current != null && current.published && current.popupEnabled &&
         current.updatedAt > shownAt
     ) {
         val panel = if (isLight) Color(0xFFF8FBFE) else Color(0xFF142A40)
@@ -304,7 +323,8 @@ private fun AnnouncementNotice() {
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(0.91f)
+                    .fillMaxWidth(0.88f)
+                    .heightIn(max = 660.dp)
                     .graphicsLayer {
                         scaleX = popupScale
                         scaleY = popupScale
@@ -316,15 +336,18 @@ private fun AnnouncementNotice() {
                     .border(1.dp, outline.copy(alpha = 0.78f), RoundedCornerShape(28.dp))
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(13.dp),
+                    modifier = Modifier
+                        .heightIn(max = 620.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 17.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ic_zorasports_logo),
                         contentDescription = "Logo ZORASPORTS",
                         modifier = Modifier
-                            .size(76.dp)
+                            .size(58.dp)
                             .clip(RoundedCornerShape(20.dp)),
                         contentScale = ContentScale.Fit
                     )
@@ -335,7 +358,7 @@ private fun AnnouncementNotice() {
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        "Apa yang baru?",
+                        current.whatsNewTitle.ifBlank { "Apa yang baru?" },
                         color = if (isLight) Color(0xFF087F9A) else accent,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold
@@ -353,7 +376,7 @@ private fun AnnouncementNotice() {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(current.information, color = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Column(
-                            modifier = Modifier.fillMaxWidth().heightIn(max = 210.dp)
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp)
                                 .animateContentSize()
                                 .verticalScroll(rememberScrollState())
                                 .background(panelInner, RoundedCornerShape(14.dp))
