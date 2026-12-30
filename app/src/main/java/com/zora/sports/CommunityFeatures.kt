@@ -325,7 +325,7 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     .border(1.dp, ZoraThemeColors.accent.copy(alpha = 0.45f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Chat, contentDescription = null, tint = ZoraThemeColors.accent, modifier = Modifier.size(19.dp))
+                Icon(Icons.Default.Send, contentDescription = null, tint = ZoraThemeColors.accent, modifier = Modifier.size(19.dp))
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
