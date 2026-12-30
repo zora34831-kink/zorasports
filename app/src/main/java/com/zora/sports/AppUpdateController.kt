@@ -304,13 +304,13 @@ private fun AnnouncementNotice() {
     if (announcementLoaded && current != null && current.published && current.popupEnabled &&
         current.updatedAt > shownAt
     ) {
-        val panel = if (isLight) Color(0xFFF8FBFE) else Color(0xFF142A40)
+        val panel = ZoraThemeColors.panel
         val panelInner = if (isLight) Color(0xFFEAF2F8) else Color(0xFF0D2033)
-        val title = if (isLight) Color(0xFF142536) else Color.White
+        val title = ZoraThemeColors.text
         val body = if (isLight) Color(0xFF30475A) else Color(0xFFDCEAF5)
         val muted = if (isLight) Color(0xFF63798B) else Color(0xFFAFC2D3)
         val accent = Color(0xFF79D9F4)
-        val outline = if (isLight) Color(0xFFCBDCE8) else Color(0xFF54718A)
+        val outline = ZoraThemeColors.border
 
         Dialog(
             onDismissRequest = { shownAt = current.updatedAt },
@@ -321,32 +321,42 @@ private fun AnnouncementNotice() {
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(0.88f)
-                    .heightIn(max = 660.dp)
+                    .fillMaxWidth(0.90f)
+                    .heightIn(max = 590.dp)
                     .graphicsLayer {
                         scaleX = popupScale
                         scaleY = popupScale
                         alpha = popupAlpha
                     }
-                    .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = accent.copy(alpha = 0.28f))
+                    .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = accent.copy(alpha = 0.24f))
                     .clip(RoundedCornerShape(28.dp))
-                    .background(Brush.linearGradient(listOf(panel.copy(alpha = 0.94f), Color(0xFF183A5B).copy(alpha = 0.91f), panelInner.copy(alpha = 0.96f))))
-                    .border(1.dp, outline.copy(alpha = 0.78f), RoundedCornerShape(28.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(panel.copy(alpha = 0.99f), ZoraThemeColors.background.copy(alpha = 0.97f))
+                        )
+                    )
+                    .border(
+                        1.dp,
+                        Brush.linearGradient(
+                            listOf(accent.copy(alpha = 0.72f), outline.copy(alpha = 0.75f), accent.copy(alpha = 0.28f))
+                        ),
+                        RoundedCornerShape(28.dp)
+                    )
             ) {
                 Column(
                     modifier = Modifier
-                        .heightIn(max = 620.dp)
+                        .heightIn(max = 560.dp)
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 17.dp, vertical = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                        .padding(horizontal = 18.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ic_zorasports_logo),
                         contentDescription = "Logo ZORASPORTS",
                         modifier = Modifier
-                            .size(58.dp)
-                            .clip(RoundedCornerShape(20.dp)),
+                            .size(54.dp)
+                            .clip(RoundedCornerShape(16.dp)),
                         contentScale = ContentScale.Fit
                     )
                     Text(
@@ -374,7 +384,7 @@ private fun AnnouncementNotice() {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(current.information, color = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Column(
-                            modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp)
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 132.dp)
                                 .animateContentSize()
                                 .verticalScroll(rememberScrollState())
                                 .background(panelInner, RoundedCornerShape(14.dp))
