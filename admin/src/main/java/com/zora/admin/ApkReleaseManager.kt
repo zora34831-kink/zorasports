@@ -16,7 +16,7 @@ fun ApkReleaseManager() {
     var expanded by remember { mutableStateOf(false) }
     var versionName by remember { mutableStateOf("1.9.2") }
     var versionCode by remember { mutableStateOf("34") }
-    var notes by remember { mutableStateOf("Apa yang baru?\n- Tampilan Beranda lebih ringkas dengan menghapus bagian Football Center.\n- Skor pertandingan langsung ditampilkan setelah header.\n- Beranda lebih fokus pada konten sepak bola.") }
+    var notes by remember { mutableStateOf("Apa yang baru?\n- Navigasi Liquid Glass dengan bubble yang aktif saat ditekan dan ditahan.\n- Bubble dapat digeser untuk memilih tab, lalu halaman berpindah setelah dilepas.\n- Gerakan bubble dibuat langsung tanpa animasi pengejar agar lebih responsif.") }
     var selectedUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var current by remember { mutableStateOf<ApkRelease?>(null) }
     var busy by remember { mutableStateOf(false) }
