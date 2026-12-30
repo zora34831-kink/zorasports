@@ -335,7 +335,7 @@ private fun AnnouncementNotice() {
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        "INFORMASI TERBARU",
+                        "APA YANG BARU!",
                         color = if (isLight) Color(0xFF087F9A) else accent,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold
@@ -351,7 +351,7 @@ private fun AnnouncementNotice() {
                     }
                     val visibleNotes = if (expanded) updateNotes else updateNotes.take(3)
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("Apa yang baru?", color = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(current.information, color = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Column(
                             modifier = Modifier.fillMaxWidth().heightIn(max = 210.dp)
                                 .animateContentSize()
