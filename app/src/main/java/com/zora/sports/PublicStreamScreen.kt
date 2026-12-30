@@ -15,6 +15,11 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -457,6 +462,18 @@ fun PublicStreamScreen(
                                 stream.scheduledStartAt > 0L -> formatWib(stream.scheduledStartAt)
                                 else -> "SEGERA"
                             }
+                            val pulseAlpha = if (live) {
+                                rememberInfiniteTransition(label = "streamLivePulse")
+                                    .animateFloat(
+                                        initialValue = 0.48f,
+                                        targetValue = 1f,
+                                        animationSpec = infiniteRepeatable(
+                                            animation = tween(850),
+                                            repeatMode = RepeatMode.Reverse
+                                        ),
+                                        label = "streamLiveAlpha"
+                                    ).value
+                            } else 1f
                             Surface(
                                 color = if (live) Color(0x22FF5968) else StreamPanelLight,
                                 shape = RoundedCornerShape(9.dp),
@@ -465,13 +482,27 @@ fun PublicStreamScreen(
                                     if (live) Color(0x55FF5968) else ZoraThemeColors.border
                                 )
                             ) {
-                                Text(
-                                    status,
+                                Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                    color = if (live) Color(0xFFFF5968) else StreamMuted,
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.ExtraBold
-                                )
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    if (live) {
+                                        Box(
+                                            Modifier
+                                                .size(5.dp)
+                                                .graphicsLayer { alpha = pulseAlpha }
+                                                .clip(RoundedCornerShape(50))
+                                                .background(Color(0xFFFF5968))
+                                        )
+                                    }
+                                    Text(
+                                        status,
+                                        color = if (live) Color(0xFFFF5968) else StreamMuted,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
                             }
                         }
                         Box(
