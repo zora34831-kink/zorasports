@@ -135,7 +135,7 @@ fun LiveMatchSection(
         }
 
         val leagueFilteredMatches = matches.filter { match ->
-            selectedLeagueIds.isEmpty() || match.league?.id?.toString() in selectedLeagueIds
+            selectedLeagueIds.isEmpty() || match.league?.id?.toString()?.let { it in selectedLeagueIds } == true
         }
         val queryFilteredMatches = leagueFilteredMatches.filter { match ->
             val query = searchQuery.trim()
