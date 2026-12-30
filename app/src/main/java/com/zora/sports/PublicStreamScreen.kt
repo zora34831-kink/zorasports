@@ -514,7 +514,6 @@ fun PublicStreamScreen(
                     }
                 }
             }
-            }
         }
     }
 
