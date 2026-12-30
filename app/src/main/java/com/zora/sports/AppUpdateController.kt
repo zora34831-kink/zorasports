@@ -170,6 +170,7 @@ private fun AnnouncementNotice() {
     var announcement by remember { mutableStateOf<PublicAnnouncement?>(null) }
     var release by remember { mutableStateOf<PublicAppRelease?>(null) }
     var shownAt by remember { mutableStateOf(0L) }
+    var announcementShownAt by remember { mutableStateOf(0L) }
     var announcementLoaded by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     var popupEntered by remember { mutableStateOf(false) }
@@ -281,14 +282,12 @@ private fun AnnouncementNotice() {
         return true
     }
 
-    val current = if (announcement != null) {
-        announcement?.takeIf {
-            it.published && it.popupEnabled && it.information.isNotBlank() &&
-                (it.versionName.isBlank() || !installedAtLeast(it.versionName))
-        }
-    } else {
-        releaseNotice?.takeIf { !installedAtLeast(it.versionName) }
+    val publicAnnouncement = announcement?.takeIf {
+        it.published && it.popupEnabled && it.information.isNotBlank()
     }
+    val current = releaseNotice?.takeIf { !installedAtLeast(it.versionName) }
+    val showAnnouncement = announcementLoaded && publicAnnouncement != null &&
+        publicAnnouncement.updatedAt > announcementShownAt
 
     LaunchedEffect(current?.updatedAt) {
         expanded = false
@@ -301,9 +300,60 @@ private fun AnnouncementNotice() {
     val popupScale by animateFloatAsState(if (popupEntered) 1f else 0.93f, tween(260), label = "update_glass_scale")
     val popupAlpha by animateFloatAsState(if (popupEntered) 1f else 0f, tween(220), label = "update_glass_alpha")
 
-    if (announcementLoaded && current != null && current.published && current.popupEnabled &&
-        current.updatedAt > shownAt
-    ) {
+    if (showAnnouncement && publicAnnouncement != null) {
+        val panel = ZoraThemeColors.panel
+        val accent = Color(0xFF79D9F4)
+        val panelInner = if (isLight) Color(0xFFEAF2F8) else Color(0xFF0D2033)
+        Dialog(
+            onDismissRequest = { announcementShownAt = publicAnnouncement.updatedAt },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(top = 28.dp, start = 16.dp, end = 16.dp),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                        .shadow(20.dp, RoundedCornerShape(20.dp), ambientColor = accent.copy(alpha = 0.22f))
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Brush.linearGradient(listOf(panel.copy(alpha = 0.99f), ZoraThemeColors.background.copy(alpha = 0.97f))))
+                        .border(1.dp, accent.copy(alpha = 0.48f), RoundedCornerShape(20.dp))
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_zorasports_logo),
+                            contentDescription = "Logo ZORASPORTS",
+                            modifier = Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)),
+                            contentScale = ContentScale.Fit
+                        )
+                        Text("INFORMASI", color = accent, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.weight(1f))
+                        Text("ZORASPORTS", color = ZoraThemeColors.text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    }
+                    Text(publicAnnouncement.information, color = ZoraThemeColors.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    if (publicAnnouncement.description.isNotBlank()) {
+                        Text(
+                            publicAnnouncement.description,
+                            color = if (isLight) Color(0xFF30475A) else Color(0xFFDCEAF5),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    Text(
+                        "TUTUP",
+                        color = if (isLight) Color(0xFF087F9A) else accent,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.End).clip(RoundedCornerShape(9.dp))
+                            .background(panelInner).clickable { announcementShownAt = publicAnnouncement.updatedAt }
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                    )
+                }
+            }
+        }
+    }
+
+    if (!showAnnouncement && current != null && current.updatedAt > shownAt) {
         val panel = ZoraThemeColors.panel
         val panelInner = if (isLight) Color(0xFFEAF2F8) else Color(0xFF0D2033)
         val title = ZoraThemeColors.text
@@ -378,7 +428,7 @@ private fun AnnouncementNotice() {
                     }
                     val visibleNotes = if (expanded) updateNotes else updateNotes.take(3)
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text(current.information, color = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    
                         Column(
                             modifier = Modifier.fillMaxWidth()
                                 .animateContentSize()
