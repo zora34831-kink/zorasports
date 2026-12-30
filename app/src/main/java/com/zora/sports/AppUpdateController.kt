@@ -451,8 +451,13 @@ private fun AnnouncementNotice() {
                         Column(
                             modifier = Modifier.fillMaxWidth()
                                 .animateContentSize()
+                                .heightIn(max = if (expanded) 220.dp else Dp.Unspecified)
                                 .background(panelInner, RoundedCornerShape(14.dp))
-                                .padding(horizontal = 13.dp, vertical = 12.dp),
+                                .padding(horizontal = 13.dp, vertical = 12.dp)
+                                .then(
+                                    if (expanded) Modifier.verticalScroll(rememberScrollState())
+                                    else Modifier
+                                ),
                             verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
                             visibleNotes.forEach { note ->
