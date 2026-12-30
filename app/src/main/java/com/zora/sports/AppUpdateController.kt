@@ -256,7 +256,7 @@ private fun AnnouncementNotice() {
         it.versionCode > installedVersionCode && it.apkUrl.isNotBlank()
     }?.let {
         PublicAnnouncement(
-            information = "PEMBARUAN ZORASPORTS " + it.versionName + " TERSEDIA",
+            information = "",
             description = it.notes,
             link = it.apkUrl,
             versionName = it.versionName,
@@ -321,8 +321,7 @@ private fun AnnouncementNotice() {
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(0.90f)
-                    .heightIn(max = 590.dp)
+                    .fillMaxWidth(0.91f)
                     .graphicsLayer {
                         scaleX = popupScale
                         scaleY = popupScale
@@ -344,19 +343,16 @@ private fun AnnouncementNotice() {
                     )
             ) {
                 Column(
-                    modifier = Modifier
-                        .heightIn(max = 560.dp)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(13.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ic_zorasports_logo),
                         contentDescription = "Logo ZORASPORTS",
                         modifier = Modifier
-                            .size(54.dp)
-                            .clip(RoundedCornerShape(16.dp)),
+                            .size(76.dp)
+                            .clip(RoundedCornerShape(20.dp)),
                         contentScale = ContentScale.Fit
                     )
                     Text(
@@ -384,9 +380,8 @@ private fun AnnouncementNotice() {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(current.information, color = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Column(
-                            modifier = Modifier.fillMaxWidth().heightIn(max = 132.dp)
+                            modifier = Modifier.fillMaxWidth()
                                 .animateContentSize()
-                                .verticalScroll(rememberScrollState())
                                 .background(panelInner, RoundedCornerShape(14.dp))
                                 .padding(horizontal = 13.dp, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(9.dp)
