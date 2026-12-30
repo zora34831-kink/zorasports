@@ -14,6 +14,8 @@ import com.google.firebase.database.ValueEventListener
 private data class AdminAnnouncement(
     var information: String = "",
     var description: String = "",
+    var versionName: String = "",
+    var link: String = "",
     var updatedAt: Long = 0L,
     var published: Boolean = false,
     var popupEnabled: Boolean = true
@@ -51,15 +53,16 @@ private object AnnouncementAdminRepository {
             }
     }
 
-    fun publish(info: String, description: String, done: (Boolean, String) -> Unit) {
-        val data = AdminAnnouncement(
-            information = info.trim(),
-            description = description.trim(),
-            updatedAt = System.currentTimeMillis(),
-            published = true,
-            popupEnabled = true
+    fun publish(info: String, description: String, versionName: String, done: (Boolean, String) -> Unit) {
+        val data = mapOf<String, Any>(
+            "information" to info.trim(),
+            "description" to description.trim(),
+            "versionName" to versionName.trim(),
+            "updatedAt" to System.currentTimeMillis(),
+            "published" to true,
+            "popupEnabled" to true
         )
-        ref.setValue(data)
+        ref.updateChildren(data)
             .addOnSuccessListener { done(true, "Informasi berhasil dikirim ke seluruh pengguna ZORASPORTS.") }
             .addOnFailureListener { done(false, it.localizedMessage ?: "Gagal mengirim informasi.") }
     }
@@ -69,6 +72,7 @@ private object AnnouncementAdminRepository {
 fun AnnouncementManager() {
     var information by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    var versionName by remember { mutableStateOf("1.9.3") }
     var loaded by remember { mutableStateOf(false) }
     var popupEnabled by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
@@ -82,6 +86,7 @@ fun AnnouncementManager() {
                 if (!loaded && data != null) {
                     information = data.information
                     description = data.description
+                    versionName = data.versionName.ifBlank { "1.9.3" }
                 }
                 popupEnabled = data?.popupEnabled ?: true
                 loaded = true
@@ -153,6 +158,15 @@ fun AnnouncementManager() {
             )
 
             OutlinedTextField(
+                value = versionName,
+                onValueChange = { versionName = it },
+                label = { Text("VERSI PEMBARUAN") },
+                placeholder = { Text("1.9.3") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            OutlinedTextField(
                 value = description,
                 onValueChange = { description = it },
                 label = { Text("KETERANGAN") },
@@ -170,7 +184,7 @@ fun AnnouncementManager() {
                         busy = true
                         message = "Mengirim informasi..."
                         isError = false
-                        AnnouncementAdminRepository.publish(information, description) { success, result ->
+                        AnnouncementAdminRepository.publish(information, description, versionName) { success, result ->
                             busy = false
                             message = result
                             isError = !success
