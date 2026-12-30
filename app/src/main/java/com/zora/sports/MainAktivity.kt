@@ -534,8 +534,8 @@ fun LiquidGlassNavigationBar(
     ) {
         Box(
             modifier = Modifier
-                .offset { IntOffset(bubbleX.roundToInt(), with(density) { 3.dp.roundToPx() }) }
-                .size(width = 50.dp, height = 44.dp)
+                .offset { IntOffset(bubbleX.roundToInt(), with(density) { 4.dp.roundToPx() }) }
+                .size(width = 52.dp, height = 46.dp)
                 .graphicsLayer {
                     scaleX = bubbleScale
                     scaleY = bubbleScale
@@ -556,7 +556,7 @@ fun LiquidGlassNavigationBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp)
+                .height(54.dp)
                 .onSizeChanged { barWidthPx = it.width.toFloat() }
                 .pointerInput(tabs.size, barWidthPx) {
                     detectDragGesturesAfterLongPress(
@@ -621,7 +621,8 @@ fun LiquidGlassNavigationBar(
                     Text(
                         text = tab.title,
                         color = if (active) White else Muted,
-                        fontSize = 8.sp,
+                        fontSize = 9.sp,
+                        letterSpacing = 0.1.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1
                     )
