@@ -202,27 +202,19 @@ jobs:
         with:
           tag_name: v${{ steps.app_version.outputs.name }}
           target_commitish: main
-          name: ZORASPORTS ${{ steps.app_version.outputs.name }}
+          name: ZORASPORTS 1.9.9 Alpha
+          prerelease: true
           body: |
             ## Apa yang baru?
-            - Popup INFORMASI persegi panjang horizontal dengan desain Liquid Glass.
-            - Animasi fade, scale, dan gerakan masuk yang halus.
-            - Popup INFORMASI muncul setelah splash screen selesai.
-            - Popup INFORMASI dan popup pembaruan tidak muncul bersamaan.
-            - Popup pembaruan memakai judul "Apa yang baru?" tanpa teks pemberitahuan lama.
-            - Catatan "Apa yang baru?" selalu diganti dengan catatan versi terbaru, bukan ditumpuk dengan versi lama.
-            - Saat diperluas, hanya area catatan yang dapat digulir; tombol popup tetap terlihat dan tidak tertimpa.
-            - Tombol "Selengkapnya" membuka lanjutan catatan pembaruan.
-            - Data INFORMASI admin tetap terpisah dan tidak tertimpa saat rilis baru diterbitkan.
-            - Navigasi Liquid Glass diperhalus dengan bubble dan label yang lebih jelas.
-            - ZORA GLOBAL CHAT diperbarui sebagai ruang chat publik seluruh pengguna.
-            - Tampilan bubble pesan, nama pengirim, dan kolom penulisan pesan dirapikan.
-            - Identitas chat diperjelas sebagai grup publik suporter ZORASPORTS.
+            - Rilis Alpha 1.9.9 untuk tahap pengembangan dan pengujian fitur DERBY serta GOAL ALERT.
+            - DERBY direncanakan mencakup rivalitas kota seperti Manchester, London, dan Madrid.
+            - GOAL ALERT sedang disiapkan untuk notifikasi gol klub pilihan.
+            - Kedua fitur masih dalam tahap Alpha dan belum dinyatakan tersedia penuh.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
           fail_on_unmatched_files: true
-          make_latest: true
+          make_latest: false
 
       - name: Publish Update Notice to Firebase
         env:
@@ -232,20 +224,10 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Popup INFORMASI berbentuk persegi panjang horizontal dengan desain Liquid Glass.
-            - Animasi popup INFORMASI menggunakan efek fade, scale, dan gerakan masuk yang halus.
-            - Popup INFORMASI tampil setelah splash screen selesai, tidak bersamaan dengan splash.
-            - Popup INFORMASI dan popup pembaruan ditampilkan bergantian, bukan bersamaan.
-            - Popup pembaruan memakai judul "Apa yang baru?" tanpa teks "PEMBARUAN ZORASPORTS TERSEDIA".
-            - Catatan "Apa yang baru?" selalu diganti dengan catatan versi terbaru, bukan ditumpuk dengan versi lama.
-            - Saat diperluas, hanya area catatan yang dapat digulir; tombol popup tetap terlihat dan tidak tertimpa.
-            - Tombol "Selengkapnya" membuka lanjutan catatan pembaruan.
-            - Informasi dan keterangan untuk seluruh pengguna tetap dikelola melalui ZORAADMIN.
-            - Publikasi pembaruan tidak menimpa data popup INFORMASI dari admin.
-            - Navigasi Liquid Glass diperhalus dengan bubble dan label yang lebih jelas.
-            - ZORA GLOBAL CHAT diperbarui sebagai ruang chat publik seluruh pengguna.
-            - Tampilan bubble pesan, nama pengirim, dan kolom penulisan pesan dirapikan.
-            - Identitas chat diperjelas sebagai grup publik suporter ZORASPORTS.
+            - Rilis Alpha 1.9.9 untuk tahap pengembangan dan pengujian fitur DERBY serta GOAL ALERT.
+            - DERBY direncanakan mencakup rivalitas kota seperti Manchester, London, dan Madrid.
+            - GOAL ALERT sedang disiapkan untuk notifikasi gol klub pilihan.
+            - Kedua fitur masih dalam tahap Alpha dan belum dinyatakan tersedia penuh.
         shell: bash
         run: |
           set -euo pipefail
