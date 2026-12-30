@@ -202,14 +202,14 @@ jobs:
         with:
           tag_name: v${{ steps.app_version.outputs.name }}
           target_commitish: main
-          name: ZORASPORTS 1.9.9 Alpha
+          name: ZORASPORTS 1.9.10 Alpha
           prerelease: true
           body: |
             ## Apa yang baru?
-            - Rilis Alpha 1.9.9 untuk tahap pengembangan dan pengujian fitur DERBY serta GOAL ALERT.
-            - DERBY direncanakan mencakup rivalitas kota seperti Manchester, London, dan Madrid.
-            - GOAL ALERT sedang disiapkan untuk notifikasi gol klub pilihan.
-            - Kedua fitur masih dalam tahap Alpha dan belum dinyatakan tersedia penuh.
+            - Rilis Alpha 1.9.10 untuk penyegaran tampilan Siaran dengan tata letak broadcast matchday dan pemutar yang lebih rapi.
+            - Pembaruan desain halaman Siaran: header Matchday, sorotan pertandingan, dan daftar channel bergaya broadcast.
+            - Fungsi pemutar, pemilihan channel, dan mode layar penuh tetap dipertahankan.
+            - Rilis ini masih berstatus Alpha untuk pengujian tampilan dan kestabilan.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -224,10 +224,10 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Rilis Alpha 1.9.9 untuk tahap pengembangan dan pengujian fitur DERBY serta GOAL ALERT.
-            - DERBY direncanakan mencakup rivalitas kota seperti Manchester, London, dan Madrid.
-            - GOAL ALERT sedang disiapkan untuk notifikasi gol klub pilihan.
-            - Kedua fitur masih dalam tahap Alpha dan belum dinyatakan tersedia penuh.
+            - Rilis Alpha 1.9.10 untuk penyegaran tampilan Siaran dengan tata letak broadcast matchday dan pemutar yang lebih rapi.
+            - Pembaruan desain halaman Siaran: header Matchday, sorotan pertandingan, dan daftar channel bergaya broadcast.
+            - Fungsi pemutar, pemilihan channel, dan mode layar penuh tetap dipertahankan.
+            - Rilis ini masih berstatus Alpha untuk pengujian tampilan dan kestabilan.
         shell: bash
         run: |
           set -euo pipefail
