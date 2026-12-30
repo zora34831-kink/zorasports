@@ -289,7 +289,7 @@ private fun AnnouncementNotice() {
     val showAnnouncement = announcementLoaded && publicAnnouncement != null &&
         publicAnnouncement.updatedAt > announcementShownAt
 
-    LaunchedEffect(current?.versionCode, current?.updatedAt, showAnnouncement, publicAnnouncement?.updatedAt) {
+    LaunchedEffect(current?.minimumVersionCode, current?.updatedAt, showAnnouncement, publicAnnouncement?.updatedAt) {
         expanded = false
         popupEntered = false
         if (showAnnouncement || current != null) {
@@ -438,7 +438,7 @@ private fun AnnouncementNotice() {
                     )
 
                     // Catatan selalu berasal dari satu rilis aktif; versi baru mengganti seluruh catatan lama.
-                    val updateNotes = remember(current.versionCode, current.updatedAt, current.description) {
+                    val updateNotes = remember(current.minimumVersionCode, current.updatedAt, current.description) {
                         current.description.lineSequence()
                             .map { it.trim().removePrefix("-").removePrefix("•").trim() }
                             .filter { it.isNotBlank() }
