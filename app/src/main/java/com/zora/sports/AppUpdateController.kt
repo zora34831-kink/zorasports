@@ -289,16 +289,21 @@ private fun AnnouncementNotice() {
     val showAnnouncement = announcementLoaded && publicAnnouncement != null &&
         publicAnnouncement.updatedAt > announcementShownAt
 
-    LaunchedEffect(current?.updatedAt) {
+    LaunchedEffect(current?.updatedAt, showAnnouncement, publicAnnouncement?.updatedAt) {
         expanded = false
         popupEntered = false
-        if (current != null) {
-            delay(40)
+        if (showAnnouncement || current != null) {
+            delay(90)
             popupEntered = true
         }
     }
-    val popupScale by animateFloatAsState(if (popupEntered) 1f else 0.93f, tween(260), label = "update_glass_scale")
-    val popupAlpha by animateFloatAsState(if (popupEntered) 1f else 0f, tween(220), label = "update_glass_alpha")
+    val popupScale by animateFloatAsState(if (popupEntered) 1f else 0.94f, tween(360), label = "announcement_glass_scale")
+    val popupAlpha by animateFloatAsState(if (popupEntered) 1f else 0f, tween(300), label = "announcement_glass_alpha")
+    val popupOffset by androidx.compose.animation.core.animateDpAsState(
+        if (popupEntered) 0.dp else (-14).dp,
+        tween(360),
+        label = "announcement_glass_offset"
+    )
 
     if (showAnnouncement && publicAnnouncement != null) {
         val panel = ZoraThemeColors.panel
@@ -314,10 +319,24 @@ private fun AnnouncementNotice() {
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth()
-                        .shadow(20.dp, RoundedCornerShape(20.dp), ambientColor = accent.copy(alpha = 0.22f))
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Brush.linearGradient(listOf(panel.copy(alpha = 0.99f), ZoraThemeColors.background.copy(alpha = 0.97f))))
-                        .border(1.dp, accent.copy(alpha = 0.48f), RoundedCornerShape(20.dp))
+                        .graphicsLayer {
+                            scaleX = popupScale
+                            scaleY = popupScale
+                            alpha = popupAlpha
+                            translationY = popupOffset.toPx()
+                        }
+                        .shadow(26.dp, RoundedCornerShape(22.dp), ambientColor = accent.copy(alpha = 0.30f))
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(Brush.linearGradient(listOf(
+                            Color(0xD91A344B),
+                            panel.copy(alpha = 0.88f),
+                            ZoraThemeColors.background.copy(alpha = 0.82f)
+                        )))
+                        .border(1.dp, Brush.linearGradient(listOf(
+                            Color.White.copy(alpha = 0.48f),
+                            accent.copy(alpha = 0.62f),
+                            Color.White.copy(alpha = 0.12f)
+                        )), RoundedCornerShape(22.dp))
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
