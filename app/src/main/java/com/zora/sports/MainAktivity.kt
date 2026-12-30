@@ -667,17 +667,19 @@ fun HamburgerMenu(
                 .clip(RoundedCornerShape(28.dp))
                 .background(
                     Brush.linearGradient(
-                        listOf(
-                            Color(0xF52A4A68),
-                            Color(0xED102A43),
-                            Color(0xF20A1D32)
+                        if (lightMode) listOf(
+                            ZoraThemeColors.panel.copy(alpha = 0.98f),
+                            ZoraThemeColors.background.copy(alpha = 0.96f)
+                        ) else listOf(
+                            ZoraThemeColors.panel.copy(alpha = 0.98f),
+                            ZoraThemeColors.background.copy(alpha = 0.96f)
                         )
                     )
                 )
                 .border(
                     1.dp,
                     Brush.linearGradient(
-                        listOf(Cyan.copy(alpha = 0.72f), Color.White.copy(alpha = 0.20f), Cyan.copy(alpha = 0.28f))
+                        listOf(Cyan.copy(alpha = 0.72f), ZoraThemeColors.border.copy(alpha = 0.75f), Cyan.copy(alpha = 0.28f))
                     ),
                     RoundedCornerShape(28.dp)
                 )
@@ -1346,8 +1348,8 @@ fun HomeScreen(
 
     LazyColumn(
         modifier = modifier.fillMaxSize().background(Navy),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 13.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 7.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         item {
             Header(
@@ -1359,10 +1361,11 @@ fun HomeScreen(
         }
         item {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                modifier = Modifier.fillMaxWidth().height(30.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = { showPreferences = true }) {
+                TextButton(onClick = { showPreferences = true }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
                     Icon(Icons.Default.Tune, contentDescription = null, tint = Cyan, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(5.dp))
                     Text("ATUR BERANDA", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
