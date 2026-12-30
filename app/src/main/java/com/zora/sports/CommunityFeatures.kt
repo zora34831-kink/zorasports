@@ -203,7 +203,12 @@ private fun PredictionMatchRow(match: FixtureItem) {
                 },
                 enabled = !saving && predictionOpen && uid != null,
                 contentPadding = PaddingValues(horizontal = 13.dp, vertical = 7.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ZoraThemeColors.accent, contentColor = ZoraThemeColors.background)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = ZoraThemeColors.accent,
+                    contentColor = ZoraThemeColors.text,
+                    disabledContainerColor = ZoraThemeColors.panelLight,
+                    disabledContentColor = ZoraThemeColors.muted
+                )
             ) { Text(if (saving) "..." else if (submitted) "UBAH" else "PREDIKSI", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -228,6 +233,11 @@ private fun ScoreInput(value: String, onValue: (String) -> Unit) {
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         ),
         colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = ZoraThemeColors.text,
+            unfocusedTextColor = ZoraThemeColors.text,
+            focusedContainerColor = ZoraThemeColors.panel,
+            unfocusedContainerColor = ZoraThemeColors.panel,
+            disabledContainerColor = ZoraThemeColors.panel,
             focusedBorderColor = ZoraThemeColors.accent,
             unfocusedBorderColor = ZoraThemeColors.border,
             cursorColor = ZoraThemeColors.accent
