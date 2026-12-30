@@ -265,9 +265,13 @@ private fun AnnouncementNotice() {
             popupEnabled = true
         )
     }
-    val current = announcement?.takeIf {
-        it.published && it.popupEnabled && it.information.isNotBlank()
-    } ?: releaseNotice
+    val current = if (announcement != null) {
+        announcement?.takeIf {
+            it.published && it.popupEnabled && it.information.isNotBlank()
+        }
+    } else {
+        releaseNotice
+    }
 
     LaunchedEffect(current?.updatedAt) {
         expanded = false
