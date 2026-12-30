@@ -115,7 +115,6 @@ fun AppUpdateNotice() {
 
 private data class PublicAnnouncement(
     val information: String = "",
-    val whatsNewTitle: String = "Apa yang baru?",
     val description: String = "",
     val link: String = "",
     val versionName: String = "",
@@ -258,7 +257,6 @@ private fun AnnouncementNotice() {
     }?.let {
         PublicAnnouncement(
             information = "PEMBARUAN ZORASPORTS " + it.versionName + " TERSEDIA",
-            whatsNewTitle = "Apa yang baru?",
             description = it.notes,
             link = it.apkUrl,
             versionName = it.versionName,
@@ -358,7 +356,7 @@ private fun AnnouncementNotice() {
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        current.whatsNewTitle.ifBlank { "Apa yang baru?" },
+                        "Apa yang baru?",
                         color = if (isLight) Color(0xFF087F9A) else accent,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold
