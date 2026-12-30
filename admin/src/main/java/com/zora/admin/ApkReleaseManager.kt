@@ -14,8 +14,8 @@ import com.google.firebase.database.ValueEventListener
 @Composable
 fun ApkReleaseManager() {
     var expanded by remember { mutableStateOf(false) }
-    var versionName by remember { mutableStateOf("1.9.1") }
-    var versionCode by remember { mutableStateOf("33") }
+    var versionName by remember { mutableStateOf("1.9.2") }
+    var versionCode by remember { mutableStateOf("34") }
     var notes by remember { mutableStateOf("Apa yang baru?\n- Tampilan Beranda lebih ringkas dengan menghapus bagian Football Center.\n- Skor pertandingan langsung ditampilkan setelah header.\n- Beranda lebih fokus pada konten sepak bola.") }
     var selectedUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var current by remember { mutableStateOf<ApkRelease?>(null) }
