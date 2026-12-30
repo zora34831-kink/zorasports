@@ -8,6 +8,9 @@ import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,8 +51,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -166,6 +171,7 @@ private fun AnnouncementNotice() {
     var release by remember { mutableStateOf<PublicAppRelease?>(null) }
     var shownAt by remember { mutableStateOf(0L) }
     var expanded by remember { mutableStateOf(false) }
+    var popupEntered by remember { mutableStateOf(false) }
     var activeDownloadId by remember { mutableStateOf<Long?>(null) }
     var downloadProgress by remember { mutableStateOf(0) }
     var downloadedBytes by remember { mutableStateOf(0L) }
@@ -265,7 +271,16 @@ private fun AnnouncementNotice() {
     val needsUpdate = current != null && current.published &&
         current.minimumVersionCode > installedVersionCode
 
-    LaunchedEffect(current?.updatedAt) { expanded = false }
+    LaunchedEffect(current?.updatedAt) {
+        expanded = false
+        popupEntered = false
+        if (current != null) {
+            delay(40)
+            popupEntered = true
+        }
+    }
+    val popupScale by animateFloatAsState(if (popupEntered) 1f else 0.93f, tween(260), label = "update_glass_scale")
+    val popupAlpha by animateFloatAsState(if (popupEntered) 1f else 0f, tween(220), label = "update_glass_alpha")
 
     if (current != null && current.published && current.popupEnabled &&
         needsUpdate && current.updatedAt > shownAt
@@ -285,14 +300,18 @@ private fun AnnouncementNotice() {
                 decorFitsSystemWindows = true
             )
         ) {
-            Surface(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth(0.91f)
-                    .border(1.dp, outline.copy(alpha = 0.75f), RoundedCornerShape(28.dp)),
-                shape = RoundedCornerShape(28.dp),
-                color = panel,
-                tonalElevation = 10.dp,
-                shadowElevation = 18.dp
+                    .graphicsLayer {
+                        scaleX = popupScale
+                        scaleY = popupScale
+                        alpha = popupAlpha
+                    }
+                    .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = accent.copy(alpha = 0.28f))
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(Brush.linearGradient(listOf(panel.copy(alpha = 0.94f), Color(0xFF183A5B).copy(alpha = 0.91f), panelInner.copy(alpha = 0.96f))))
+                    .border(1.dp, outline.copy(alpha = 0.78f), RoundedCornerShape(28.dp))
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
@@ -333,6 +352,7 @@ private fun AnnouncementNotice() {
                         Text("Apa yang baru?", color = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Column(
                             modifier = Modifier.fillMaxWidth().heightIn(max = 210.dp)
+                                .animateContentSize()
                                 .verticalScroll(rememberScrollState())
                                 .background(panelInner, RoundedCornerShape(14.dp))
                                 .padding(horizontal = 13.dp, vertical = 12.dp),
