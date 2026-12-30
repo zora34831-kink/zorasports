@@ -667,12 +667,9 @@ fun HamburgerMenu(
                 .clip(RoundedCornerShape(28.dp))
                 .background(
                     Brush.linearGradient(
-                        if (lightMode) listOf(
-                            ZoraThemeColors.panel.copy(alpha = 0.98f),
-                            ZoraThemeColors.background.copy(alpha = 0.96f)
-                        ) else listOf(
-                            ZoraThemeColors.panel.copy(alpha = 0.98f),
-                            ZoraThemeColors.background.copy(alpha = 0.96f)
+                        listOf(
+                            ZoraThemeColors.panel.copy(alpha = 0.99f),
+                            ZoraThemeColors.background.copy(alpha = 0.97f)
                         )
                     )
                 )
@@ -719,8 +716,8 @@ fun HamburgerMenu(
                         leadingIcon = { Icon(Icons.Default.DarkMode, contentDescription = null) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Cyan,
-                            selectedLabelColor = Navy,
-                            selectedLeadingIconColor = Navy,
+                            selectedLabelColor = ZoraThemeColors.text,
+                            selectedLeadingIconColor = ZoraThemeColors.text,
                             labelColor = White,
                             iconColor = Muted
                         ),
@@ -733,8 +730,8 @@ fun HamburgerMenu(
                         leadingIcon = { Icon(Icons.Default.LightMode, contentDescription = null) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Cyan,
-                            selectedLabelColor = Navy,
-                            selectedLeadingIconColor = Navy,
+                            selectedLabelColor = ZoraThemeColors.text,
+                            selectedLeadingIconColor = ZoraThemeColors.text,
                             labelColor = White,
                             iconColor = Muted
                         ),
@@ -742,7 +739,7 @@ fun HamburgerMenu(
                     )
                 }
 
-                HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
+                HorizontalDivider(color = ZoraThemeColors.border.copy(alpha = 0.9f))
                 MenuOption(
                     title = "KOMUNITAS · PREDIKSI SKOR",
                     subtitle = "Bagikan prediksi pertandingan bersama pengguna",
@@ -1360,19 +1357,6 @@ fun HomeScreen(
             )
         }
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth().height(30.dp),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TextButton(onClick = { showPreferences = true }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                    Icon(Icons.Default.Tune, contentDescription = null, tint = Cyan, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(5.dp))
-                    Text("ATUR BERANDA", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-        item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(
                     Modifier.weight(1f),
@@ -1385,12 +1369,32 @@ fun HomeScreen(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.2.sp
                     )
-                    Text(
-                        "Skor hari ini",
-                        color = White,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            "Skor hari ini",
+                            color = White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Surface(
+                            onClick = { showPreferences = true },
+                            shape = RoundedCornerShape(8.dp),
+                            color = PanelLight,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, ZoraThemeColors.border)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(Icons.Default.Tune, contentDescription = null, tint = Cyan, modifier = Modifier.size(12.dp))
+                                Text("ATUR", color = Cyan, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
                 }
                 TextButton(onClick = { onNavigate(1) }) {
                     Text("SEMUA SKOR", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
