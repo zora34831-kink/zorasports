@@ -408,7 +408,7 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 ) { Text(if (googleBusy) "MENGHUBUNGKAN…" else "LANJUTKAN DENGAN GOOGLE") }
                 authError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
             }
-        } else if (nickname.isBlank()) { {
+        } else if (nickname.isBlank()) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Buat nama tampilan", color = ZoraThemeColors.text, fontWeight = FontWeight.Bold)
                 OutlinedTextField(
