@@ -206,7 +206,7 @@ jobs:
           prerelease: true
           body: |
             ## Apa yang baru?
-            - Perbaikan konfigurasi Firebase Storage untuk upload foto thumbnail streaming dari ZORAADMIN.
+            - Perbaikan konfigurasi bucket Firebase Storage untuk upload foto thumbnail streaming dari ZORAADMIN pada rilis 1.9.13-alpha.
             - Foto thumbnail streaming ditampilkan di sisi kiri item pada halaman Siaran.
             - EditStudio mendukung penambahan foto overlay dan stiker yang dapat dipindahkan serta diubah ukurannya.
             - Live Chat mewajibkan login Google sebelum pengguna dapat membaca atau mengirim pesan.
