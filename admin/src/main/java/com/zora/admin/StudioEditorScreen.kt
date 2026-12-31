@@ -162,6 +162,7 @@ fun StudioEditorScreen(
     var uploading by remember {
         mutableStateOf(false)
     }
+    var thumbnailUrl by remember(stream.id) { mutableStateOf(stream.thumbnailUrl) }
 
     fun currentDesign(lock: Boolean = locked): StreamDesign {
         return StreamDesign(
@@ -216,6 +217,23 @@ fun StudioEditorScreen(
                     overlays.add(newElement)
                     selectedId = newElement.id
                     message = "Foto berhasil ditambahkan"
+                } else {
+                    message = result
+                }
+            }
+        }
+    }
+
+    val thumbnailPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null && !locked && !uploading) {
+            uploading = true
+            StreamRepository.uploadStreamThumbnail(stream.id, uri) { success, result ->
+                uploading = false
+                if (success) {
+                    thumbnailUrl = result
+                    message = "Foto streaming berhasil diperbarui"
                 } else {
                     message = result
                 }
@@ -505,6 +523,38 @@ fun StudioEditorScreen(
             }
 
             HorizontalDivider()
+
+            Text(
+                "FOTO DAFTAR STREAMING",
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (thumbnailUrl.isNotBlank()) {
+                    AsyncImage(
+                        model = thumbnailUrl,
+                        contentDescription = "Foto thumbnail streaming",
+                        modifier = Modifier.size(68.dp).clip(RoundedCornerShape(12.dp))
+                    )
+                } else {
+                    Box(
+                        Modifier.size(68.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF182635)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("NO\nPHOTO", color = Color.White.copy(alpha = 0.65f), fontSize = 9.sp)
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("Foto ini tampil di sisi kiri item streaming pada halaman Siaran.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedButton(
+                        onClick = { if (!locked && !uploading) thumbnailPicker.launch("image/*") },
+                        enabled = !locked && !uploading
+                    ) { Text(if (thumbnailUrl.isBlank()) "Upload Foto" else "Ganti Foto") }
+                }
+            }
 
             Text(
                 "STUDIO TOOLS",
