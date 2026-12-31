@@ -1,0 +1,31 @@
+{
+  "rules": {
+    ".read": true,
+    ".write": "auth != null && auth.token.email == 'zora24jb@gmail.com' && auth.token.email_verified == true",
+    "community": {
+      "predictions": {
+        "$fixtureId": {
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid",
+            ".validate": "newData.hasChildren(['home', 'away', 'updatedAt']) && newData.child('home').isNumber() && newData.child('away').isNumber() && newData.child('home').val() >= 0 && newData.child('home').val() <= 30 && newData.child('away').val() >= 0 && newData.child('away').val() <= 30 && newData.child('updatedAt').isNumber()"
+          }
+        }
+      },
+      "chat": {
+        "messages": {
+          "$messageId": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (!data.exists() ? newData.child('uid').val() == auth.uid : data.child('uid').val() == auth.uid)",
+            ".validate": "newData.hasChildren(['uid', 'name', 'text', 'createdAt']) && newData.child('uid').isString() && newData.child('name').isString() && newData.child('name').val().length <= 22 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 240 && newData.child('createdAt').isNumber()"
+          }
+        },
+        "reports": {
+          "$messageId": {
+            "$uid": {
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.uid == $uid"
+            }
+          }
+        }
+      }
+    }
+  }
+}
