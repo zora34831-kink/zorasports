@@ -206,11 +206,12 @@ jobs:
           prerelease: true
           body: |
             ## Apa yang baru?
-            - ZORAADMIN EditStudio kini dapat mengunggah foto thumbnail streaming yang tampil di sisi kiri item pada halaman Siaran.
-            - EditStudio tetap mendukung penambahan foto overlay dan sticker yang dapat dipindahkan serta diubah ukurannya.
-            - Live Chat kini mewajibkan login menggunakan akun Google sebelum membaca atau mengirim pesan.
+            - Perbaikan konfigurasi Firebase Storage untuk upload foto thumbnail streaming dari ZORAADMIN.
+            - Foto thumbnail streaming ditampilkan di sisi kiri item pada halaman Siaran.
+            - EditStudio mendukung penambahan foto overlay dan stiker yang dapat dipindahkan serta diubah ukurannya.
+            - Live Chat mewajibkan login Google sebelum pengguna dapat membaca atau mengirim pesan.
             - Prediksi Skor memiliki tombol coba lagi dan pesan konfigurasi API yang lebih jelas.
-            - Rilis ini masih berstatus Alpha; akses tulis Firebase untuk prediksi dan chat perlu mengikuti aturan komunitas yang disertakan pada catatan teknis.
+            - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
@@ -225,10 +226,12 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Rilis Alpha 1.9.12 untuk penyegaran tampilan Siaran dengan tata letak broadcast matchday dan pemutar yang lebih rapi.
-            - Pembaruan desain halaman Siaran: header Matchday, sorotan pertandingan, dan daftar channel bergaya broadcast.
-            - Fungsi pemutar, pemilihan channel, dan mode layar penuh tetap dipertahankan.
-            - Rilis ini masih berstatus Alpha untuk pengujian tampilan dan kestabilan.
+            - Perbaikan konfigurasi Firebase Storage untuk upload foto thumbnail streaming dari ZORAADMIN.
+            - Foto thumbnail streaming ditampilkan di sisi kiri item pada halaman Siaran.
+            - EditStudio mendukung penambahan foto overlay dan stiker yang dapat dipindahkan serta diubah ukurannya.
+            - Live Chat mewajibkan login Google sebelum pengguna dapat membaca atau mengirim pesan.
+            - Prediksi Skor memiliki tombol coba lagi dan pesan konfigurasi API yang lebih jelas.
+            - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
         run: |
           set -euo pipefail
