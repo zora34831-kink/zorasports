@@ -16,6 +16,14 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.app.Activity
+import android.content.Intent
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.google.firebase.auth.GoogleAuthProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +51,34 @@ private object CommunitySession {
         auth.signInAnonymously()
             .addOnSuccessListener { onReady(it.user?.uid, null) }
             .addOnFailureListener { onReady(null, it.message ?: "Login komunitas gagal.") }
+    }
+}
+
+private object CommunityGoogleAuth {
+    private const val WEB_CLIENT_ID = "1006039613910-a6jurm431t9goln7a94ul35u937pii64.apps.googleusercontent.com"
+
+    fun signInIntent(activity: Activity): Intent {
+        val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(WEB_CLIENT_ID)
+            .requestEmail()
+            .build()
+        return GoogleSignIn.getClient(activity, options).signInIntent
+    }
+
+    fun finish(data: Intent?, onResult: (com.google.firebase.auth.FirebaseUser?, String?) -> Unit) {
+        try {
+            val account = GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException::class.java)
+            val token = account.idToken
+            if (token.isNullOrBlank()) {
+                onResult(null, "Token Google tidak tersedia.")
+                return
+            }
+            FirebaseAuth.getInstance().signInWithCredential(GoogleAuthProvider.getCredential(token, null))
+                .addOnSuccessListener { onResult(it.user, null) }
+                .addOnFailureListener { onResult(null, it.message ?: "Login Google gagal.") }
+        } catch (e: Exception) {
+            onResult(null, e.message ?: "Login Google dibatalkan.")
+        }
     }
 }
 
@@ -258,7 +294,9 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
     val prefs = remember { context.getSharedPreferences("zora_community", android.content.Context.MODE_PRIVATE) }
     var nickname by remember { mutableStateOf(prefs.getString("nickname", "") ?: "") }
     var nameDraft by remember { mutableStateOf(nickname) }
-    var uid by remember { mutableStateOf(CommunitySession.auth.currentUser?.uid) }
+    var googleUser by remember { mutableStateOf(CommunitySession.auth.currentUser?.takeIf { user -> user.providerData.any { it.providerId == "google.com" } }) }
+    var uid by remember { mutableStateOf(googleUser?.uid) }
+    var googleBusy by remember { mutableStateOf(false) }
     var authError by remember { mutableStateOf<String?>(null) }
     var messages by remember { mutableStateOf<List<Pair<String, CommunityChatMessage>>>(emptyList()) }
     var draft by remember { mutableStateOf("") }
@@ -279,12 +317,23 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
         onDispose { connectionRef.removeEventListener(connectionListener) }
     }
 
-    LaunchedEffect(Unit) {
-        CommunitySession.ensureSignedIn { id, problem ->
-            uid = id
+    val activity = context as? Activity
+    val googleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        googleBusy = true
+        CommunityGoogleAuth.finish(result.data) { user, problem ->
+            googleUser = user
+            uid = user?.uid
             authError = problem
+            if (user != null && nickname.isBlank()) {
+                val suggested = safeCommunityName(user.displayName.orEmpty().ifBlank { user.email?.substringBefore("@").orEmpty() })
+                nickname = suggested
+                nameDraft = suggested
+                prefs.edit().putString("nickname", suggested).apply()
+            }
+            googleBusy = false
         }
     }
+
 
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) chatListState.animateScrollToItem(messages.lastIndex)
@@ -337,7 +386,22 @@ fun CommunityLiveChatPage(modifier: Modifier = Modifier, onBack: () -> Unit) {
             Text(if (databaseConnected == true) "ONLINE" else "LIVE", color = ZoraThemeColors.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         }
         HorizontalDivider(color = ZoraThemeColors.border)
-        if (nickname.isBlank()) {
+        if (googleUser == null) {
+            Column(
+                Modifier.fillMaxWidth().padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("Login Google diperlukan", color = ZoraThemeColors.text, fontWeight = FontWeight.Bold)
+                Text("Masuk dengan akun Google untuk membaca dan mengirim pesan di Live Chat.", color = ZoraThemeColors.muted, fontSize = 12.sp)
+                Button(
+                    onClick = { if (activity != null && !googleBusy) googleLauncher.launch(CommunityGoogleAuth.signInIntent(activity)) },
+                    enabled = activity != null && !googleBusy,
+                    colors = ButtonDefaults.buttonColors(containerColor = ZoraThemeColors.accent, contentColor = ZoraThemeColors.background)
+                ) { Text(if (googleBusy) "MENGHUBUNGKAN…" else "LANJUTKAN DENGAN GOOGLE") }
+                authError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+            }
+        } else if (nickname.isBlank()) { {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Buat nama tampilan", color = ZoraThemeColors.text, fontWeight = FontWeight.Bold)
                 OutlinedTextField(
