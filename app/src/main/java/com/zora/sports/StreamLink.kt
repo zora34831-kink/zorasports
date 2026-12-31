@@ -36,5 +36,6 @@ data class StreamLink(
     val liveEnded: Boolean = false,
     val information: String = "",
     val description: String = "",
+    val thumbnailUrl: String = "",
     val design: StreamDesign = StreamDesign()
 )
