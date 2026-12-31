@@ -202,6 +202,33 @@ object StreamRepository {
             }
     }
 
+    fun uploadStreamThumbnail(
+        streamId: String,
+        imageUri: Uri,
+        onResult: (Boolean, String) -> Unit
+    ) {
+        if (streamId.isBlank()) {
+            onResult(false, "Simpan data streaming terlebih dahulu")
+            return
+        }
+        val imageRef = storage.reference.child("streamThumbnails/$streamId/${UUID.randomUUID()}.jpg")
+        val metadata = com.google.firebase.storage.StorageMetadata.Builder()
+            .setContentType("image/jpeg")
+            .build()
+        imageRef.putFile(imageUri, metadata)
+            .addOnSuccessListener { snapshot ->
+                snapshot.storage.downloadUrl
+                    .addOnSuccessListener { downloadUri ->
+                        reference.child(streamId).child("thumbnailUrl")
+                            .setValue(downloadUri.toString())
+                            .addOnSuccessListener { onResult(true, downloadUri.toString()) }
+                            .addOnFailureListener { onResult(false, it.message ?: "URL foto gagal disimpan") }
+                    }
+                    .addOnFailureListener { onResult(false, it.message ?: "URL foto gagal dibuat") }
+            }
+            .addOnFailureListener { onResult(false, it.message ?: "Upload foto gagal") }
+    }
+
     fun delete(
         id: String,
         onResult: (Boolean, String) -> Unit
