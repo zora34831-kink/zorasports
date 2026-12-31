@@ -18,7 +18,7 @@ object StreamRepository {
         .getReference("streamLinks")
 
     // Mengikuti bucket default yang dikonfigurasi di google-services.json.
-    private val storage = FirebaseStorage.getInstance()
+    private val storage = FirebaseStorage.getInstance("gs://zorasports-cf452.firebasestorage.app")
 
     fun listen(
         onData: (List<StreamLink>) -> Unit,
