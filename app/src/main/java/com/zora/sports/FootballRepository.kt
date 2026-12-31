@@ -55,6 +55,9 @@ object FootballRepository {
     }
 
     suspend fun getTodayMatches(): List<FixtureItem> {
+        require(BuildConfig.FOOTBALL_API_KEY.isNotBlank()) {
+            "API sepak bola belum dikonfigurasi. Tambahkan secret FOOTBALL_API_KEY di GitHub Actions."
+        }
         val result = FootballApiClient.api.getFixtures(today())
         return validMatches(result)
     }
