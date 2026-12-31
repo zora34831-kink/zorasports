@@ -106,8 +106,11 @@ fun CommunityPredictionsPage(modifier: Modifier = Modifier, onBack: () -> Unit) 
     var matches by remember { mutableStateOf<List<FixtureItem>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var refreshKey by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(refreshKey) {
+        loading = true
+        error = null
         try {
             matches = FootballRepository.getTodayMatches()
         } catch (e: Exception) {
@@ -123,11 +126,15 @@ fun CommunityPredictionsPage(modifier: Modifier = Modifier, onBack: () -> Unit) 
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = ZoraThemeColors.accent)
             }
-            error != null -> Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            error != null -> Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Data pertandingan belum tersedia", color = ZoraThemeColors.text, fontWeight = FontWeight.Bold)
                 Text(error.orEmpty(), color = ZoraThemeColors.muted, fontSize = 12.sp)
+                OutlinedButton(onClick = { refreshKey++ }) { Text("COBA LAGI") }
             }
-            matches.isEmpty() -> Text("Belum ada pertandingan hari ini.", color = ZoraThemeColors.muted, modifier = Modifier.padding(20.dp))
+            matches.isEmpty() -> Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Belum ada pertandingan hari ini.", color = ZoraThemeColors.muted)
+                OutlinedButton(onClick = { refreshKey++ }) { Text("PERBARUI") }
+            }
             else -> LazyColumn(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(1.dp)
