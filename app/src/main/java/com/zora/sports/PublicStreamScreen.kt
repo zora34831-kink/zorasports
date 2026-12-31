@@ -424,13 +424,22 @@ fun PublicStreamScreen(
                                     .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(13.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    competitionMark,
-                                    color = StreamBlue,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = (-0.5).sp
-                                )
+                                if (stream.thumbnailUrl.isNotBlank()) {
+                                    AsyncImage(
+                                        model = stream.thumbnailUrl,
+                                        contentDescription = "Foto pertandingan",
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                                    )
+                                } else {
+                                    Text(
+                                        competitionMark,
+                                        color = StreamBlue,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Black,
+                                        letterSpacing = (-0.5).sp
+                                    )
+                                }
                             }
 
                             Column(
