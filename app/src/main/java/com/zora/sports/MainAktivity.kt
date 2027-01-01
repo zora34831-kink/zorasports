@@ -596,8 +596,12 @@ fun LiquidGlassNavigationBar(
                     detectDragGestures(
                         onDragStart = { start ->
                             isDragging = true
-                            dragCenterPx = (slotWidthPx * (selectedTab + 0.5f))
+                            dragCenterPx = start.x
                                 .coerceIn(slotWidthPx / 2f, rowWidthPx - slotWidthPx / 2f)
+                            val touchedTab = (dragCenterPx / slotWidthPx)
+                                .toInt()
+                                .coerceIn(0, tabs.lastIndex)
+                            if (touchedTab != selectedTab) onTabSelected(touchedTab)
                         },
                         onDrag = { change, amount ->
                             change.consume()
