@@ -489,17 +489,26 @@ fun LiquidGlassNavigationBar(
 
     val density = LocalDensity.current
     var rowWidthPx by remember { mutableFloatStateOf(0f) }
+    var dragCenterPx by remember { mutableFloatStateOf(0f) }
+    var isDragging by remember { mutableStateOf(false) }
     val slotWidthPx = rowWidthPx / tabs.size
     val insetPx = with(density) { 3.dp.toPx() }
-    val indicatorX by animateFloatAsState(
-        targetValue = slotWidthPx * selectedTab + insetPx,
-        animationSpec = spring(dampingRatio = 0.76f, stiffness = 360f),
+    val targetCenter = slotWidthPx * (selectedTab + 0.5f)
+    val animatedCenter by animateFloatAsState(
+        targetValue = targetCenter,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 300f),
         label = "floating_dock_indicator"
     )
+    val indicatorCenter = if (isDragging) dragCenterPx else animatedCenter
     val activeShape = RoundedCornerShape(28.dp)
     val dockShape = RoundedCornerShape(34.dp)
     val activeTint = if (ZoraThemeColors.isLight) Color(0xFF075C79) else Color(0xFFF5FBFF)
     val idleTint = if (ZoraThemeColors.isLight) Color(0xFF607786) else Color(0xFFB1C1CD)
+    val bubbleScale by animateFloatAsState(
+        targetValue = if (isDragging) 1.10f else 1f,
+        animationSpec = spring(dampingRatio = 0.48f, stiffness = 420f),
+        label = "dock_bubble_scale"
+    )
 
     Box(
         modifier = Modifier
@@ -533,7 +542,7 @@ fun LiquidGlassNavigationBar(
             modifier = Modifier
                 .offset {
                     IntOffset(
-                        indicatorX.roundToInt(),
+                        (indicatorCenter - slotWidthPx / 2f + insetPx).roundToInt(),
                         with(density) { 3.dp.roundToPx() }
                     )
                 }
@@ -541,11 +550,15 @@ fun LiquidGlassNavigationBar(
                     width = with(density) { (slotWidthPx - insetPx * 2f).coerceAtLeast(0f).toDp() },
                     height = 54.dp
                 )
+                .graphicsLayer {
+                    scaleX = bubbleScale
+                    scaleY = bubbleScale
+                }
                 .shadow(
-                    elevation = 10.dp,
+                    elevation = if (isDragging) 17.dp else 10.dp,
                     shape = activeShape,
-                    ambientColor = Cyan.copy(alpha = 0.22f),
-                    spotColor = Color.Black.copy(alpha = 0.12f)
+                    ambientColor = Cyan.copy(alpha = if (isDragging) 0.38f else 0.22f),
+                    spotColor = Color.Black.copy(alpha = 0.16f)
                 )
                 .clip(activeShape)
                 .background(
@@ -553,18 +566,18 @@ fun LiquidGlassNavigationBar(
                         if (ZoraThemeColors.isLight) {
                             listOf(Color(0xFFF5FCFF), Color(0xFFDDEFF6), Color(0xFFF9FDFF))
                         } else {
-                            listOf(Color(0x663E6479), Color(0x55324B60), Color(0x664B5265))
+                            listOf(Color(0x774B7892), Color(0x66405D76), Color(0x775B6680))
                         }
                     )
                 )
                 .border(
-                    width = 1.dp,
+                    width = if (isDragging) 1.4.dp else 1.dp,
                     brush = Brush.linearGradient(
                         listOf(
-                            Cyan.copy(alpha = 0.72f),
-                            Color.White.copy(alpha = 0.38f),
-                            Color(0xFF8B9DFF).copy(alpha = 0.38f),
-                            Cyan.copy(alpha = 0.52f)
+                            Cyan.copy(alpha = if (isDragging) 0.95f else 0.72f),
+                            Color.White.copy(alpha = 0.48f),
+                            Color(0xFF8B9DFF).copy(alpha = 0.42f),
+                            Cyan.copy(alpha = 0.64f)
                         )
                     ),
                     shape = activeShape
@@ -575,7 +588,32 @@ fun LiquidGlassNavigationBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(60.dp)
-                .onSizeChanged { rowWidthPx = it.width.toFloat() },
+                .onSizeChanged {
+                    rowWidthPx = it.width.toFloat()
+                    if (!isDragging) dragCenterPx = slotWidthPx * (selectedTab + 0.5f)
+                }
+                .pointerInput(tabs.size, rowWidthPx) {
+                    detectDragGestures(
+                        onDragStart = { start ->
+                            isDragging = true
+                            dragCenterPx = (slotWidthPx * (selectedTab + 0.5f))
+                                .coerceIn(slotWidthPx / 2f, rowWidthPx - slotWidthPx / 2f)
+                        },
+                        onDrag = { change, amount ->
+                            change.consume()
+                            if (rowWidthPx > 0f && slotWidthPx > 0f) {
+                                dragCenterPx = (dragCenterPx + amount.x)
+                                    .coerceIn(slotWidthPx / 2f, rowWidthPx - slotWidthPx / 2f)
+                                val nextTab = (dragCenterPx / slotWidthPx)
+                                    .toInt()
+                                    .coerceIn(0, tabs.lastIndex)
+                                if (nextTab != selectedTab) onTabSelected(nextTab)
+                            }
+                        },
+                        onDragEnd = { isDragging = false },
+                        onDragCancel = { isDragging = false }
+                    )
+                },
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEachIndexed { index, tab ->
@@ -586,8 +624,8 @@ fun LiquidGlassNavigationBar(
                     label = "dock_tint_$index"
                 )
                 val iconScale by animateFloatAsState(
-                    targetValue = if (active) 1.1f else 1f,
-                    animationSpec = spring(dampingRatio = 0.68f, stiffness = 460f),
+                    targetValue = if (active) 1.12f else 1f,
+                    animationSpec = spring(dampingRatio = 0.58f, stiffness = 430f),
                     label = "dock_icon_scale_$index"
                 )
                 Column(
