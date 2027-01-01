@@ -211,7 +211,7 @@ jobs:
             - EditStudio mendukung foto overlay dan stiker yang dapat dipindahkan serta diubah ukurannya.
             - Live Chat mewajibkan login Google.
             - Prediksi Skor memiliki tombol coba lagi dan pesan konfigurasi API yang lebih jelas.
-            - Versi ZORASPORTS diperbarui menjadi 1.9.15-alpha dan ZORAADMIN menjadi 1.0.3.
+            - Versi ZORASPORTS diperbarui menjadi 1.9.16-alpha dan ZORAADMIN menjadi 1.0.4.
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
           files: app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
@@ -232,7 +232,7 @@ jobs:
             - EditStudio mendukung foto overlay dan stiker yang dapat dipindahkan serta diubah ukurannya.
             - Live Chat mewajibkan login Google.
             - Prediksi Skor memiliki tombol coba lagi dan pesan konfigurasi API yang lebih jelas.
-            - Versi ZORASPORTS diperbarui menjadi 1.9.15-alpha dan ZORAADMIN menjadi 1.0.3.
+            - Versi ZORASPORTS diperbarui menjadi 1.9.16-alpha dan ZORAADMIN menjadi 1.0.4.
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
         run: |
