@@ -204,16 +204,13 @@ jobs:
           prerelease: true
           body: |
             ## Apa yang baru?
-            - Bubble navigasi floating Liquid Glass mengikuti jari saat digeser, tanpa mengganti halaman selama proses drag.
-            - Halaman baru dibuka setelah bubble dilepas pada tab tujuan, sehingga perpindahan halaman tidak berulang saat menggeser.
-            - Animasi bubble, indikator aktif, ikon, dan efek glass diperhalus agar navigasi terasa lebih smooth.
-            - Efek loading spinner diganti Skeleton Loading shimmer yang halus pada Siaran, pertandingan, klasemen, susunan pemain, dan News.
-            - Tampilan navigasi menyesuaikan mode terang dan gelap.
-            - Foto thumbnail streaming tampil di sisi kiri item pada halaman Siaran.
-            - EditStudio mendukung foto overlay dan stiker yang dapat dipindahkan serta diubah ukurannya.
-            - Live Chat mewajibkan login Google sebelum mengirim pesan.
-            - Prediksi Skor memiliki tombol coba lagi dan pesan konfigurasi API yang lebih jelas.
-            - ZORASPORTS 1.9.19-alpha (versionCode 51).
+            - Navigasi Liquid Glass kini memulai drag setelah gelembung ditahan, sehingga tap biasa tidak bentrok dengan gesture geser.
+            - Batas gerak gelembung dihitung dari lebar area navigasi aktual agar posisi tetap akurat di setiap tab.
+            - Gerakan dan ukuran gelembung diperhalus saat ditahan, digeser, dilepas, atau dibatalkan.
+            - Header utama menampilkan logo di kiri dan teks ZORASPORTS tepat di tengah.
+            - Teks FOOTBALL • LIVE • NEWS dihapus dari header.
+            - Skeleton Loading mengikuti warna tema terang/gelap dan ukuran placeholder menyesuaikan tinggi baris.
+            - ZORASPORTS 1.9.21-alpha (versionCode 53).
             - ZORAADMIN 1.0.4; APK admin tidak disertakan dalam rilis publik.
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
           files: app/build/outputs/apk/debug/app-debug.apk
@@ -228,15 +225,13 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Bubble navigasi floating Liquid Glass mengikuti jari saat digeser, tanpa mengganti halaman selama proses drag.
-            - Halaman baru dibuka setelah bubble dilepas pada tab tujuan, sehingga perpindahan halaman tidak berulang saat menggeser.
-            - Animasi bubble, indikator aktif, ikon, dan efek glass diperhalus agar navigasi terasa lebih smooth.
-            - Tampilan navigasi menyesuaikan mode terang dan gelap.
-            - Foto thumbnail streaming tampil di sisi kiri item pada halaman Siaran.
-            - EditStudio mendukung foto overlay dan stiker yang dapat dipindahkan serta diubah ukurannya.
-            - Live Chat mewajibkan login Google sebelum mengirim pesan.
-            - Prediksi Skor memiliki tombol coba lagi dan pesan konfigurasi API yang lebih jelas.
-            - ZORASPORTS 1.9.18-alpha (versionCode 50).
+            - Navigasi Liquid Glass kini memulai drag setelah gelembung ditahan, sehingga tap biasa tidak bentrok dengan gesture geser.
+            - Batas gerak gelembung dihitung dari lebar area navigasi aktual agar posisi tetap akurat di setiap tab.
+            - Gerakan dan ukuran gelembung diperhalus saat ditahan, digeser, dilepas, atau dibatalkan.
+            - Header utama menampilkan logo di kiri dan teks ZORASPORTS tepat di tengah.
+            - Teks FOOTBALL • LIVE • NEWS dihapus dari header.
+            - Skeleton Loading mengikuti warna tema terang/gelap dan ukuran placeholder menyesuaikan tinggi baris.
+            - ZORASPORTS 1.9.21-alpha (versionCode 53).
             - ZORAADMIN 1.0.4; APK admin tidak disertakan dalam rilis publik.
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
