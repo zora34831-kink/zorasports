@@ -15,8 +15,8 @@ android {
         applicationId = "com.zora.sports"
         minSdk = 24
         targetSdk = 35
-        versionCode = 49
-        versionName = "1.9.17-alpha"
+        versionCode = 50
+        versionName = "1.9.18-alpha"
 
         buildConfigField(
             "String",
