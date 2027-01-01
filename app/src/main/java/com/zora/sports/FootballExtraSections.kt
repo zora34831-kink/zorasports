@@ -371,30 +371,7 @@ fun LineupDialog(
                 }
 
                 when {
-                    loading -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(350.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                CircularProgressIndicator(
-                                    color = ExtraCyan
-                                )
-
-                                Spacer(Modifier.height(12.dp))
-
-                                Text(
-                                    "Mengambil susunan pemain...",
-                                    color = ExtraMuted,
-                                    fontSize = 12.sp
-                                )
-                            }
-                        }
-                    }
+                    loading -> ZoraSkeletonLoading(Modifier.fillMaxWidth().height(350.dp), rows = 4, cardHeight = 64.dp)
 
                     error != null -> {
                         Column(
