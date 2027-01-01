@@ -163,15 +163,7 @@ fun StandingsSection(
         }
 
         when {
-            loading -> {
-                Box(Modifier.fillMaxWidth().padding(35.dp), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = ExtraCyan)
-                        Spacer(Modifier.height(12.dp))
-                        Text("Mengambil klasemen...", color = ExtraMuted, fontSize = 12.sp)
-                    }
-                }
-            }
+            loading -> ZoraSkeletonLoading(rows = 5, cardHeight = 54.dp)
             error != null -> {
                 Column(
                     modifier = Modifier.fillMaxWidth().background(ExtraPanel, RoundedCornerShape(16.dp)).padding(18.dp),
