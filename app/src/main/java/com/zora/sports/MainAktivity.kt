@@ -489,54 +489,45 @@ fun LiquidGlassNavigationBar(
 
     val density = LocalDensity.current
     var rowWidthPx by remember { mutableFloatStateOf(0f) }
-    val slotWidthPx = if (tabs.isNotEmpty()) rowWidthPx / tabs.size else 0f
+    val slotWidthPx = rowWidthPx / tabs.size
     val insetPx = with(density) { 3.dp.toPx() }
-    val indicatorWidthPx = (slotWidthPx - insetPx * 2f).coerceAtLeast(0f)
-    val targetX = slotWidthPx * selectedTab + insetPx
     val indicatorX by animateFloatAsState(
-        targetValue = targetX,
-        animationSpec = spring(
-            dampingRatio = 0.82f,
-            stiffness = 420f
-        ),
-        label = "nav_indicator_slide"
+        targetValue = slotWidthPx * selectedTab + insetPx,
+        animationSpec = spring(dampingRatio = 0.76f, stiffness = 360f),
+        label = "floating_dock_indicator"
     )
-    val indicatorScale by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
-        label = "nav_indicator_scale"
-    )
-    val activeColor = if (ZoraThemeColors.isLight) Color(0xFF075C79) else Color(0xFFF4FBFF)
-    val inactiveColor = if (ZoraThemeColors.isLight) Color(0xFF647B89) else Color(0xFF9FB3C3)
-    val glassShape = RoundedCornerShape(24.dp)
-    val indicatorShape = RoundedCornerShape(18.dp)
+    val activeShape = RoundedCornerShape(28.dp)
+    val dockShape = RoundedCornerShape(34.dp)
+    val activeTint = if (ZoraThemeColors.isLight) Color(0xFF075C79) else Color(0xFFF5FBFF)
+    val idleTint = if (ZoraThemeColors.isLight) Color(0xFF607786) else Color(0xFFB1C1CD)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 13.dp, vertical = 8.dp)
+            .padding(horizontal = 13.dp, vertical = 7.dp)
             .shadow(
-                elevation = 18.dp,
-                shape = glassShape,
-                ambientColor = Cyan.copy(alpha = 0.13f),
-                spotColor = Color.Black.copy(alpha = 0.16f)
+                elevation = 20.dp,
+                shape = dockShape,
+                ambientColor = Cyan.copy(alpha = 0.16f),
+                spotColor = Color.Black.copy(alpha = 0.22f)
             )
-            .clip(glassShape)
+            .clip(dockShape)
             .background(
                 Brush.linearGradient(
                     if (ZoraThemeColors.isLight) {
-                        listOf(Color(0xF8FFFFFF), Color(0xF0EAF5FA))
+                        listOf(Color(0xEFFFFFFF), Color(0xE8E6F0F5), Color(0xF7FFFFFF))
                     } else {
-                        listOf(Color(0xF01B3044), Color(0xF00D1D2D))
+                        listOf(Color(0xB91A2029), Color(0xD90B111B), Color(0xC91C2632))
                     }
                 )
             )
             .border(
                 1.dp,
-                if (ZoraThemeColors.isLight) Color(0xFFD6E8EF) else Color(0xFF7895AC).copy(alpha = 0.28f),
-                glassShape
+                if (ZoraThemeColors.isLight) Color.White.copy(alpha = 0.88f)
+                else Color(0xFFB8D9EA).copy(alpha = 0.32f),
+                dockShape
             )
-            .padding(horizontal = 5.dp, vertical = 5.dp)
+            .padding(4.dp)
     ) {
         Box(
             modifier = Modifier
@@ -547,69 +538,64 @@ fun LiquidGlassNavigationBar(
                     )
                 }
                 .size(
-                    width = with(density) { indicatorWidthPx.toDp() },
-                    height = 46.dp
+                    width = with(density) { (slotWidthPx - insetPx * 2f).coerceAtLeast(0f).toDp() },
+                    height = 54.dp
                 )
-                .graphicsLayer {
-                    scaleX = indicatorScale
-                    scaleY = indicatorScale
-                }
                 .shadow(
-                    elevation = 8.dp,
-                    shape = indicatorShape,
-                    ambientColor = Cyan.copy(alpha = 0.24f),
-                    spotColor = Color.Black.copy(alpha = 0.10f)
+                    elevation = 10.dp,
+                    shape = activeShape,
+                    ambientColor = Cyan.copy(alpha = 0.22f),
+                    spotColor = Color.Black.copy(alpha = 0.12f)
                 )
-                .clip(indicatorShape)
+                .clip(activeShape)
                 .background(
                     Brush.linearGradient(
                         if (ZoraThemeColors.isLight) {
-                            listOf(Color(0xFFE1F5FB), Color(0xFFC8EAF4))
+                            listOf(Color(0xFFF5FCFF), Color(0xFFDDEFF6), Color(0xFFF9FDFF))
                         } else {
-                            listOf(Color(0xFF245A79), Color(0xFF173B57))
+                            listOf(Color(0x663E6479), Color(0x55324B60), Color(0x664B5265))
                         }
                     )
                 )
                 .border(
-                    1.dp,
-                    Cyan.copy(alpha = if (ZoraThemeColors.isLight) 0.48f else 0.38f),
-                    indicatorShape
+                    width = 1.dp,
+                    brush = Brush.linearGradient(
+                        listOf(
+                            Cyan.copy(alpha = 0.72f),
+                            Color.White.copy(alpha = 0.38f),
+                            Color(0xFF8B9DFF).copy(alpha = 0.38f),
+                            Cyan.copy(alpha = 0.52f)
+                        )
+                    ),
+                    shape = activeShape
                 )
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .height(60.dp)
                 .onSizeChanged { rowWidthPx = it.width.toFloat() },
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEachIndexed { index, tab ->
                 val active = selectedTab == index
                 val tint by animateColorAsState(
-                    targetValue = if (active) activeColor else inactiveColor,
-                    animationSpec = tween(
-                        durationMillis = 220,
-                        easing = FastOutSlowInEasing
-                    ),
-                    label = "nav_item_tint_$index"
+                    targetValue = if (active) activeTint else idleTint,
+                    animationSpec = tween(240, easing = FastOutSlowInEasing),
+                    label = "dock_tint_$index"
                 )
                 val iconScale by animateFloatAsState(
-                    targetValue = if (active) 1.08f else 1f,
-                    animationSpec = spring(
-                        dampingRatio = 0.78f,
-                        stiffness = 480f
-                    ),
-                    label = "nav_item_scale_$index"
+                    targetValue = if (active) 1.1f else 1f,
+                    animationSpec = spring(dampingRatio = 0.68f, stiffness = 460f),
+                    label = "dock_icon_scale_$index"
                 )
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(17.dp))
-                        .clickable {
-                            if (!active) onTabSelected(index)
-                        },
+                        .clip(activeShape)
+                        .clickable { if (!active) onTabSelected(index) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -618,13 +604,13 @@ fun LiquidGlassNavigationBar(
                         contentDescription = tab.title,
                         tint = tint,
                         modifier = Modifier
-                            .size(20.dp)
+                            .size(21.dp)
                             .graphicsLayer {
                                 scaleX = iconScale
                                 scaleY = iconScale
                             }
                     )
-                    Spacer(Modifier.height(3.dp))
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         text = tab.title,
                         color = tint,
