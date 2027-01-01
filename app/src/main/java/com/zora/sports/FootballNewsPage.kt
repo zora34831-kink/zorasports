@@ -225,13 +225,7 @@ fun FootballNewsPage(modifier: Modifier = Modifier) {
             matchesSearch && matchesCategory
         }
         when {
-            loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CircularProgressIndicator(color = ZoraThemeColors.accent)
-                    Text("Mengambil berita terbaru...", color = ZoraThemeColors.muted, fontSize = 12.sp)
-                }
-            }
+            loading -> ZoraSkeletonLoading(Modifier.weight(1f), rows = 4, cardHeight = 88.dp)
             error != null -> Box(Modifier.weight(1f).fillMaxWidth().padding(22.dp), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
