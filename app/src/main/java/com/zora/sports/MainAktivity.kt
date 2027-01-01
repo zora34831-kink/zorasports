@@ -487,54 +487,54 @@ fun LiquidGlassNavigationBar(
 ) {
     if (tabs.isEmpty()) return
 
-    var isDragging by remember { mutableStateOf(false) }
-    var dragX by remember { mutableFloatStateOf(0f) }
-    var dragTarget by remember { mutableIntStateOf(selectedTab) }
-    var rowWidthPx by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
-    val bubbleWidth = 54.dp
-    val bubbleWidthPx = with(density) { bubbleWidth.toPx() }
-    val slotWidth = if (rowWidthPx > 0f) rowWidthPx / tabs.size else 0f
-    val maxBubbleX = (rowWidthPx - bubbleWidthPx).coerceAtLeast(0f)
-    val restingX = if (slotWidth > 0f) {
-        (slotWidth * selectedTab + (slotWidth - bubbleWidthPx) / 2f)
-            .coerceIn(0f, maxBubbleX)
-    } else 0f
-    val animatedBubbleX by animateFloatAsState(
-        targetValue = restingX,
-        animationSpec = spring(dampingRatio = 0.76f, stiffness = 300f),
-        label = "nav_bubble_position"
+    var rowWidthPx by remember { mutableFloatStateOf(0f) }
+    val slotWidthPx = if (tabs.isNotEmpty()) rowWidthPx / tabs.size else 0f
+    val insetPx = with(density) { 3.dp.toPx() }
+    val indicatorWidthPx = (slotWidthPx - insetPx * 2f).coerceAtLeast(0f)
+    val targetX = slotWidthPx * selectedTab + insetPx
+    val indicatorX by animateFloatAsState(
+        targetValue = targetX,
+        animationSpec = spring(
+            dampingRatio = 0.82f,
+            stiffness = 420f
+        ),
+        label = "nav_indicator_slide"
     )
-    val bubbleScale by animateFloatAsState(
-        targetValue = if (isDragging) 1.10f else 1f,
-        animationSpec = spring(dampingRatio = 0.58f, stiffness = 420f),
-        label = "nav_bubble_scale"
+    val indicatorScale by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
+        label = "nav_indicator_scale"
     )
-    val bubbleX = if (isDragging) dragX else animatedBubbleX
-    val activeText = if (ZoraThemeColors.isLight) Color(0xFF075C79) else Color.White
-    val inactiveText = Muted
+    val activeColor = if (ZoraThemeColors.isLight) Color(0xFF075C79) else Color(0xFFF4FBFF)
+    val inactiveColor = if (ZoraThemeColors.isLight) Color(0xFF647B89) else Color(0xFF9FB3C3)
+    val glassShape = RoundedCornerShape(24.dp)
+    val indicatorShape = RoundedCornerShape(18.dp)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 13.dp, vertical = 8.dp)
             .shadow(
-                elevation = 16.dp,
-                shape = RoundedCornerShape(25.dp),
-                ambientColor = Cyan.copy(alpha = 0.12f),
-                spotColor = Color.Black.copy(alpha = 0.10f)
+                elevation = 18.dp,
+                shape = glassShape,
+                ambientColor = Cyan.copy(alpha = 0.13f),
+                spotColor = Color.Black.copy(alpha = 0.16f)
             )
-            .clip(RoundedCornerShape(25.dp))
+            .clip(glassShape)
             .background(
-                if (ZoraThemeColors.isLight) Color(0xF7FFFFFF)
-                else Color(0xE817293B)
+                Brush.linearGradient(
+                    if (ZoraThemeColors.isLight) {
+                        listOf(Color(0xF8FFFFFF), Color(0xF0EAF5FA))
+                    } else {
+                        listOf(Color(0xF01B3044), Color(0xF00D1D2D))
+                    }
+                )
             )
             .border(
-                width = 1.dp,
-                color = if (ZoraThemeColors.isLight)
-                    Color(0xFFB9D8E4).copy(alpha = 0.72f)
-                else Color(0xFF7895AC).copy(alpha = 0.25f),
-                shape = RoundedCornerShape(25.dp)
+                1.dp,
+                if (ZoraThemeColors.isLight) Color(0xFFD6E8EF) else Color(0xFF7895AC).copy(alpha = 0.28f),
+                glassShape
             )
             .padding(horizontal = 5.dp, vertical = 5.dp)
     ) {
@@ -542,35 +542,38 @@ fun LiquidGlassNavigationBar(
             modifier = Modifier
                 .offset {
                     IntOffset(
-                        bubbleX.roundToInt(),
-                        with(density) { 4.dp.roundToPx() }
+                        indicatorX.roundToInt(),
+                        with(density) { 3.dp.roundToPx() }
                     )
                 }
-                .size(width = bubbleWidth, height = 44.dp)
+                .size(
+                    width = with(density) { indicatorWidthPx.toDp() },
+                    height = 46.dp
+                )
                 .graphicsLayer {
-                    scaleX = bubbleScale
-                    scaleY = bubbleScale
-                    translationY = if (isDragging) -2.dp.toPx() else 0f
+                    scaleX = indicatorScale
+                    scaleY = indicatorScale
                 }
                 .shadow(
-                    10.dp,
-                    RoundedCornerShape(16.dp),
-                    ambientColor = Cyan.copy(alpha = 0.26f)
+                    elevation = 8.dp,
+                    shape = indicatorShape,
+                    ambientColor = Cyan.copy(alpha = 0.24f),
+                    spotColor = Color.Black.copy(alpha = 0.10f)
                 )
-                .clip(RoundedCornerShape(16.dp))
+                .clip(indicatorShape)
                 .background(
                     Brush.linearGradient(
                         if (ZoraThemeColors.isLight) {
-                            listOf(Color(0xFFE5F7FC), Color(0xFFCBEAF4))
+                            listOf(Color(0xFFE1F5FB), Color(0xFFC8EAF4))
                         } else {
-                            listOf(Color(0xFF397A9D), Color(0xFF1C496A), Color(0xFF15334F))
+                            listOf(Color(0xFF245A79), Color(0xFF173B57))
                         }
                     )
                 )
                 .border(
                     1.dp,
-                    Cyan.copy(alpha = if (ZoraThemeColors.isLight) 0.50f else 0.42f),
-                    RoundedCornerShape(16.dp)
+                    Cyan.copy(alpha = if (ZoraThemeColors.isLight) 0.48f else 0.38f),
+                    indicatorShape
                 )
         )
 
@@ -578,62 +581,34 @@ fun LiquidGlassNavigationBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
-                .onSizeChanged { rowWidthPx = it.width.toFloat() }
-                .pointerInput(tabs.size, rowWidthPx, selectedTab) {
-                    detectDragGesturesAfterLongPress(
-                        onDragStart = { position ->
-                            if (slotWidth > 0f) {
-                                isDragging = true
-                                dragTarget = selectedTab
-                                dragX = (position.x - bubbleWidthPx / 2f)
-                                    .coerceIn(0f, maxBubbleX)
-                            }
-                        },
-                        onDrag = { change, amount ->
-                            if (isDragging && slotWidth > 0f) {
-                                change.consume()
-                                dragX = (dragX + amount.x).coerceIn(0f, maxBubbleX)
-                                dragTarget = (
-                                    (dragX + bubbleWidthPx / 2f) / slotWidth
-                                ).toInt().coerceIn(tabs.indices)
-                            }
-                        },
-                        onDragEnd = {
-                            if (isDragging && dragTarget != selectedTab) {
-                                onTabSelected(dragTarget)
-                            }
-                            isDragging = false
-                        },
-                        onDragCancel = { isDragging = false }
-                    )
-                },
+                .onSizeChanged { rowWidthPx = it.width.toFloat() },
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEachIndexed { index, tab ->
-                val active = selectedTab == index ||
-                    (isDragging && dragTarget == index)
-                val iconScale by animateFloatAsState(
-                    targetValue = if (active) 1.12f else 0.96f,
-                    animationSpec = spring(
-                        dampingRatio = 0.62f,
-                        stiffness = 390f
-                    ),
-                    label = "nav_icon_scale_$index"
-                )
+                val active = selectedTab == index
                 val tint by animateColorAsState(
-                    targetValue = if (active) activeText else inactiveText,
+                    targetValue = if (active) activeColor else inactiveColor,
                     animationSpec = tween(
-                        durationMillis = 190,
+                        durationMillis = 220,
                         easing = FastOutSlowInEasing
                     ),
-                    label = "nav_icon_color_$index"
+                    label = "nav_item_tint_$index"
+                )
+                val iconScale by animateFloatAsState(
+                    targetValue = if (active) 1.08f else 1f,
+                    animationSpec = spring(
+                        dampingRatio = 0.78f,
+                        stiffness = 480f
+                    ),
+                    label = "nav_item_scale_$index"
                 )
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clickable(enabled = !isDragging) {
-                            if (selectedTab != index) onTabSelected(index)
+                        .clip(RoundedCornerShape(17.dp))
+                        .clickable {
+                            if (!active) onTabSelected(index)
                         },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
@@ -654,7 +629,7 @@ fun LiquidGlassNavigationBar(
                         text = tab.title,
                         color = tint,
                         fontSize = 9.sp,
-                        letterSpacing = 0.05.sp,
+                        letterSpacing = 0.1.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1,
                         softWrap = false
