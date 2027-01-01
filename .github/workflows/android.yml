@@ -206,14 +206,14 @@ jobs:
           prerelease: true
           body: |
             ## Apa yang baru?
-            - Perbaikan konfigurasi bucket Firebase Storage untuk upload foto thumbnail streaming dari ZORAADMIN pada rilis 1.9.14-alpha.
+            - Perbaikan konfigurasi bucket Firebase Storage untuk upload foto thumbnail streaming dari ZORAADMIN pada rilis 1.9.15-alpha.
             - Foto thumbnail streaming ditampilkan di sisi kiri item pada halaman Siaran.
             - EditStudio mendukung penambahan foto overlay dan stiker yang dapat dipindahkan serta diubah ukurannya.
             - Live Chat mewajibkan login Google sebelum pengguna dapat membaca atau mengirim pesan.
             - Prediksi Skor memiliki tombol coba lagi dan pesan konfigurasi API yang lebih jelas.
-            - Navigasi bawah Liquid Glass dipoles dengan animasi bubble dan ikon yang lebih halus, dukungan seret, serta warna aktif yang menyesuaikan tema terang dan gelap.
+            - Navigasi bawah didesain ulang: indikator aktif melebar mengikuti slot menu, perpindahan memakai spring yang lebih lembut, ikon dan warna beranimasi, serta permukaan glass lebih rapi untuk tema terang dan gelap.
             - Nomor versi ZORASPORTS dan ZORAADMIN dinaikkan untuk pembaruan ini.
-            - Navigasi bawah Liquid Glass dipoles dengan animasi bubble dan ikon yang lebih halus, dukungan seret, serta warna aktif yang menyesuaikan tema terang dan gelap.
+            - Navigasi bawah didesain ulang: indikator aktif melebar mengikuti slot menu, perpindahan memakai spring yang lebih lembut, ikon dan warna beranimasi, serta permukaan glass lebih rapi untuk tema terang dan gelap.
             - Nomor versi ZORASPORTS dan ZORAADMIN dinaikkan untuk pembaruan ini.
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
           files: |
