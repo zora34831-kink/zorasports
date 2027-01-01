@@ -16,8 +16,8 @@ android {
         applicationId = "com.zora.admin"
         minSdk = 24
         targetSdk = 35
-        versionCode = 10301
-        versionName = "1.0.1"
+        versionCode = 10302
+        versionName = "1.0.2"
     }
 
     buildFeatures {
