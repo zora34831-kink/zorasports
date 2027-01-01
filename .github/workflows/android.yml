@@ -178,9 +178,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ZORA-ANDROID-APKS
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            admin/build/outputs/apk/debug/admin-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -215,9 +213,7 @@ jobs:
             - Prediksi Skor memiliki tombol coba lagi dan pesan konfigurasi API yang lebih jelas.
             - Versi ZORASPORTS diperbarui menjadi 1.9.15-alpha dan ZORAADMIN menjadi 1.0.3.
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
-          files: |
-            app/build/outputs/apk/debug/app-debug.apk
-            admin/build/outputs/apk/debug/admin-debug.apk
+          files: app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
           make_latest: false
 
