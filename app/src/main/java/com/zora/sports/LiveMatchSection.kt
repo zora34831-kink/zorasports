@@ -159,20 +159,7 @@ fun LiveMatchSection(
         val visibleMatches = if (matchLimit == null) filteredMatches else filteredMatches.take(matchLimit)
 
         when {
-            loading -> {
-                Column(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                        .background(ZoraThemeColors.panel.copy(alpha = 0.82f))
-                        .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(20.dp))
-                        .padding(22.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    CircularProgressIndicator(color = ZoraThemeColors.accent,
-                        strokeWidth = 2.dp, modifier = Modifier.size(25.dp))
-                    Text("Mengambil data pertandingan…", color = ZoraThemeColors.muted, fontSize = 11.sp)
-                }
-            }
+            loading -> ZoraSkeletonLoading(rows = 4, cardHeight = 82.dp)
             error != null -> {
                 Column(
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
