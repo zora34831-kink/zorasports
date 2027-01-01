@@ -43,8 +43,8 @@ fun ZoraSkeletonLoading(
         ),
         label = "zora_skeleton_shimmer"
     )
-    val base = Color(0xFF8995A8).copy(alpha = 0.13f)
-    val highlight = Color(0xFFB9C8DD).copy(alpha = 0.24f)
+    val base = ZoraThemeColors.panelLight.copy(alpha = if (ZoraThemeColors.isLight) 0.92f else 0.78f)
+    val highlight = ZoraThemeColors.accent.copy(alpha = if (ZoraThemeColors.isLight) 0.16f else 0.22f)
     val shimmer = Brush.linearGradient(
         colors = listOf(base, highlight, base),
         start = Offset(shift, 0f),
@@ -57,12 +57,13 @@ fun ZoraSkeletonLoading(
     ) {
         Box(Modifier.fillMaxWidth(0.42f).height(17.dp).clip(RoundedCornerShape(7.dp)).background(shimmer))
         repeat(rows) { index ->
+            val leadingSize = (cardHeight - 24.dp).coerceIn(28.dp, 52.dp)
             Row(
                 Modifier.fillMaxWidth().height(cardHeight).clip(RoundedCornerShape(16.dp))
-                    .background(base).padding(12.dp),
+                    .background(base).padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(shimmer))
+                Box(Modifier.size(leadingSize).clip(RoundedCornerShape(11.dp)).background(shimmer))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.fillMaxWidth(if (index % 2 == 0) 0.76f else 0.58f).height(13.dp)
                         .clip(RoundedCornerShape(6.dp)).background(shimmer))
