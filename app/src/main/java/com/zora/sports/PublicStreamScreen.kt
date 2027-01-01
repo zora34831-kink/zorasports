@@ -305,11 +305,7 @@ fun PublicStreamScreen(
         }
 
         when {
-            !releaseChecked -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = StreamBlue)
-                }
-            }
+            !releaseChecked -> ZoraSkeletonLoading(Modifier.fillMaxSize(), rows = 3, cardHeight = 72.dp)
 
             updateRequired && requiredRelease != null -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
