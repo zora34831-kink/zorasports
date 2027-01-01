@@ -26,7 +26,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.*
@@ -593,22 +592,26 @@ fun LiquidGlassNavigationBar(
                     rowWidthPx = it.width.toFloat()
                     if (!isDragging) dragCenterPx = slotWidthPx * (selectedTab + 0.5f)
                 }
-                .pointerInput(tabs.size, rowWidthPx) {
-                    detectDragGestures(
+                .pointerInput(tabs.size) {
+                    detectDragGesturesAfterLongPress(
                         onDragStart = { start ->
+                            val width = size.width.toFloat()
+                            val slot = width / tabs.size
                             isDragging = true
                             dragCenterPx = start.x
-                                .coerceIn(slotWidthPx / 2f, rowWidthPx - slotWidthPx / 2f)
+                                .coerceIn(slot / 2f, width - slot / 2f)
                             pendingTab = (dragCenterPx / slotWidthPx)
                                 .toInt()
                                 .coerceIn(0, tabs.lastIndex)
                         },
                         onDrag = { change, amount ->
                             change.consume()
-                            if (rowWidthPx > 0f && slotWidthPx > 0f) {
+                            val width = size.width.toFloat()
+                            val slot = width / tabs.size
+                            if (width > 0f && slot > 0f) {
                                 dragCenterPx = (dragCenterPx + amount.x)
-                                    .coerceIn(slotWidthPx / 2f, rowWidthPx - slotWidthPx / 2f)
-                                pendingTab = (dragCenterPx / slotWidthPx)
+                                    .coerceIn(slot / 2f, width - slot / 2f)
+                                pendingTab = (dragCenterPx / slot)
                                     .toInt()
                                     .coerceIn(0, tabs.lastIndex)
                             }
@@ -1661,46 +1664,45 @@ private fun Header(
     onMenuClick: () -> Unit,
     onNotificationsClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
     ) {
         Image(
             painter = painterResource(id = R.drawable.ic_zorasports_logo),
             contentDescription = "Logo ZORASPORTS",
             modifier = Modifier
                 .size(42.dp)
-                .padding(end = 9.dp),
+                .align(Alignment.CenterStart),
             contentScale = ContentScale.Fit
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                "ZORASPORTS",
-                color = White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 0.4.sp
-            )
-            Text(
-                "FOOTBALL • LIVE • NEWS",
-                color = Muted,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.3.sp
-            )
-        }
-        IconButton(onClick = onNotificationsClick) {
-            Icon(Icons.Default.NotificationsNone, contentDescription = "Notifikasi", tint = White)
-        }
-        IconButton(onClick = onFullscreen) {
-            Icon(
-                if (fullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                contentDescription = "Layar penuh",
-                tint = White
-            )
-        }
-        IconButton(onClick = onMenuClick) {
-            Icon(Icons.Default.Menu, contentDescription = "Menu", tint = White)
+        Text(
+            text = "ZORASPORTS",
+            color = White,
+            fontSize = 21.sp,
+            fontWeight = FontWeight.Black,
+            letterSpacing = 0.4.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.align(Alignment.Center)
+        )
+        Row(
+            modifier = Modifier.align(Alignment.CenterEnd),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onNotificationsClick) {
+                Icon(Icons.Default.NotificationsNone, contentDescription = "Notifikasi", tint = White)
+            }
+            IconButton(onClick = onFullscreen) {
+                Icon(
+                    if (fullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
+                    contentDescription = "Layar penuh",
+                    tint = White
+                )
+            }
+            IconButton(onClick = onMenuClick) {
+                Icon(Icons.Default.Menu, contentDescription = "Menu", tint = White)
+            }
         }
     }
 }
