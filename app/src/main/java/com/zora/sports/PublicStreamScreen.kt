@@ -353,14 +353,7 @@ fun PublicStreamScreen(
                 }
             }
 
-            loading && streams.isEmpty() -> {
-                Box(
-                    Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = StreamBlue)
-                }
-            }
+            loading && streams.isEmpty() -> ZoraSkeletonLoading(Modifier.fillMaxSize(), rows = 4, cardHeight = 86.dp)
 
             error != null && streams.isEmpty() -> {
                 Box(
