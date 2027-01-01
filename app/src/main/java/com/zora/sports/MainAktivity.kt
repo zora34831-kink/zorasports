@@ -491,6 +491,7 @@ fun LiquidGlassNavigationBar(
     var rowWidthPx by remember { mutableFloatStateOf(0f) }
     var dragCenterPx by remember { mutableFloatStateOf(0f) }
     var isDragging by remember { mutableStateOf(false) }
+    var pendingTab by remember { mutableIntStateOf(selectedTab) }
     val slotWidthPx = rowWidthPx / tabs.size
     val insetPx = with(density) { 3.dp.toPx() }
     val targetCenter = slotWidthPx * (selectedTab + 0.5f)
@@ -598,24 +599,29 @@ fun LiquidGlassNavigationBar(
                             isDragging = true
                             dragCenterPx = start.x
                                 .coerceIn(slotWidthPx / 2f, rowWidthPx - slotWidthPx / 2f)
-                            val touchedTab = (dragCenterPx / slotWidthPx)
+                            pendingTab = (dragCenterPx / slotWidthPx)
                                 .toInt()
                                 .coerceIn(0, tabs.lastIndex)
-                            if (touchedTab != selectedTab) onTabSelected(touchedTab)
                         },
                         onDrag = { change, amount ->
                             change.consume()
                             if (rowWidthPx > 0f && slotWidthPx > 0f) {
                                 dragCenterPx = (dragCenterPx + amount.x)
                                     .coerceIn(slotWidthPx / 2f, rowWidthPx - slotWidthPx / 2f)
-                                val nextTab = (dragCenterPx / slotWidthPx)
+                                pendingTab = (dragCenterPx / slotWidthPx)
                                     .toInt()
                                     .coerceIn(0, tabs.lastIndex)
-                                if (nextTab != selectedTab) onTabSelected(nextTab)
                             }
                         },
-                        onDragEnd = { isDragging = false },
-                        onDragCancel = { isDragging = false }
+                        onDragEnd = {
+                            val committedTab = pendingTab
+                            isDragging = false
+                            if (committedTab != selectedTab) onTabSelected(committedTab)
+                        },
+                        onDragCancel = {
+                            isDragging = false
+                            pendingTab = selectedTab
+                        }
                     )
                 },
             verticalAlignment = Alignment.CenterVertically
@@ -650,6 +656,7 @@ fun LiquidGlassNavigationBar(
                             .graphicsLayer {
                                 scaleX = iconScale
                                 scaleY = iconScale
+                                translationY = if (active) -1.2f else 0f
                             }
                     )
                     Spacer(Modifier.height(4.dp))
