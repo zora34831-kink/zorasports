@@ -592,7 +592,7 @@ fun LiquidGlassNavigationBar(
                     rowWidthPx = it.width.toFloat()
                     if (!isDragging) dragCenterPx = slotWidthPx * (selectedTab + 0.5f)
                 }
-                .pointerInput(tabs.size) {
+                .pointerInput(tabs.size, selectedTab) {
                     detectDragGesturesAfterLongPress(
                         onDragStart = { start ->
                             val width = size.width.toFloat()
@@ -1683,8 +1683,9 @@ private fun Header(
             fontSize = 21.sp,
             fontWeight = FontWeight.Black,
             letterSpacing = 0.4.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.Center)
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = 50.dp)
         )
         Row(
             modifier = Modifier.align(Alignment.CenterEnd),
