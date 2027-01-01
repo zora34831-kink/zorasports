@@ -207,8 +207,7 @@ jobs:
             - Bubble navigasi floating Liquid Glass mengikuti jari saat digeser, tanpa mengganti halaman selama proses drag.
             - Halaman baru dibuka setelah bubble dilepas pada tab tujuan, sehingga perpindahan halaman tidak berulang saat menggeser.
             - Animasi bubble, indikator aktif, ikon, dan efek glass diperhalus agar navigasi terasa lebih smooth.
-            - Efek loading spinner diganti Skeleton Loading shimmer yang halus pada Beranda, Siaran, Skor, Jadwal, Liga, dan News.
-            - Efek loading spinner diganti Skeleton Loading shimmer yang halus pada Beranda, Siaran, Skor, Jadwal, Liga, dan News.
+            - Efek loading spinner diganti Skeleton Loading shimmer yang halus pada Siaran, pertandingan, klasemen, susunan pemain, dan News.
             - Tampilan navigasi menyesuaikan mode terang dan gelap.
             - Foto thumbnail streaming tampil di sisi kiri item pada halaman Siaran.
             - EditStudio mendukung foto overlay dan stiker yang dapat dipindahkan serta diubah ukurannya.
