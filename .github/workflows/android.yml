@@ -225,14 +225,15 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Navigasi Liquid Glass didesain ulang dengan indikator aktif yang lebih lebar dan perpindahan tab lebih halus.
-            - Animasi ikon dan warna aktif diperhalus.
-            - Tampilan glass dan warna navigasi disesuaikan untuk mode terang maupun gelap.
+            - Navigasi floating Liquid Glass kini memiliki bubble responsif saat ditekan dan dapat digeser antar-tab.
+            - Bubble mengikuti sentuhan jari dengan animasi spring, membesar saat digeser, lalu berpindah mengikuti tab yang dipilih.
+            - Animasi ikon, indikator aktif, dan efek kaca diperhalus serta menyesuaikan mode terang dan gelap.
             - Foto thumbnail streaming tampil di sisi kiri item pada halaman Siaran.
             - EditStudio mendukung foto overlay dan stiker yang dapat dipindahkan serta diubah ukurannya.
-            - Live Chat mewajibkan login Google.
+            - Live Chat mewajibkan login Google sebelum mengirim pesan.
             - Prediksi Skor memiliki tombol coba lagi dan pesan konfigurasi API yang lebih jelas.
-            - Versi ZORASPORTS diperbarui menjadi 1.9.16-alpha dan ZORAADMIN menjadi 1.0.4.
+            - Versi ZORASPORTS: 1.9.17-alpha (versionCode 49).
+            - ZORAADMIN: 1.0.4; APK admin tidak disertakan dalam rilis publik.
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
         run: |
