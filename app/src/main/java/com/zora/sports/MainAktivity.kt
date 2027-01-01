@@ -485,94 +485,117 @@ fun LiquidGlassNavigationBar(
     selectedTab: Int,
     onTabSelected: (Int) -> Unit
 ) {
+    if (tabs.isEmpty()) return
+
     var isDragging by remember { mutableStateOf(false) }
     var dragX by remember { mutableFloatStateOf(0f) }
     var dragTarget by remember { mutableIntStateOf(selectedTab) }
-    var barWidthPx by remember { mutableFloatStateOf(0f) }
-    var pulse by remember { mutableStateOf(false) }
+    var rowWidthPx by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
-    val bubbleWidthPx = with(density) { 50.dp.toPx() }
-    val slotWidth = if (tabs.isEmpty()) 0f else barWidthPx / tabs.size
-    val maxBubbleX = (barWidthPx - bubbleWidthPx).coerceAtLeast(0f)
+    val bubbleWidth = 54.dp
+    val bubbleWidthPx = with(density) { bubbleWidth.toPx() }
+    val slotWidth = if (rowWidthPx > 0f) rowWidthPx / tabs.size else 0f
+    val maxBubbleX = (rowWidthPx - bubbleWidthPx).coerceAtLeast(0f)
     val restingX = if (slotWidth > 0f) {
         (slotWidth * selectedTab + (slotWidth - bubbleWidthPx) / 2f)
             .coerceIn(0f, maxBubbleX)
     } else 0f
-    val restingBubbleX by animateFloatAsState(
+    val animatedBubbleX by animateFloatAsState(
         targetValue = restingX,
-        animationSpec = spring(dampingRatio = 0.78f, stiffness = 360f),
-        label = "liquid_bubble_rest"
+        animationSpec = spring(dampingRatio = 0.76f, stiffness = 300f),
+        label = "nav_bubble_position"
     )
-    // While dragging, use the finger position directly. Do not animate every pointer
-    // update: that would make the bubble trail behind the finger and waste frames.
-    val bubbleX = if (isDragging) dragX else restingBubbleX
     val bubbleScale by animateFloatAsState(
-        targetValue = if (isDragging) 1.14f else if (pulse) 1.07f else 1f,
-        animationSpec = spring(dampingRatio = 0.58f, stiffness = 440f),
-        label = "liquid_bubble_scale"
+        targetValue = if (isDragging) 1.10f else 1f,
+        animationSpec = spring(dampingRatio = 0.58f, stiffness = 420f),
+        label = "nav_bubble_scale"
     )
-    LaunchedEffect(selectedTab) {
-        pulse = true
-        kotlinx.coroutines.delay(180)
-        pulse = false
-    }
+    val bubbleX = if (isDragging) dragX else animatedBubbleX
+    val activeText = if (ZoraThemeColors.isLight) Color(0xFF075C79) else Color.White
+    val inactiveText = Muted
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 13.dp, vertical = 8.dp)
-            .shadow(12.dp, RoundedCornerShape(27.dp), ambientColor = Cyan.copy(alpha = 0.10f))
-            .clip(RoundedCornerShape(27.dp))
-            .background(if (ZoraThemeColors.isLight) Color(0xF7FFFFFF) else Color(0xE916293B))
-            .border(
-                1.dp,
-                (if (ZoraThemeColors.isLight) Color.White else Color(0xFF7892A8)).copy(alpha = 0.30f),
-                RoundedCornerShape(27.dp)
+            .shadow(
+                elevation = 16.dp,
+                shape = RoundedCornerShape(25.dp),
+                ambientColor = Cyan.copy(alpha = 0.12f),
+                spotColor = Color.Black.copy(alpha = 0.10f)
             )
-            .padding(horizontal = 6.dp, vertical = 6.dp)
-            .onSizeChanged { barWidthPx = it.width.toFloat() }
+            .clip(RoundedCornerShape(25.dp))
+            .background(
+                if (ZoraThemeColors.isLight) Color(0xF7FFFFFF)
+                else Color(0xE817293B)
+            )
+            .border(
+                width = 1.dp,
+                color = if (ZoraThemeColors.isLight)
+                    Color(0xFFB9D8E4).copy(alpha = 0.72f)
+                else Color(0xFF7895AC).copy(alpha = 0.25f),
+                shape = RoundedCornerShape(25.dp)
+            )
+            .padding(horizontal = 5.dp, vertical = 5.dp)
     ) {
         Box(
             modifier = Modifier
-                .offset { IntOffset(bubbleX.roundToInt(), with(density) { 4.dp.roundToPx() }) }
-                .size(width = 52.dp, height = 46.dp)
+                .offset {
+                    IntOffset(
+                        bubbleX.roundToInt(),
+                        with(density) { 4.dp.roundToPx() }
+                    )
+                }
+                .size(width = bubbleWidth, height = 44.dp)
                 .graphicsLayer {
                     scaleX = bubbleScale
                     scaleY = bubbleScale
-                    translationY = if (isDragging) -4.dp.toPx() else 0f
+                    translationY = if (isDragging) -2.dp.toPx() else 0f
                 }
-                .shadow(9.dp, RoundedCornerShape(17.dp), ambientColor = Cyan.copy(alpha = 0.30f))
-                .clip(RoundedCornerShape(17.dp))
+                .shadow(
+                    10.dp,
+                    RoundedCornerShape(16.dp),
+                    ambientColor = Cyan.copy(alpha = 0.26f)
+                )
+                .clip(RoundedCornerShape(16.dp))
                 .background(
                     Brush.linearGradient(
-                        if (ZoraThemeColors.isLight)
-                            listOf(Color(0xFFE9F8FC), Color(0xFFD4EDF5))
-                        else listOf(Color(0xFF477B9D), Color(0xFF173B5A), Color(0xFF102A49))
+                        if (ZoraThemeColors.isLight) {
+                            listOf(Color(0xFFE5F7FC), Color(0xFFCBEAF4))
+                        } else {
+                            listOf(Color(0xFF397A9D), Color(0xFF1C496A), Color(0xFF15334F))
+                        }
                     )
                 )
-                .border(1.dp, Cyan.copy(alpha = 0.48f), RoundedCornerShape(17.dp))
+                .border(
+                    1.dp,
+                    Cyan.copy(alpha = if (ZoraThemeColors.isLight) 0.50f else 0.42f),
+                    RoundedCornerShape(16.dp)
+                )
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(54.dp)
-                .onSizeChanged { barWidthPx = it.width.toFloat() }
-                .pointerInput(tabs.size, barWidthPx) {
+                .height(52.dp)
+                .onSizeChanged { rowWidthPx = it.width.toFloat() }
+                .pointerInput(tabs.size, rowWidthPx, selectedTab) {
                     detectDragGesturesAfterLongPress(
                         onDragStart = { position ->
-                            if (tabs.isNotEmpty() && slotWidth > 0f) {
+                            if (slotWidth > 0f) {
                                 isDragging = true
                                 dragTarget = selectedTab
-                                dragX = (position.x - bubbleWidthPx / 2f).coerceIn(0f, maxBubbleX)
+                                dragX = (position.x - bubbleWidthPx / 2f)
+                                    .coerceIn(0f, maxBubbleX)
                             }
                         },
                         onDrag = { change, amount ->
-                            if (isDragging && tabs.isNotEmpty() && slotWidth > 0f) {
+                            if (isDragging && slotWidth > 0f) {
                                 change.consume()
                                 dragX = (dragX + amount.x).coerceIn(0f, maxBubbleX)
-                                dragTarget = ((dragX + bubbleWidthPx / 2f) / slotWidth)
-                                    .toInt().coerceIn(tabs.indices)
+                                dragTarget = (
+                                    (dragX + bubbleWidthPx / 2f) / slotWidth
+                                ).toInt().coerceIn(tabs.indices)
                             }
                         },
                         onDragEnd = {
@@ -587,24 +610,31 @@ fun LiquidGlassNavigationBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEachIndexed { index, tab ->
-                val active = selectedTab == index || (isDragging && dragTarget == index)
+                val active = selectedTab == index ||
+                    (isDragging && dragTarget == index)
                 val iconScale by animateFloatAsState(
-                    targetValue = if (active) 1.13f else 1f,
-                    animationSpec = spring(dampingRatio = 0.62f, stiffness = 460f),
-                    label = "nav_icon_scale"
+                    targetValue = if (active) 1.12f else 0.96f,
+                    animationSpec = spring(
+                        dampingRatio = 0.62f,
+                        stiffness = 390f
+                    ),
+                    label = "nav_icon_scale_$index"
                 )
                 val tint by animateColorAsState(
-                    targetValue = if (active) {
-                        if (ZoraThemeColors.isLight) Color(0xFF087F9A) else Color.White
-                    } else Muted,
-                    animationSpec = tween(150),
-                    label = "nav_icon_tint"
+                    targetValue = if (active) activeText else inactiveText,
+                    animationSpec = tween(
+                        durationMillis = 190,
+                        easing = FastOutSlowInEasing
+                    ),
+                    label = "nav_icon_color_$index"
                 )
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clickable(enabled = !isDragging) { onTabSelected(index) },
+                        .clickable(enabled = !isDragging) {
+                            if (selectedTab != index) onTabSelected(index)
+                        },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -612,19 +642,22 @@ fun LiquidGlassNavigationBar(
                         imageVector = tab.icon,
                         contentDescription = tab.title,
                         tint = tint,
-                        modifier = Modifier.size(20.dp).graphicsLayer {
-                            scaleX = iconScale
-                            scaleY = iconScale
-                        }
+                        modifier = Modifier
+                            .size(20.dp)
+                            .graphicsLayer {
+                                scaleX = iconScale
+                                scaleY = iconScale
+                            }
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
                         text = tab.title,
-                        color = if (active) White else Muted,
+                        color = tint,
                         fontSize = 9.sp,
-                        letterSpacing = 0.1.sp,
+                        letterSpacing = 0.05.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                        maxLines = 1
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
