@@ -121,18 +121,20 @@ fun ZoraSportsApp() {
     }
 
     var lightMode by remember {
-        mutableStateOf(
-            themePrefs.getBoolean("light_mode", false)
-        )
+        mutableStateOf(themePrefs.getBoolean("light_mode", false))
+    }
+    var neoBrutalism by remember {
+        mutableStateOf(themePrefs.getBoolean("neo_brutalism", false))
     }
 
     SideEffect {
         ZoraThemeColors.isLight = lightMode
+        ZoraThemeColors.isNeoBrutalism = neoBrutalism
 
-        val barColor = if (lightMode) {
-            android.graphics.Color.rgb(244, 247, 250)
-        } else {
-            android.graphics.Color.rgb(7, 19, 33)
+        val barColor = when {
+            neoBrutalism -> android.graphics.Color.rgb(255, 230, 109)
+            lightMode -> android.graphics.Color.rgb(244, 247, 250)
+            else -> android.graphics.Color.rgb(7, 19, 33)
         }
 
         activity.window.statusBarColor = barColor
@@ -234,7 +236,7 @@ fun ZoraSportsApp() {
     )
 
     MaterialTheme(
-        colorScheme = if (lightMode) {
+        colorScheme = if (lightMode || neoBrutalism) {
             lightColorScheme(
                 primary = ZoraThemeColors.accent,
                 background = ZoraThemeColors.background,
@@ -426,11 +428,16 @@ fun ZoraSportsApp() {
                 extraPage = "RUANG MUSIC"
             },
             lightMode = lightMode,
+            neoBrutalism = neoBrutalism,
             onThemeChange = {
                 lightMode = it
-                themePrefs.edit()
-                    .putBoolean("light_mode", it)
-                    .apply()
+                neoBrutalism = false
+                themePrefs.edit().putBoolean("light_mode", it).putBoolean("neo_brutalism", false).apply()
+            },
+            onNeoBrutalism = {
+                neoBrutalism = it
+                if (it) lightMode = true
+                themePrefs.edit().putBoolean("neo_brutalism", it).putBoolean("light_mode", true).apply()
             }
         )
     }
@@ -688,7 +695,9 @@ fun HamburgerMenu(
     onPlayerRatings: () -> Unit,
     onRuangMusic: () -> Unit,
     lightMode: Boolean,
-    onThemeChange: (Boolean) -> Unit
+    neoBrutalism: Boolean,
+    onThemeChange: (Boolean) -> Unit,
+    onNeoBrutalism: (Boolean) -> Unit
 ) {
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { entered = true }
@@ -788,6 +797,21 @@ fun HamburgerMenu(
                         modifier = Modifier.weight(1f)
                     )
                 }
+
+                FilterChip(
+                    selected = neoBrutalism,
+                    onClick = { onNeoBrutalism(!neoBrutalism) },
+                    label = { Text("Neo-Brutalism") },
+                    leadingIcon = { Icon(Icons.Default.DashboardCustomize, contentDescription = null) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = Color(0xFFFF8A65),
+                        selectedLabelColor = Color(0xFF171717),
+                        selectedLeadingIconColor = Color(0xFF171717),
+                        labelColor = White,
+                        iconColor = Muted
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 HorizontalDivider(color = ZoraThemeColors.border.copy(alpha = 0.9f))
                 MenuOption(
