@@ -215,7 +215,7 @@ jobs:
             - Prediksi Skor memiliki tombol coba lagi dan pesan konfigurasi API yang lebih jelas.
             - Versi ZORASPORTS diperbarui menjadi 1.9.15-alpha dan ZORAADMIN menjadi 1.0.3.
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
-                    files: |
+          files: |
             app/build/outputs/apk/debug/app-debug.apk
             admin/build/outputs/apk/debug/admin-debug.apk
           fail_on_unmatched_files: true
