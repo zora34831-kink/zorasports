@@ -1265,7 +1265,7 @@ private fun StreamUnsupportedSource(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF050B11)
+            .background(Color(0xFF050B11))
             .padding(if (fullScreen) 28.dp else 16.dp),
         contentAlignment = Alignment.Center
     ) {
