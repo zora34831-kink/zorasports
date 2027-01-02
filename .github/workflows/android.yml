@@ -204,10 +204,9 @@ jobs:
           prerelease: true
           body: |
             ## Apa yang baru?
-            - Navigasi diperhalus: gesture drag tidak lagi di-reset setiap tab berubah.
-            - Data pertandingan Live disimpan sementara agar kembali ke halaman tidak memicu loading dan permintaan jaringan berulang.
-            - Skeleton Live diringankan dengan placeholder statis yang lebih ringkas untuk mengurangi beban render.
-            - ZORASPORTS 1.9.26-alpha (versionCode 58).
+            - Perbaikan struktur kode Live agar proses kompilasi Kotlin dapat berjalan.
+            - Versi 1.9.27-alpha membawa perbaikan build untuk melanjutkan pengujian optimasi navigasi dan halaman Live.
+            - ZORASPORTS 1.9.27-alpha (versionCode 59).
           files: app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
           make_latest: false
@@ -220,10 +219,9 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Navigasi diperhalus dan gesture drag dibuat lebih stabil.
-            - Data Live disimpan sementara agar halaman tidak memuat ulang setiap kali dibuka kembali.
-            - Skeleton loading Live diringankan agar scrolling dan perpindahan halaman lebih responsif.
-            - ZORASPORTS 1.9.26-alpha (versionCode 58).
+            - Perbaikan struktur kode Live agar proses kompilasi Kotlin dapat berjalan.
+            - Versi 1.9.27-alpha membawa perbaikan build untuk melanjutkan pengujian optimasi navigasi dan halaman Live.
+            - ZORASPORTS 1.9.27-alpha (versionCode 59).
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
         run: |
