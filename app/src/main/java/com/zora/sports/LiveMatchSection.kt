@@ -1,3 +1,5 @@
+package com.zora.sports
+
 private object LiveMatchCache {
     private const val CACHE_TTL_MS = 60_000L
     private data class Entry(val matches: List<FixtureItem>, val savedAt: Long)
@@ -17,7 +19,6 @@ private object LiveMatchCache {
     }
 }
 
-package com.zora.sports
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
