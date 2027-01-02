@@ -204,11 +204,14 @@ jobs:
           prerelease: true
           body: |
             ## Apa yang baru?
-            - Menambahkan mode Formasi Animasi pada susunan pemain.
-            - Perkenalan setiap pemain menampilkan foto, nama, posisi, nomor punggung, dan nama tim selama 5 detik.
-            - Setelah diperkenalkan, pemain masuk ke posisi formasi di lapangan dan tetap terlihat saat pemain berikutnya diperkenalkan.
-            - Menyediakan pilihan tim kandang/tandang dan pemutaran ulang animasi.
-            - ZORASPORTS 1.9.34-alpha (versionCode 66).
+            - Match Timeline: gol, kartu, pergantian pemain, dan kejadian pertandingan secara berurutan.
+            - Score Flip Animation saat angka skor berubah.
+            - Kick-off Countdown real-time untuk pertandingan yang belum dimulai.
+            - Mempertahankan Liquid Glass Navigation yang sudah ada.
+            - ZORASPORTS 1.9.35-alpha (versionCode 67).
+
+            ## Riwayat versi sebelumnya
+            - 1.9.34-alpha: Mode Formasi Animasi, perkenalan Starting XI, posisi pemain, pilihan tim kandang/tandang, dan replay.
           files: app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
           make_latest: false
@@ -221,11 +224,11 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Menambahkan mode Formasi Animasi pada susunan pemain.
-            - Perkenalan pemain menampilkan foto, nama, posisi, nomor punggung, dan nama tim selama 5 detik.
-            - Setelah diperkenalkan, pemain masuk ke posisi formasi dan tetap terlihat saat pemain berikutnya diperkenalkan.
-            - Menyediakan pilihan tim kandang/tandang dan pemutaran ulang animasi.
-            - ZORASPORTS 1.9.34-alpha (versionCode 66).
+            - Match Timeline berisi gol, kartu, pergantian pemain, dan kejadian pertandingan.
+            - Score Flip Animation saat skor berubah.
+            - Kick-off Countdown real-time untuk jadwal yang belum dimulai.
+            - Liquid Glass Navigation dipertahankan.
+            - ZORASPORTS 1.9.35-alpha (versionCode 67).
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
         run: |
