@@ -208,9 +208,10 @@ jobs:
             - Score Flip Animation saat angka skor berubah.
             - Kick-off Countdown real-time untuk pertandingan yang belum dimulai.
             - Mempertahankan Liquid Glass Navigation yang sudah ada.
-            - Detail pertandingan kini memuat statistik kedua tim dan pencetak gol beserta menitnya.
-            - Status pertandingan ditampilkan sebagai HT, FT, dan AET sesuai status resmi.
-            - ZORASPORTS 1.9.36-alpha (versionCode 68).
+            - Detail pertandingan kini tampil full-screen dengan logo HOME VS AWAY, skor, pencetak gol beserta menitnya, dan menit LIVE.
+            - Statistik pertandingan ditampilkan penuh dengan angka kedua tim dan grafik perbandingan.
+            - Status pertandingan tetap mengikuti status resmi HT, FT, dan AET.
+            - ZORASPORTS 1.9.37-alpha (versionCode 69).
 
             ## Riwayat versi sebelumnya
             - 1.9.34-alpha: Mode Formasi Animasi, perkenalan Starting XI, posisi pemain, pilihan tim kandang/tandang, dan replay.
@@ -230,9 +231,10 @@ jobs:
             - Score Flip Animation saat skor berubah.
             - Kick-off Countdown real-time untuk jadwal yang belum dimulai.
             - Liquid Glass Navigation dipertahankan.
-            - Detail pertandingan memuat statistik kedua tim dan pencetak gol beserta menitnya.
-            - Status pertandingan ditampilkan sebagai HT, FT, dan AET.
-            - ZORASPORTS 1.9.36-alpha (versionCode 68).
+            - Detail pertandingan full-screen: logo HOME VS AWAY, skor, pencetak gol + menit gol, dan menit LIVE.
+            - Statistik pertandingan penuh dengan angka kedua tim dan grafik perbandingan.
+            - Status pertandingan mengikuti status resmi HT, FT, dan AET.
+            - ZORASPORTS 1.9.37-alpha (versionCode 69).
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
         run: |
