@@ -2,6 +2,7 @@ package com.zora.sports
 
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
@@ -95,6 +97,16 @@ fun RuangMusicPage(
         player.seekToDefaultPosition(index.coerceIn(0, songs.lastIndex))
         player.playWhenReady = true
         player.play()
+    }
+
+    fun openYouTubeMusic() {
+        val launchIntent = context.packageManager.getLaunchIntentForPackage("com.google.android.apps.youtube.music")
+        if (launchIntent != null) {
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(launchIntent)
+        } else {
+            Toast.makeText(context, "YouTube Music belum terpasang.", Toast.LENGTH_SHORT).show()
+        }
     }
 
     Column(
@@ -178,10 +190,37 @@ fun RuangMusicPage(
                 }
             }
 
+            Surface(
+                onClick = { openYouTubeMusic() },
+                shape = RoundedCornerShape(18.dp),
+                color = panel,
+                border = androidx.compose.foundation.BorderStroke(1.dp, border),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFFFF0033).copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.PlayArrow, null, tint = Color(0xFFFF3155), modifier = Modifier.size(25.dp))
+                    }
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("YouTube Music", color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("Buka aplikasi resmi", color = muted, fontSize = 10.sp)
+                    }
+                    Icon(Icons.Default.OpenInNew, null, tint = muted, modifier = Modifier.size(17.dp))
+                }
+            }
+
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("PLAYLIST KAMU", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text("4 lagu • pemutaran lokal", color = muted, fontSize = 10.sp)
+                    Text("PLAYLIST", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("${songs.size} lagu tersimpan", color = muted, fontSize = 10.sp)
                 }
                 Icon(Icons.Default.GraphicEq, contentDescription = "Music Box", tint = accent)
                 Text("MUSIC BOX", color = accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
@@ -226,11 +265,7 @@ fun RuangMusicPage(
                 }
                 Text(if (showLyrics) "TUTUP" else "BUKA", color = accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
-            Text(
-                "Mini-player bergaya Dynamic Island tampil saat musik diputar. Kontrol pemutaran juga disediakan melalui media session Android di layar kunci. Lirik layar kunci tidak didukung secara universal oleh Android.",
-                color = muted, fontSize = 10.sp, lineHeight = 15.sp,
-                modifier = Modifier.padding(bottom = 24.dp)
-            )
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
