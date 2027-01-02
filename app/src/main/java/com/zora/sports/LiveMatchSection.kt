@@ -1,25 +1,5 @@
 package com.zora.sports
 
-private object LiveMatchCache {
-    private const val CACHE_TTL_MS = 60_000L
-    private data class Entry(val matches: List<FixtureItem>, val savedAt: Long)
-    private var today: Entry? = null
-    private var live: Entry? = null
-
-    @Synchronized
-    fun get(liveOnly: Boolean): List<FixtureItem>? {
-        val entry = if (liveOnly) live else today
-        return entry?.takeIf { System.currentTimeMillis() - it.savedAt < CACHE_TTL_MS }?.matches
-    }
-
-    @Synchronized
-    fun put(liveOnly: Boolean, matches: List<FixtureItem>) {
-        val entry = Entry(matches, System.currentTimeMillis())
-        if (liveOnly) live = entry else today = entry
-    }
-}
-
-
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,6 +29,26 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
 import retrofit2.HttpException
 import java.io.IOException
+
+
+private object LiveMatchCache {
+    private const val CACHE_TTL_MS = 60_000L
+    private data class Entry(val matches: List<FixtureItem>, val savedAt: Long)
+    private var today: Entry? = null
+    private var live: Entry? = null
+
+    @Synchronized
+    fun get(liveOnly: Boolean): List<FixtureItem>? {
+        val entry = if (liveOnly) live else today
+        return entry?.takeIf { System.currentTimeMillis() - it.savedAt < CACHE_TTL_MS }?.matches
+    }
+
+    @Synchronized
+    fun put(liveOnly: Boolean, matches: List<FixtureItem>) {
+        val entry = Entry(matches, System.currentTimeMillis())
+        if (liveOnly) live = entry else today = entry
+    }
+}
 
 @Composable
 fun LiveMatchSection(
