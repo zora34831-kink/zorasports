@@ -322,7 +322,7 @@ fun LineupDialog(
                 FootballRepository.getLineups(fixtureId)
             }
             val photos = runCatching {
-                withTimeout(12000L) { FootballRepository.getFixturePlayerPhotos(fixtureId) }
+                withTimeout(12000L) { getFixturePlayerPhotos(fixtureId) }
             }.getOrDefault(emptyMap())
             lineups = fetchedLineups.map { lineup ->
                 lineup.copy(
