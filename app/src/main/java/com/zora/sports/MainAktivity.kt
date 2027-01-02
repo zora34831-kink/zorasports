@@ -14,6 +14,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
+import androidx.compose.ui.platform.LocalView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -301,10 +303,8 @@ fun ZoraSportsApp() {
             AnimatedContent(
                 targetState = pageKey,
                 transitionSpec = {
-                    (fadeIn(tween(210, easing = FastOutSlowInEasing)) +
-                    slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 28 }) togetherWith
-                    (fadeOut(tween(150, easing = FastOutSlowInEasing)) +
-                    slideOutHorizontally(tween(210, easing = FastOutSlowInEasing)) { -it / 32 })
+                    (fadeIn(tween(130, easing = FastOutSlowInEasing))) togetherWith
+                    (fadeOut(tween(90, easing = FastOutSlowInEasing)))
                 },
                 label = "zora_page_transition"
             ) { targetPage ->
@@ -499,6 +499,7 @@ fun LiquidGlassNavigationBar(
     if (tabs.isEmpty()) return
 
     val density = LocalDensity.current
+    val view = LocalView.current
     var rowWidthPx by remember { mutableFloatStateOf(0f) }
     var dragCenterPx by remember { mutableFloatStateOf(0f) }
     var isDragging by remember { mutableStateOf(false) }
@@ -672,7 +673,12 @@ fun LiquidGlassNavigationBar(
                         .clickable(
                             interactionSource = interactionSource,
                             indication = androidx.compose.foundation.LocalIndication.current
-                        ) { if (!active) onTabSelected(index) },
+                        ) {
+                            if (!active) {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                onTabSelected(index)
+                            }
+                        },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
