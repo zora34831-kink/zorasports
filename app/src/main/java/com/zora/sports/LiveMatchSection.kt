@@ -160,28 +160,29 @@ fun LiveMatchSection(
             )
         }
 
-        val leagueFilteredMatches = matches.filter { match ->
-            selectedLeagueIds.isEmpty() || match.league?.id?.toString()?.let { it in selectedLeagueIds } == true
-        }
-        val queryFilteredMatches = leagueFilteredMatches.filter { match ->
+        val filteredMatches = remember(matches, selectedLeagueIds, searchQuery, favoriteClubNames, feedMode) {
             val query = searchQuery.trim()
-            query.isEmpty() ||
-                match.teams?.home?.name?.contains(query, ignoreCase = true) == true ||
-                match.teams?.away?.name?.contains(query, ignoreCase = true) == true ||
-                match.league?.name?.contains(query, ignoreCase = true) == true
-        }
-        val favoriteNames = favoriteClubNames.map { it.trim() }.filter { it.isNotBlank() }
-        val orderedMatches = when (feedMode) {
-            "random" -> queryFilteredMatches.shuffled()
-            "favorite" -> queryFilteredMatches.sortedByDescending { match ->
-                favoriteNames.any { name ->
-                    match.teams?.home?.name?.contains(name, ignoreCase = true) == true ||
-                    match.teams?.away?.name?.contains(name, ignoreCase = true) == true
-                }
+            val favoriteNames = favoriteClubNames.map { it.trim() }.filter { it.isNotBlank() }
+            val filtered = matches.filter { match ->
+                val leagueMatches = selectedLeagueIds.isEmpty() ||
+                    match.league?.id?.toString()?.let { it in selectedLeagueIds } == true
+                val queryMatches = query.isEmpty() ||
+                    match.teams?.home?.name?.contains(query, ignoreCase = true) == true ||
+                    match.teams?.away?.name?.contains(query, ignoreCase = true) == true ||
+                    match.league?.name?.contains(query, ignoreCase = true) == true
+                leagueMatches && queryMatches
             }
-            else -> queryFilteredMatches
+            when (feedMode) {
+                "random" -> filtered.shuffled()
+                "favorite" -> filtered.sortedByDescending { match ->
+                    favoriteNames.any { name ->
+                        match.teams?.home?.name?.contains(name, ignoreCase = true) == true ||
+                        match.teams?.away?.name?.contains(name, ignoreCase = true) == true
+                    }
+                }
+                else -> filtered
+            }
         }
-        val filteredMatches = orderedMatches
         val visibleMatches = if (matchLimit == null) filteredMatches else filteredMatches.take(matchLimit)
 
         when {
