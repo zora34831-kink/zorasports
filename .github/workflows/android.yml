@@ -220,7 +220,8 @@ jobs:
             - Deteksi MIME HLS/DASH eksplisit untuk URL streaming yang sesuai.
             - Menghilangkan layar putih sistem saat startup; splash screen ZORASPORTS tetap ditampilkan dengan latar navy.
             - Logo splash Android diperkecil melalui safe inset agar utuh dan tidak terpotong, mengikuti logo penuh pada splash custom.
-            - ZORASPORTS 1.9.44-alpha (versionCode 76).
+            - Perbaikan sintaks deklarasi FOOTBALL_API_KEY pada BuildConfig agar Gradle dapat dikompilasi.
+            - ZORASPORTS 1.9.45-alpha (versionCode 77).
 
             ## Riwayat versi sebelumnya
             - 1.9.34-alpha: Mode Formasi Animasi, perkenalan Starting XI, posisi pemain, pilihan tim kandang/tandang, dan replay.
@@ -245,7 +246,7 @@ jobs:
             - Status pertandingan mengikuti status resmi HT, FT, dan AET.
             - Substitution Animation menampilkan pemain keluar/masuk, menit, klub, dan foto pemain dari API.
             - Floodlight Entrance membuka detail pertandingan dengan sapuan lampu stadion dari dua sisi.
-            - ZORASPORTS 1.9.44-alpha (versionCode 76): logo pada splash sistem Android kini menggunakan safe inset agar tampil utuh tanpa mengubah splash custom.
+            - ZORASPORTS 1.9.45-alpha (versionCode 77): perbaikan sintaks BuildConfig dan logo splash sistem Android menggunakan safe inset.
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
             - Splash screen putih sistem diganti latar navy; logo sistem kini diperkecil dengan safe inset agar sama-sama tampil utuh seperti splash custom ZORASPORTS.
         shell: bash
