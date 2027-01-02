@@ -11,10 +11,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.compose.BackHandler
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -34,6 +30,7 @@ import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material3.*
@@ -59,6 +56,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.TrackGroup
@@ -790,14 +788,11 @@ private fun StreamPlayerDialog(
                     .background(Color.Black)
             ) {
                 if (isWebSource) {
-                    StreamWebPlayer(
-                        url = stream.url,
-                        fullScreen = true,
-                        design = stream.design
-                    )
+                    StreamUnsupportedSource(sourceType = type, fullScreen = true)
                 } else {
                     StreamExoPlayer(
                         url = stream.url,
+                        sourceType = type,
                         fullScreen = true,
                         design = stream.design,
                         onPlaybackChanged = {
@@ -857,14 +852,11 @@ private fun StreamPlayerDialog(
                         .border(1.dp, Color(0xFF243A49), RoundedCornerShape(4.dp))
                 ) {
                     if (isWebSource) {
-                        StreamWebPlayer(
-                            url = stream.url,
-                            fullScreen = false,
-                            design = stream.design
-                        )
+                        StreamUnsupportedSource(sourceType = type, fullScreen = false)
                     } else {
                         StreamExoPlayer(
                             url = stream.url,
+                            sourceType = type,
                             fullScreen = false,
                             design = stream.design,
                             onPlaybackChanged = {
@@ -884,10 +876,10 @@ private fun StreamPlayerDialog(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    text = if (isPlaying || isWebSource) {
-                        "Siaran sedang diputar"
-                    } else {
-                        "Pemutar siap"
+                    text = when {
+                        isPlaying -> "Siaran sedang diputar"
+                        isWebSource -> "URL halaman web tidak didukung oleh pemutar native"
+                        else -> "Pemutar siap"
                     },
                     color = StreamMuted,
                     style = MaterialTheme.typography.bodySmall
@@ -1034,17 +1026,35 @@ private fun LiveTimerInfo(
 @Composable
 private fun StreamExoPlayer(
     url: String,
+    sourceType: String,
     fullScreen: Boolean,
     design: StreamDesign,
     onPlaybackChanged: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
 
-    val player = remember(url) {
+    val player = remember(url, sourceType) {
         ExoPlayer.Builder(context)
             .build()
             .apply {
-                setMediaItem(MediaItem.fromUri(url))
+                setMediaItem(
+                    MediaItem.Builder()
+                        .setUri(url)
+                        .setMimeType(
+                            when (sourceType.uppercase()) {
+                                "HLS" -> MimeTypes.APPLICATION_M3U8
+                                "DASH" -> MimeTypes.APPLICATION_MPD
+                                "MP4" -> MimeTypes.VIDEO_MP4
+                                else -> when (android.net.Uri.parse(url).lastPathSegment?.substringAfterLast('.', "")?.lowercase()) {
+                                    "m3u8" -> MimeTypes.APPLICATION_M3U8
+                                    "mpd" -> MimeTypes.APPLICATION_MPD
+                                    "mp4" -> MimeTypes.VIDEO_MP4
+                                    else -> null
+                                }
+                            }
+                        )
+                        .build()
+                )
                 prepare()
                 playWhenReady = true
             }
@@ -1244,86 +1254,51 @@ private fun StreamExoPlayer(
 }
 
 // =====================================================
-// WEBVIEW + OVERLAY
+// WEBSITE SOURCES REQUIRE A DIRECT MEDIA URL
 // =====================================================
 
-@SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun StreamWebPlayer(
-    url: String,
-    fullScreen: Boolean,
-    design: StreamDesign
+private fun StreamUnsupportedSource(
+    sourceType: String,
+    fullScreen: Boolean
 ) {
     Box(
-        modifier = if (fullScreen) {
-            Modifier.fillMaxSize()
-        } else {
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(10.dp))
-        }
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF050B11)
+            .padding(if (fullScreen) 28.dp else 16.dp),
+        contentAlignment = Alignment.Center
     ) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { context ->
-                val originalHost = android.net.Uri.parse(url)
-                    .host
-                    ?.lowercase()
-                    .orEmpty()
-
-                WebView(context).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.mediaPlaybackRequiresUserGesture = false
-                    settings.javaScriptCanOpenWindowsAutomatically = false
-                    settings.setSupportMultipleWindows(false)
-
-                    webChromeClient = WebChromeClient()
-
-                    webViewClient = object : WebViewClient() {
-
-                        override fun shouldOverrideUrlLoading(
-                            view: WebView,
-                            request: WebResourceRequest
-                        ): Boolean {
-                            if (!request.isForMainFrame) {
-                                return false
-                            }
-
-                            val target = request.url
-                            val targetHost = target.host
-                                ?.lowercase()
-                                .orEmpty()
-
-                            val sameHost =
-                                targetHost == originalHost ||
-                                (
-                                    originalHost.isNotEmpty() &&
-                                    targetHost.endsWith(".$originalHost")
-                                )
-
-                            return target.scheme !in listOf("http", "https") ||
-                                !sameHost
-                        }
-                    }
-
-                    setBackgroundColor(
-                        android.graphics.Color.BLACK
-                    )
-
-                    loadUrl(url)
-                }
-            },
-            update = { view ->
-                if (view.url != url) {
-                    view.loadUrl(url)
-                }
-            }
-        )
-
-        StreamOverlayLayer(
-            design = design
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.VideoLibrary,
+                contentDescription = null,
+                tint = StreamBlue,
+                modifier = Modifier.size(34.dp)
+            )
+            Text(
+                "SUMBER BUKAN LINK VIDEO LANGSUNG",
+                color = Color.White,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = if (fullScreen) 15.sp else 12.sp
+            )
+            Text(
+                "Tipe $sourceType mengarah ke halaman web. Untuk pemutar native ZORASPORTS, admin perlu memasukkan URL media resmi yang kompatibel (HLS, DASH, atau MP4).",
+                color = StreamMuted,
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Text(
+                "Tidak ada browser atau halaman penyedia yang akan dibuka.",
+                color = StreamBlue,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
     }
 }
