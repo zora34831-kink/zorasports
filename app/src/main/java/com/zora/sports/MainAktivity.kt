@@ -2,17 +2,13 @@
 package com.zora.sports
 
 import android.content.pm.ActivityInfo
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import androidx.compose.ui.platform.LocalView
@@ -300,14 +296,7 @@ fun ZoraSportsApp() {
                 showNotifications -> "notifications"
                 else -> "tab:$selectedTab"
             }
-            AnimatedContent(
-                targetState = pageKey,
-                transitionSpec = {
-                    (fadeIn(tween(130, easing = FastOutSlowInEasing))) togetherWith
-                    (fadeOut(tween(90, easing = FastOutSlowInEasing)))
-                },
-                label = "zora_page_transition"
-            ) { targetPage ->
+            val targetPage = pageKey
             when {
                 targetPage == "extra:PREDIKSI" -> {
                     CommunityPredictionsPage(
@@ -395,7 +384,6 @@ fun ZoraSportsApp() {
                         4 -> FootballNewsPage(modifier = pageModifier)
                     }
                 }
-            }
             }
         }
 
