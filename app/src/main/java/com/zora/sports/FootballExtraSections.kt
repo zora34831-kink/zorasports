@@ -1,8 +1,16 @@
 
 package com.zora.sports
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -16,6 +24,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -23,8 +33,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
@@ -298,14 +310,29 @@ fun LineupDialog(
     var error by remember(fixtureId) {
         mutableStateOf<String?>(null)
     }
+    var animatedMode by remember(fixtureId) { mutableStateOf(false) }
+    var selectedTeamIndex by remember(fixtureId) { mutableIntStateOf(0) }
 
     LaunchedEffect(fixtureId) {
         loading = true
         error = null
 
         try {
-            lineups = withTimeout(20000L) {
+            val fetchedLineups = withTimeout(20000L) {
                 FootballRepository.getLineups(fixtureId)
+            }
+            val photos = runCatching {
+                withTimeout(12000L) { FootballRepository.getFixturePlayerPhotos(fixtureId) }
+            }.getOrDefault(emptyMap())
+            lineups = fetchedLineups.map { lineup ->
+                lineup.copy(
+                    startXI = lineup.startXI.orEmpty().map { wrapper ->
+                        val player = wrapper.player
+                        wrapper.copy(
+                            player = player?.copy(photo = player.id?.let(photos::get) ?: player.photo)
+                        )
+                    }
+                )
             }
 
             if (lineups.isEmpty()) {
@@ -408,9 +435,51 @@ fun LineupDialog(
                             second = second
                         )
 
-                        SharedFootballPitch(
-                            lineups = lineups.take(2)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilterChip(
+                                selected = !animatedMode,
+                                onClick = { animatedMode = false },
+                                label = { Text("Formasi biasa") }
+                            )
+                            FilterChip(
+                                selected = animatedMode,
+                                onClick = { animatedMode = true; selectedTeamIndex = selectedTeamIndex.coerceIn(0, lineups.lastIndex) },
+                                label = { Text("Formasi animasi") }
+                            )
+                        }
+
+                        if (animatedMode) {
+                            if (lineups.size > 1) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    lineups.take(2).forEachIndexed { index, lineup ->
+                                        FilterChip(
+                                            selected = selectedTeamIndex == index,
+                                            onClick = { selectedTeamIndex = index },
+                                            label = {
+                                                Text(
+                                                    lineup.team?.name ?: if (index == 0) "Tim kandang" else "Tim tandang",
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                            AnimatedFormationPitch(
+                                lineup = lineups.getOrNull(selectedTeamIndex) ?: lineups.first(),
+                                teamIndex = selectedTeamIndex
+                            )
+                        } else {
+                            SharedFootballPitch(
+                                lineups = lineups.take(2)
+                            )
+                        }
 
                         if (lineups.size >= 2) {
                             Row(
@@ -552,7 +621,9 @@ private fun MatchLineupHeader(
 
 @Composable
 private fun SharedFootballPitch(
-    lineups: List<FixtureLineup>
+    lineups: List<FixtureLineup>,
+    revealedPlayerCount: Int? = null,
+    teamIndexOffset: Int = 0
 ) {
     val blue = Color(0xFF168BFF)
     val red = Color(0xFFEF4444)
@@ -666,7 +737,8 @@ private fun SharedFootballPitch(
         }
 
         // Pemain tim pertama di atas dan tim kedua di bawah.
-        lineups.forEachIndexed { teamIndex, lineup ->
+        lineups.forEachIndexed { lineupIndex, lineup ->
+            val teamIndex = teamIndexOffset + lineupIndex
             val positions = createPitchPositions(
                 lineup = lineup,
                 teamIndex = teamIndex
@@ -674,7 +746,8 @@ private fun SharedFootballPitch(
 
             val teamColor = if (teamIndex == 0) blue else red
 
-            positions.forEach { position ->
+            positions.forEachIndexed { playerIndex, position ->
+                if (revealedPlayerCount != null && playerIndex >= revealedPlayerCount) return@forEachIndexed
                 val player = position.player
 
                 val isGoalkeeper =
@@ -702,28 +775,28 @@ private fun SharedFootballPitch(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(34.dp)
-                                .background(
-                                    Color.White,
-                                    CircleShape
-                                )
+                                .size(39.dp)
+                                .border(2.dp, playerColor, CircleShape)
                                 .padding(2.dp)
-                                .background(
-                                    playerColor,
-                                    CircleShape
-                                ),
+                                .clip(CircleShape)
+                                .background(playerColor),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                player.number?.toString() ?: "-",
-                                color = if (isGoalkeeper) {
-                                    Color.Black
-                                } else {
-                                    Color.White
-                                },
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp
-                            )
+                            if (!player.photo.isNullOrBlank()) {
+                                AsyncImage(
+                                    model = player.photo,
+                                    contentDescription = player.name,
+                                    modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Text(
+                                    player.number?.toString() ?: "-",
+                                    color = if (isGoalkeeper) Color.Black else Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp
+                                )
+                            }
                         }
 
                         Text(
@@ -741,6 +814,152 @@ private fun SharedFootballPitch(
                 }
             }
         }
+    }
+}
+
+
+// ======================================================
+// ANIMATED FORMATION — PLAYER INTRODUCTION BUILD-UP
+// ======================================================
+
+@Composable
+private fun AnimatedFormationPitch(
+    lineup: FixtureLineup,
+    teamIndex: Int
+) {
+    val players = remember(lineup) { lineup.startXI.orEmpty().mapNotNull { it.player } }
+    var revealedCount by remember(lineup) { mutableIntStateOf(0) }
+    var activeIndex by remember(lineup) { mutableIntStateOf(0) }
+    var replayKey by remember(lineup) { mutableIntStateOf(0) }
+
+    LaunchedEffect(lineup, replayKey) {
+        revealedCount = 0
+        activeIndex = 0
+        for (index in players.indices) {
+            activeIndex = index
+            delay(5_000L)
+            revealedCount = index + 1
+        }
+        activeIndex = -1
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        AnimatedContent(
+            targetState = players.getOrNull(activeIndex),
+            transitionSpec = {
+                (slideInHorizontally(tween(420)) { it / 3 } + fadeIn(tween(420))) togetherWith
+                    (slideOutHorizontally(tween(300)) { -it / 3 } + fadeOut(tween(300)))
+            },
+            label = "lineup_player_intro"
+        ) { player ->
+            if (player != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(Color(0xFF172C43), Color(0xFF0B1728), Color(0xFF14283C))
+                            ),
+                            RoundedCornerShape(18.dp)
+                        )
+                        .border(1.dp, ExtraCyan.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
+                        .padding(13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(13.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(88.dp)
+                            .clip(RoundedCornerShape(13.dp))
+                            .background(Color(0xFF20364B)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (!player.photo.isNullOrBlank()) {
+                            AsyncImage(
+                                model = player.photo,
+                                contentDescription = player.name,
+                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(13.dp)),
+                                contentScale = ContentScale.Crop
+                            )
+                        } else {
+                            Text(
+                                player.number?.toString() ?: "—",
+                                color = ExtraWhite,
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.Black
+                            )
+                        }
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text(
+                            lineup.team?.name ?: "TIM",
+                            color = ExtraCyan,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.3.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            player.name ?: "Pemain",
+                            color = ExtraWhite,
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Black,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            "${player.pos ?: "POSISI"}  •  #${player.number ?: "—"}",
+                            color = ExtraMuted,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ExtraPanel, RoundedCornerShape(16.dp))
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("FORMASI LENGKAP", color = ExtraWhite, fontWeight = FontWeight.Bold)
+                    Text("${players.size} PEMAIN", color = ExtraCyan, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                if (activeIndex >= 0) "PEMAIN ${(activeIndex + 1).coerceAtMost(players.size)} / ${players.size}"
+                else "STARTING XI SELESAI",
+                color = ExtraMuted,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp
+            )
+            TextButton(
+                onClick = { replayKey++ },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+            ) {
+                Text("ULANGI", color = ExtraCyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        SharedFootballPitch(
+            lineups = listOf(lineup),
+            revealedPlayerCount = revealedCount,
+            teamIndexOffset = teamIndex
+        )
     }
 }
 
