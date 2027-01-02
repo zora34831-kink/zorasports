@@ -204,9 +204,11 @@ jobs:
           prerelease: true
           body: |
             ## Apa yang baru?
-            - Membatasi jumlah kartu pertandingan yang dirender saat halaman Skor Langsung dibuka agar UI tidak memproses seluruh daftar sekaligus.
-            - Menghapus animasi perubahan ukuran berulang pada kartu pertandingan untuk mengurangi pekerjaan layout.
-            - ZORASPORTS 1.9.28-alpha (versionCode 60).
+            - Memperhalus perpindahan halaman dengan transisi fade singkat agar perpindahan terasa ringan.
+            - Menambahkan haptic feedback halus saat tab navigasi dipilih.
+            - Meng-cache hasil pemfilteran dan pengurutan pertandingan agar tidak dihitung ulang pada setiap recomposition.
+            - Mempertahankan batas render pertandingan untuk mengurangi beban halaman Live.
+            - ZORASPORTS 1.9.29-alpha (versionCode 61).
           files: app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
           make_latest: false
@@ -219,9 +221,11 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Membatasi jumlah kartu pertandingan yang dirender saat halaman Skor Langsung dibuka agar UI tidak memproses seluruh daftar sekaligus.
-            - Menghapus animasi perubahan ukuran berulang pada kartu pertandingan untuk mengurangi pekerjaan layout.
-            - ZORASPORTS 1.9.28-alpha (versionCode 60).
+            - Memperhalus perpindahan halaman dengan transisi fade singkat agar perpindahan terasa ringan.
+            - Menambahkan haptic feedback halus saat tab navigasi dipilih.
+            - Meng-cache hasil pemfilteran dan pengurutan pertandingan agar tidak dihitung ulang pada setiap recomposition.
+            - Mempertahankan batas render pertandingan untuk mengurangi beban halaman Live.
+            - ZORASPORTS 1.9.29-alpha (versionCode 61).
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
         run: |
