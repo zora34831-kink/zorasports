@@ -204,10 +204,11 @@ jobs:
           prerelease: true
           body: |
             ## Apa yang baru?
-            - Menghindari komposisi dua halaman secara bersamaan saat berpindah tab agar Beranda dan Live tidak membebani UI bersamaan.
-            - Mengurangi jeda saat berpindah halaman dengan menampilkan halaman tujuan secara langsung.
-            - Mempertahankan cache hasil filter dan pengurutan pertandingan serta batas render untuk menjaga beban halaman Live.
-            - ZORASPORTS 1.9.30-alpha (versionCode 62).
+            - Menambahkan mode Formasi Animasi pada susunan pemain.
+            - Perkenalan setiap pemain menampilkan foto, nama, posisi, nomor punggung, dan nama tim selama 5 detik.
+            - Setelah diperkenalkan, pemain masuk ke posisi formasi di lapangan dan tetap terlihat saat pemain berikutnya diperkenalkan.
+            - Menyediakan pilihan tim kandang/tandang dan pemutaran ulang animasi.
+            - ZORASPORTS 1.9.31-alpha (versionCode 63).
           files: app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
           make_latest: false
@@ -220,10 +221,11 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Menghindari komposisi dua halaman secara bersamaan saat berpindah tab agar Beranda dan Live tidak membebani UI bersamaan.
-            - Mengurangi jeda saat berpindah halaman dengan menampilkan halaman tujuan secara langsung.
-            - Mempertahankan cache hasil filter dan pengurutan pertandingan serta batas render untuk menjaga beban halaman Live.
-            - ZORASPORTS 1.9.30-alpha (versionCode 62).
+            - Menambahkan mode Formasi Animasi pada susunan pemain.
+            - Perkenalan pemain menampilkan foto, nama, posisi, nomor punggung, dan nama tim selama 5 detik.
+            - Setelah diperkenalkan, pemain masuk ke posisi formasi dan tetap terlihat saat pemain berikutnya diperkenalkan.
+            - Menyediakan pilihan tim kandang/tandang dan pemutaran ulang animasi.
+            - ZORASPORTS 1.9.31-alpha (versionCode 63).
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
         run: |
