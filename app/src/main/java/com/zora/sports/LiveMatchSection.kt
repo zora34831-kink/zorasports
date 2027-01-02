@@ -275,6 +275,7 @@ fun ApiMatchCard(match: FixtureItem) {
     val status = fixture.status?.short ?: "NS"
     val elapsed = fixture.status?.elapsed
     var showLineups by remember(fixture.id) { mutableStateOf(false) }
+    var showTimeline by remember(fixture.id) { mutableStateOf(false) }
     val isLive = status in listOf("1H", "HT", "2H", "ET", "BT", "P", "LIVE")
     val statusLabel = when (status) {
         "NS" -> "Belum dimulai"
@@ -328,15 +329,14 @@ fun ApiMatchCard(match: FixtureItem) {
             }
             Column(Modifier.width(100.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("${goals?.home ?: "–"} : ${goals?.away ?: "–"}",
-                    color = ZoraThemeColors.text, fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold, letterSpacing = 0.3.sp)
+                ScoreFlip("${goals?.home ?: "–"} : ${goals?.away ?: "–"}")
                 Text(when {
                     isLive && elapsed != null -> "$elapsed′"
                     isLive -> "BERLANGSUNG"
                     else -> statusLabel.uppercase()
                 }, color = if (isLive) Color(0xFFFF858D) else ZoraThemeColors.muted,
                     fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.35.sp)
+                if (status == "NS") KickoffCountdown(fixture.date)
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -351,6 +351,10 @@ fun ApiMatchCard(match: FixtureItem) {
         Row(Modifier.fillMaxWidth().padding(top = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("DETAIL PERTANDINGAN", color = ZoraThemeColors.muted, fontSize = 8.sp,
                 fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, modifier = Modifier.weight(1f))
+            TextButton(onClick = { showTimeline = true }, enabled = fixture.id != null,
+                contentPadding = PaddingValues(horizontal = 5.dp, vertical = 3.dp)) {
+                Text("TIMELINE", color = ZoraThemeColors.accent, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+            }
             TextButton(onClick = { showLineups = true }, enabled = fixture.id != null,
                 contentPadding = PaddingValues(horizontal = 5.dp, vertical = 3.dp)) {
                 Text("SUSUNAN PEMAIN", color = ZoraThemeColors.accent,
@@ -362,6 +366,14 @@ fun ApiMatchCard(match: FixtureItem) {
     }
     if (showLineups && fixture.id != null) {
         LineupDialog(fixtureId = fixture.id, onDismiss = { showLineups = false })
+    }
+    if (showTimeline && fixture.id != null) {
+        MatchTimelineDialog(
+            fixtureId = fixture.id,
+            homeName = homeTeam?.name ?: "Kandang",
+            awayName = awayTeam?.name ?: "Tandang",
+            onDismiss = { showTimeline = false }
+        )
     }
 }
 
