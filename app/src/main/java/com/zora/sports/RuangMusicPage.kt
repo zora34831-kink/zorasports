@@ -143,10 +143,20 @@ fun RuangMusicPage(
                 Text("LOCAL MUSIC PLAYER", color = Color(0xFF8EDCF0), fontSize = 9.sp,
                     fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                    Box(
+                        Modifier.size(88.dp).clip(RoundedCornerShape(19.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFF79D8EA), Color(0xFF347A9A), Color(0xFF263E70)))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.MusicNote, contentDescription = null,
+                            tint = Color.White, modifier = Modifier.size(45.dp))
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(songs.getOrNull(currentIndex)?.title ?: "Pilih lagu",
-                            color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("Musik tersimpan di dalam aplikasi", color = Color(0xFFB9CBD8), fontSize = 11.sp)
+                            color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("ZORASPORTS • LOCAL AUDIO", color = Color(0xFFB9CBD8),
+                            fontSize = 9.sp, letterSpacing = 0.8.sp)
                     }
                     MusicBoxBars(playing = playing, color = accent)
                 }
