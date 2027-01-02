@@ -208,7 +208,7 @@ jobs:
             - Perkenalan setiap pemain menampilkan foto, nama, posisi, nomor punggung, dan nama tim selama 5 detik.
             - Setelah diperkenalkan, pemain masuk ke posisi formasi di lapangan dan tetap terlihat saat pemain berikutnya diperkenalkan.
             - Menyediakan pilihan tim kandang/tandang dan pemutaran ulang animasi.
-            - ZORASPORTS 1.9.31-alpha (versionCode 63).
+            - ZORASPORTS 1.9.32-alpha (versionCode 64).
           files: app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
           make_latest: false
@@ -225,7 +225,7 @@ jobs:
             - Perkenalan pemain menampilkan foto, nama, posisi, nomor punggung, dan nama tim selama 5 detik.
             - Setelah diperkenalkan, pemain masuk ke posisi formasi dan tetap terlihat saat pemain berikutnya diperkenalkan.
             - Menyediakan pilihan tim kandang/tandang dan pemutaran ulang animasi.
-            - ZORASPORTS 1.9.31-alpha (versionCode 63).
+            - ZORASPORTS 1.9.32-alpha (versionCode 64).
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
         run: |
