@@ -374,6 +374,12 @@ fun ApiMatchCard(match: FixtureItem) {
             fixtureId = fixture.id,
             homeName = homeTeam?.name ?: "Kandang",
             awayName = awayTeam?.name ?: "Tandang",
+            homeLogo = homeTeam?.logo,
+            awayLogo = awayTeam?.logo,
+            homeScore = goals?.home?.toString() ?: "–",
+            awayScore = goals?.away?.toString() ?: "–",
+            status = status,
+            elapsed = elapsed,
             onDismiss = { showTimeline = false }
         )
     }
