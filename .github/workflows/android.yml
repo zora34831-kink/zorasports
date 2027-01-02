@@ -204,18 +204,11 @@ jobs:
           prerelease: true
           body: |
             ## Apa yang baru?
-            - Match Timeline: gol, kartu, pergantian pemain, dan kejadian pertandingan secara berurutan.
-            - Score Flip Animation saat angka skor berubah.
-            - Kick-off Countdown real-time untuk pertandingan yang belum dimulai.
-            - Mempertahankan Liquid Glass Navigation yang sudah ada.
-            - Detail pertandingan kini tampil full-screen dengan logo HOME VS AWAY, skor, pencetak gol beserta menitnya, dan menit LIVE.
-            - Statistik pertandingan ditampilkan penuh dengan angka kedua tim dan grafik perbandingan.
-            - Status pertandingan tetap mengikuti status resmi HT, FT, dan AET.
-            - Tarik layar ke bawah untuk refresh halaman dan memuat ulang konten.
-            - Perbaikan drag Liquid Glass Navigation agar perpindahan kembali ke Beranda dan antar-tab konsisten.
-            - Substitution Animation: pemain keluar/masuk, menit, klub, dan foto pemain dari API pertandingan.
-            - Floodlight Entrance: dua sorotan stadion menyapu layar saat detail pertandingan dibuka.
-            - ZORASPORTS 1.9.39-alpha (versionCode 71).
+            - Native Media3 ExoPlayer untuk memutar URL media resmi langsung di dalam ZORASPORTS.
+            - Dukungan pemilihan MIME HLS (.m3u8), MPEG-DASH (.mpd), dan MP4 berdasarkan tipe sumber atau ekstensi URL.
+            - Sumber Website, HTML, dan YouTube tidak lagi menampilkan halaman web di pemutar; tampilkan instruksi untuk memakai URL media langsung yang kompatibel.
+            - Mempertahankan kontrol pemutar, pilihan kualitas yang tersedia, fullscreen landscape, dan pengunci layar.
+            - Firebase streamLinks dan ZORAADMIN tetap tidak berubah.
 
             ## Riwayat versi sebelumnya
             - 1.9.34-alpha: Mode Formasi Animasi, perkenalan Starting XI, posisi pemain, pilihan tim kandang/tandang, dan replay.
@@ -231,17 +224,12 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_NOTES: |
             Apa yang baru?
-            - Match Timeline berisi gol, kartu, pergantian pemain, dan kejadian pertandingan.
-            - Score Flip Animation saat skor berubah.
-            - Kick-off Countdown real-time untuk jadwal yang belum dimulai.
-            - Liquid Glass Navigation dipertahankan.
-            - Detail pertandingan full-screen: logo HOME VS AWAY, skor, pencetak gol + menit gol, dan menit LIVE.
-            - Statistik pertandingan penuh dengan angka kedua tim dan grafik perbandingan.
-            - Status pertandingan mengikuti status resmi HT, FT, dan AET.
-            - Substitution Animation menampilkan pemain keluar/masuk, menit, klub, dan foto pemain dari API.
-            - Floodlight Entrance membuka detail pertandingan dengan sapuan lampu stadion dari dua sisi.
-            - ZORASPORTS 1.9.39-alpha (versionCode 71).
-            - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
+            - Native Media3 ExoPlayer untuk URL media resmi langsung di ZORASPORTS.
+            - Dukungan HLS (.m3u8), MPEG-DASH (.mpd), dan MP4.
+            - Sumber Website, HTML, dan YouTube tidak lagi menampilkan halaman web di pemutar.
+            - Kontrol pemutar, pilihan kualitas yang tersedia, fullscreen landscape, dan pengunci layar tetap tersedia.
+            - Firebase streamLinks dan ZORAADMIN tidak diubah.
+            - Rilis 1.9.40-alpha (versionCode 72).
         shell: bash
         run: |
           set -euo pipefail
