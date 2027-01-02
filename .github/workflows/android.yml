@@ -213,7 +213,9 @@ jobs:
             - Status pertandingan tetap mengikuti status resmi HT, FT, dan AET.
             - Tarik layar ke bawah untuk refresh halaman dan memuat ulang konten.
             - Perbaikan drag Liquid Glass Navigation agar perpindahan kembali ke Beranda dan antar-tab konsisten.
-            - ZORASPORTS 1.9.38-alpha (versionCode 70).
+            - Substitution Animation: pemain keluar/masuk, menit, klub, dan foto pemain dari API pertandingan.
+            - Floodlight Entrance: dua sorotan stadion menyapu layar saat detail pertandingan dibuka.
+            - ZORASPORTS 1.9.39-alpha (versionCode 71).
 
             ## Riwayat versi sebelumnya
             - 1.9.34-alpha: Mode Formasi Animasi, perkenalan Starting XI, posisi pemain, pilihan tim kandang/tandang, dan replay.
@@ -236,7 +238,9 @@ jobs:
             - Detail pertandingan full-screen: logo HOME VS AWAY, skor, pencetak gol + menit gol, dan menit LIVE.
             - Statistik pertandingan penuh dengan angka kedua tim dan grafik perbandingan.
             - Status pertandingan mengikuti status resmi HT, FT, dan AET.
-            - ZORASPORTS 1.9.37-alpha (versionCode 69).
+            - Substitution Animation menampilkan pemain keluar/masuk, menit, klub, dan foto pemain dari API.
+            - Floodlight Entrance membuka detail pertandingan dengan sapuan lampu stadion dari dua sisi.
+            - ZORASPORTS 1.9.39-alpha (versionCode 71).
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
         run: |
