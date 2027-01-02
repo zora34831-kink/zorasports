@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material3.*
@@ -787,7 +788,7 @@ private fun StreamPlayerDialog(
                     .background(Color.Black)
             ) {
                 if (isWebSource) {
-                    StreamUnsupportedSource(sourceType = type, url = stream.url, fullScreen = true)
+                    StreamUnsupportedSource(sourceType = type, fullScreen = true)
                 } else {
                     StreamExoPlayer(
                         url = stream.url,
@@ -851,7 +852,7 @@ private fun StreamPlayerDialog(
                         .border(1.dp, Color(0xFF243A49), RoundedCornerShape(4.dp))
                 ) {
                     if (isWebSource) {
-                        StreamUnsupportedSource(sourceType = type, url = stream.url, fullScreen = false)
+                        StreamUnsupportedSource(sourceType = type, fullScreen = false)
                     } else {
                         StreamExoPlayer(
                             url = stream.url,
@@ -1259,13 +1260,12 @@ private fun StreamExoPlayer(
 @Composable
 private fun StreamUnsupportedSource(
     sourceType: String,
-    url: String,
     fullScreen: Boolean
 ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF050B11))
+            .background(Color(0xFF050B11)
             .padding(if (fullScreen) 28.dp else 16.dp),
         contentAlignment = Alignment.Center
     ) {
