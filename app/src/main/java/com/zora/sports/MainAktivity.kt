@@ -26,7 +26,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectDragGestures
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -299,8 +299,10 @@ fun ZoraSportsApp() {
             AnimatedContent(
                 targetState = pageKey,
                 transitionSpec = {
-                    (fadeIn(tween(190)) + slideInHorizontally(tween(230)) { it / 16 }) togetherWith
-                        (fadeOut(tween(130)) + slideOutHorizontally(tween(190)) { -it / 20 })
+                    (fadeIn(tween(210, easing = FastOutSlowInEasing)) +
+                    slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 28 }) togetherWith
+                    (fadeOut(tween(150, easing = FastOutSlowInEasing)) +
+                    slideOutHorizontally(tween(210, easing = FastOutSlowInEasing)) { -it / 32 })
                 },
                 label = "zora_page_transition"
             ) { targetPage ->
@@ -503,7 +505,7 @@ fun LiquidGlassNavigationBar(
     val targetCenter = slotWidthPx * (selectedTab + 0.5f)
     val animatedCenter by animateFloatAsState(
         targetValue = targetCenter,
-        animationSpec = spring(dampingRatio = 0.62f, stiffness = 300f),
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = 390f),
         label = "floating_dock_indicator"
     )
     val indicatorCenter = if (isDragging) dragCenterPx else animatedCenter
@@ -513,7 +515,7 @@ fun LiquidGlassNavigationBar(
     val idleTint = if (ZoraThemeColors.isLight) Color(0xFF607786) else Color(0xFFB1C1CD)
     val bubbleScale by animateFloatAsState(
         targetValue = if (isDragging) 1.10f else 1f,
-        animationSpec = spring(dampingRatio = 0.48f, stiffness = 420f),
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
         label = "dock_bubble_scale"
     )
 
@@ -600,7 +602,7 @@ fun LiquidGlassNavigationBar(
                     if (!isDragging) dragCenterPx = slotWidthPx * (selectedTab + 0.5f)
                 }
                 .pointerInput(tabs.size, selectedTab) {
-                    detectDragGesturesAfterLongPress(
+                    detectDragGestures(
                         onDragStart = { start ->
                             val width = size.width.toFloat()
                             val slot = width / tabs.size
