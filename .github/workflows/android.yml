@@ -211,7 +211,9 @@ jobs:
             - Detail pertandingan kini tampil full-screen dengan logo HOME VS AWAY, skor, pencetak gol beserta menitnya, dan menit LIVE.
             - Statistik pertandingan ditampilkan penuh dengan angka kedua tim dan grafik perbandingan.
             - Status pertandingan tetap mengikuti status resmi HT, FT, dan AET.
-            - ZORASPORTS 1.9.37-alpha (versionCode 69).
+            - Tarik layar ke bawah untuk refresh halaman dan memuat ulang konten.
+            - Perbaikan drag Liquid Glass Navigation agar perpindahan kembali ke Beranda dan antar-tab konsisten.
+            - ZORASPORTS 1.9.38-alpha (versionCode 70).
 
             ## Riwayat versi sebelumnya
             - 1.9.34-alpha: Mode Formasi Animasi, perkenalan Starting XI, posisi pemain, pilihan tim kandang/tandang, dan replay.
