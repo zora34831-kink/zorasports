@@ -1,6 +1,5 @@
 package com.zora.sports
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -293,7 +292,7 @@ fun ApiMatchCard(match: FixtureItem) {
         else -> status
     }
     Column(
-        modifier = Modifier.fillMaxWidth().animateContentSize().clip(RoundedCornerShape(15.dp))
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
             .background(ZoraThemeColors.panel)
             .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(15.dp))
             .padding(horizontal = 14.dp, vertical = 13.dp)
