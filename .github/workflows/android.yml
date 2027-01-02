@@ -218,7 +218,8 @@ jobs:
             - Perbaikan struktur Kotlin pada animasi pergantian pemain dan Floodlight Entrance.
             - Streaming HLS (.m3u8) dan MPEG-DASH (.mpd) diputar native melalui Media3 ExoPlayer, termasuk saat source type admin disetel WEBSITE.
             - Deteksi MIME HLS/DASH eksplisit untuk URL streaming yang sesuai.
-            - ZORASPORTS 1.9.41-alpha (versionCode 73).
+            - Menghilangkan layar putih sistem saat startup; splash screen ZORASPORTS tetap ditampilkan dengan latar navy.
+            - ZORASPORTS 1.9.42-alpha (versionCode 74).
 
             ## Riwayat versi sebelumnya
             - 1.9.34-alpha: Mode Formasi Animasi, perkenalan Starting XI, posisi pemain, pilihan tim kandang/tandang, dan replay.
@@ -243,8 +244,9 @@ jobs:
             - Status pertandingan mengikuti status resmi HT, FT, dan AET.
             - Substitution Animation menampilkan pemain keluar/masuk, menit, klub, dan foto pemain dari API.
             - Floodlight Entrance membuka detail pertandingan dengan sapuan lampu stadion dari dua sisi.
-            - ZORASPORTS 1.9.41-alpha (versionCode 73): dukungan native HLS (.m3u8) dan MPEG-DASH (.mpd) melalui Media3 ExoPlayer.
+            - ZORASPORTS 1.9.42-alpha (versionCode 74): dukungan native HLS (.m3u8) dan MPEG-DASH (.mpd) melalui Media3 ExoPlayer.
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
+            - Splash screen putih sistem diganti latar navy; splash screen ZORASPORTS tetap dipertahankan.
         shell: bash
         run: |
           set -euo pipefail
