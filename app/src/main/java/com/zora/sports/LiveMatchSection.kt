@@ -279,11 +279,13 @@ fun ApiMatchCard(match: FixtureItem) {
     val isLive = status in listOf("1H", "HT", "2H", "ET", "BT", "P", "LIVE")
     val statusLabel = when (status) {
         "NS" -> "Belum dimulai"
-        "FT", "AET", "PEN" -> "Selesai"
-        "HT" -> "Jeda"
+        "FT" -> "FT"
+        "AET" -> "AET"
+        "PEN" -> "PEN"
+        "HT" -> "HT"
         "1H" -> "Babak pertama"
         "2H" -> "Babak kedua"
-        "ET" -> "Perpanjangan waktu"
+        "ET" -> "ET"
         "BT" -> "Jeda perpanjangan"
         "P" -> "Adu penalti"
         "PST" -> "Ditunda"
@@ -353,7 +355,7 @@ fun ApiMatchCard(match: FixtureItem) {
                 fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, modifier = Modifier.weight(1f))
             TextButton(onClick = { showTimeline = true }, enabled = fixture.id != null,
                 contentPadding = PaddingValues(horizontal = 5.dp, vertical = 3.dp)) {
-                Text("TIMELINE", color = ZoraThemeColors.accent, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                Text("DETAIL", color = ZoraThemeColors.accent, fontSize = 8.sp, fontWeight = FontWeight.Bold)
             }
             TextButton(onClick = { showLineups = true }, enabled = fixture.id != null,
                 contentPadding = PaddingValues(horizontal = 5.dp, vertical = 3.dp)) {
@@ -368,7 +370,7 @@ fun ApiMatchCard(match: FixtureItem) {
         LineupDialog(fixtureId = fixture.id, onDismiss = { showLineups = false })
     }
     if (showTimeline && fixture.id != null) {
-        MatchTimelineDialog(
+        MatchDetailsDialog(
             fixtureId = fixture.id,
             homeName = homeTeam?.name ?: "Kandang",
             awayName = awayTeam?.name ?: "Tandang",
