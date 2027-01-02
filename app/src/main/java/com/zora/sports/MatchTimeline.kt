@@ -145,8 +145,6 @@ private fun SubstitutionEventCard(event: MatchEvent, outgoingPhoto: String?, inc
                 SubstitutionPlayer(event.assist, incomingPhoto, outgoing = false)
             }
         }
-        FloodlightOverlay()
-        }
     }
 }
 
