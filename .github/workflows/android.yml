@@ -208,7 +208,9 @@ jobs:
             - Score Flip Animation saat angka skor berubah.
             - Kick-off Countdown real-time untuk pertandingan yang belum dimulai.
             - Mempertahankan Liquid Glass Navigation yang sudah ada.
-            - ZORASPORTS 1.9.35-alpha (versionCode 67).
+            - Detail pertandingan kini memuat statistik kedua tim dan pencetak gol beserta menitnya.
+            - Status pertandingan ditampilkan sebagai HT, FT, dan AET sesuai status resmi.
+            - ZORASPORTS 1.9.36-alpha (versionCode 68).
 
             ## Riwayat versi sebelumnya
             - 1.9.34-alpha: Mode Formasi Animasi, perkenalan Starting XI, posisi pemain, pilihan tim kandang/tandang, dan replay.
@@ -228,7 +230,9 @@ jobs:
             - Score Flip Animation saat skor berubah.
             - Kick-off Countdown real-time untuk jadwal yang belum dimulai.
             - Liquid Glass Navigation dipertahankan.
-            - ZORASPORTS 1.9.35-alpha (versionCode 67).
+            - Detail pertandingan memuat statistik kedua tim dan pencetak gol beserta menitnya.
+            - Status pertandingan ditampilkan sebagai HT, FT, dan AET.
+            - ZORASPORTS 1.9.36-alpha (versionCode 68).
             - Rilis ini masih berstatus Alpha untuk pengujian lanjutan.
         shell: bash
         run: |
