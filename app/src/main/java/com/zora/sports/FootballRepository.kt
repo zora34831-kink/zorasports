@@ -182,6 +182,37 @@ object FootballRepository {
         }
 }
 
+ suspend fun getFixturePlayerPhotos(fixtureId: Int): Map<Int, String> =
+    withContext(Dispatchers.IO) {
+        if (BuildConfig.FOOTBALL_API_KEY.isBlank()) return@withContext emptyMap()
+        val request = Request.Builder()
+            .url("https://v3.football.api-sports.io/fixtures/players?fixture=$fixtureId")
+            .header("x-apisports-key", BuildConfig.FOOTBALL_API_KEY)
+            .header("Accept", "application/json")
+            .build()
+        val client = OkHttpClient.Builder()
+            .callTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return@withContext emptyMap()
+            val body = response.body?.string() ?: return@withContext emptyMap()
+            val root = runCatching { JsonParser.parseString(body).asJsonObject }.getOrNull()
+                ?: return@withContext emptyMap()
+            val teams = root.getAsJsonArray("response") ?: return@withContext emptyMap()
+            buildMap {
+                teams.forEach { teamElement ->
+                    val players = teamElement.asJsonObject.getAsJsonArray("players") ?: return@forEach
+                    players.forEach { playerElement ->
+                        val player = playerElement.asJsonObject.getAsJsonObject("player") ?: return@forEach
+                        val playerId = player.get("id")?.takeUnless { it.isJsonNull }?.asInt
+                        val photo = player.get("photo")?.takeUnless { it.isJsonNull }?.asString
+                        if (playerId != null && !photo.isNullOrBlank()) put(playerId, photo)
+                    }
+                }
+            }
+        }
+    }
+
 data class PlayerMatchRating(
     val playerId: Int?,
     val playerName: String,
