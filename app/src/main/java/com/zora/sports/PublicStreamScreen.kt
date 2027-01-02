@@ -876,10 +876,10 @@ private fun StreamPlayerDialog(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    text = if (isPlaying || isWebSource) {
-                        "Siaran sedang diputar"
-                    } else {
-                        "Pemutar siap"
+                    text = when {
+                        isPlaying -> "Siaran sedang diputar"
+                        isWebSource -> "URL halaman web tidak didukung oleh pemutar native"
+                        else -> "Pemutar siap"
                     },
                     color = StreamMuted,
                     style = MaterialTheme.typography.bodySmall
@@ -1033,7 +1033,7 @@ private fun StreamExoPlayer(
 ) {
     val context = LocalContext.current
 
-    val player = remember(url) {
+    val player = remember(url, sourceType) {
         ExoPlayer.Builder(context)
             .build()
             .apply {
