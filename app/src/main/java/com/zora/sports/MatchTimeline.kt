@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -158,6 +160,136 @@ fun MatchTimelineDialog(fixtureId: Int, homeName: String, awayName: String, onDi
                             }
                         }
                         HorizontalDivider(color = ZoraThemeColors.border.copy(alpha = 0.55f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+private data class MatchStat(val team: String, val type: String, val value: String)
+private data class GoalScorer(val minute: Int, val extra: Int?, val player: String, val team: String, val detail: String)
+
+private suspend fun loadMatchStats(fixtureId: Int): List<MatchStat> = withContext(Dispatchers.IO) {
+    val request = Request.Builder()
+        .url("https://v3.football.api-sports.io/fixtures/statistics?fixture=$fixtureId")
+        .header("x-apisports-key", BuildConfig.FOOTBALL_API_KEY).build()
+    val client = OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build()
+    client.newCall(request).execute().use { response ->
+        if (!response.isSuccessful) throw IllegalStateException("Statistik gagal dimuat (HTTP ${response.code}).")
+        val root = JsonParser.parseString(response.body?.string().orEmpty()).asJsonObject
+        root.getAsJsonArray("response")?.flatMap { teamElement ->
+            val teamObject = teamElement.asJsonObject
+            val teamName = teamObject.getAsJsonObject("team")?.get("name")?.asString.orEmpty()
+            teamObject.getAsJsonArray("statistics")?.mapNotNull { statElement ->
+                val stat = statElement.asJsonObject
+                val type = stat.get("type")?.asString ?: return@mapNotNull null
+                val value = stat.get("value")?.takeUnless { it.isJsonNull }?.asString
+                    ?: stat.get("value")?.takeUnless { it.isJsonNull }?.toString()
+                    ?: "—"
+                MatchStat(teamName, type, value)
+            }.orEmpty()
+        }.orEmpty()
+    }
+}
+
+@Composable
+fun MatchDetailsDialog(fixtureId: Int, homeName: String, awayName: String, onDismiss: () -> Unit) {
+    var tab by remember(fixtureId) { mutableIntStateOf(0) }
+    var events by remember(fixtureId) { mutableStateOf<List<MatchEvent>?>(null) }
+    var stats by remember(fixtureId) { mutableStateOf<List<MatchStat>?>(null) }
+    var error by remember(fixtureId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(fixtureId) {
+        try {
+            events = loadMatchEvents(fixtureId)
+            stats = loadMatchStats(fixtureId)
+        } catch (e: Exception) { error = e.message ?: "Detail pertandingan tidak tersedia." }
+    }
+    val goals = events.orEmpty().filter { it.type.equals("Goal", true) }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                .background(ZoraThemeColors.panel)
+                .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(24.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("MATCH CENTER", color = ZoraThemeColors.accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                    Text("Detail pertandingan", color = ZoraThemeColors.text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("$homeName  •  $awayName", color = ZoraThemeColors.muted, fontSize = 10.sp)
+                }
+                TextButton(onClick = onDismiss) { Text("TUTUP", color = ZoraThemeColors.muted) }
+            }
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(ZoraThemeColors.panelLight).padding(3.dp)) {
+                listOf("TIMELINE", "STATISTIK").forEachIndexed { index, label ->
+                    Surface(
+                        onClick = { tab = index },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(9.dp),
+                        color = if (tab == index) ZoraThemeColors.panel else Color.Transparent
+                    ) {
+                        Box(Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                            Text(label, color = if (tab == index) ZoraThemeColors.text else ZoraThemeColors.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+            when {
+                error != null -> Text(error.orEmpty(), color = ZoraThemeColors.muted, fontSize = 12.sp)
+                (if (tab == 0) events == null else stats == null) -> Box(Modifier.fillMaxWidth().height(140.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ZoraThemeColors.accent) }
+                tab == 0 -> {
+                    Text("PENCETAK GOL", color = ZoraThemeColors.accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    if (goals.isEmpty()) Text("Belum ada gol tercatat.", color = ZoraThemeColors.muted, fontSize = 11.sp)
+                    else goals.forEach { goal ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("${goal.elapsed}'${goal.extra?.let { "+$it" } ?: ""}", color = ZoraThemeColors.accent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(44.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(goal.player.ifBlank { "Pencetak gol" }, color = ZoraThemeColors.text, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(goal.team, color = ZoraThemeColors.muted, fontSize = 9.sp)
+                                if (goal.detail.isNotBlank()) Text(goal.detail, color = ZoraThemeColors.muted, fontSize = 9.sp)
+                            }
+                        }
+                        HorizontalDivider(color = ZoraThemeColors.border.copy(alpha = 0.55f))
+                    }
+                    Spacer(Modifier.height(3.dp))
+                    Text("SEMUA KEJADIAN", color = ZoraThemeColors.accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    LazyColumn(Modifier.heightIn(max = 280.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        items(events.orEmpty()) { event ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                                Text("${event.elapsed}'${event.extra?.let { "+$it" } ?: ""}", color = ZoraThemeColors.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(42.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(listOf(event.type, event.detail).filter { it.isNotBlank() }.joinToString(" • "), color = ZoraThemeColors.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                    if (event.player.isNotBlank()) Text(event.player, color = ZoraThemeColors.muted, fontSize = 9.sp)
+                                    if (event.assist.isNotBlank()) Text("Assist: ${event.assist}", color = ZoraThemeColors.muted, fontSize = 9.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+                else -> {
+                    if (stats.isNullOrEmpty()) Text("Statistik belum tersedia untuk pertandingan ini.", color = ZoraThemeColors.muted, fontSize = 11.sp)
+                    else {
+                        val types = stats.orEmpty().map { it.type }.distinct()
+                        LazyColumn(Modifier.heightIn(max = 400.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(types) { type ->
+                                val values = stats.orEmpty().filter { it.type == type }
+                                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text(type, color = ZoraThemeColors.text, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(values.getOrNull(0)?.value ?: "—", color = ZoraThemeColors.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text(values.getOrNull(1)?.value ?: "—", color = ZoraThemeColors.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                    Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(ZoraThemeColors.panelLight))
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(values.getOrNull(0)?.team ?: homeName, color = ZoraThemeColors.muted, fontSize = 8.sp)
+                                        Text(values.getOrNull(1)?.team ?: awayName, color = ZoraThemeColors.muted, fontSize = 8.sp)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
