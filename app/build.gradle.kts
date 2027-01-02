@@ -15,13 +15,13 @@ android {
         applicationId = "com.zora.sports"
         minSdk = 24
         targetSdk = 35
-        versionCode = 75
-        versionName = "1.9.43-alpha"
+        versionCode = 76
+        versionName = "1.9.44-alpha"
 
         buildConfigField(
             "String",
             "FOOTBALL_API_KEY",
-            "\"${project.findProperty("FOOTBALL_API_KEY") ?: ""}\""
+            "\"\u0024{project.findProperty("FOOTBALL_API_KEY") ?: ""}\""
         )
     }
 
