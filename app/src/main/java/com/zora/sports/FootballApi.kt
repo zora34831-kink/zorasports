@@ -96,7 +96,8 @@ data class LineupPlayer(
     val name: String? = null,
     val number: Int? = null,
     val pos: String? = null,
-    val grid: String? = null
+    val grid: String? = null,
+    val photo: String? = null
 )
 
 data class CoachInfo(
