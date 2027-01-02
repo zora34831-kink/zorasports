@@ -153,6 +153,12 @@ fun ZoraSportsApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
     var refreshKey by remember { mutableIntStateOf(0) }
     var isRefreshing by remember { mutableStateOf(false) }
+    LaunchedEffect(refreshKey) {
+        if (refreshKey > 0) {
+            kotlinx.coroutines.delay(900)
+            isRefreshing = false
+        }
+    }
     var fullscreen by remember { mutableStateOf(false) }
     var showHamburger by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
