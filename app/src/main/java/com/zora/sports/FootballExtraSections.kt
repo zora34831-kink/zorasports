@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -223,7 +224,8 @@ fun StandingsSection(
 private data class PitchPlayerPosition(
     val player: LineupPlayer,
     val x: Float,
-    val y: Float
+    val y: Float,
+    val role: String
 )
 
 private fun createPitchPositions(
@@ -283,10 +285,56 @@ private fun createPitchPositions(
             0.94f - progress * 0.40f
         }
 
+        val rawPosition = players[index].pos.orEmpty().uppercase()
+        val group = when {
+            rawPosition == "G" || rawPosition == "GK" || rawPosition.contains("GOAL") -> "G"
+            rawPosition == "D" || rawPosition.contains("DEF") -> "D"
+            rawPosition == "M" || rawPosition.contains("MID") -> "M"
+            rawPosition == "F" || rawPosition.contains("ATT") || rawPosition.contains("FORWARD") -> "F"
+            else -> when (row) { 1 -> "G"; 2 -> "D"; maxRow -> "F"; else -> "M" }
+        }
+        val midfieldRows = players.indices
+            .filter { idx ->
+                val pos = players[idx].pos.orEmpty().uppercase()
+                pos == "M" || pos.contains("MID") || (rows[idx] > 1 && rows[idx] < maxRow && pos.isBlank())
+            }
+            .map { rows[it] }
+            .distinct()
+            .sorted()
+        val role = when (group) {
+            "G" -> "GK"
+            "D" -> when (countInRow) {
+                5 -> listOf("LB", "LCB", "CB", "RCB", "RB")[positionInRow]
+                4 -> listOf("LB", "LCB", "RCB", "RB")[positionInRow]
+                3 -> listOf("LCB", "CB", "RCB")[positionInRow]
+                2 -> listOf("LCB", "RCB")[positionInRow]
+                else -> "CB"
+            }
+            "M" -> {
+                val rowRank = midfieldRows.indexOf(row)
+                when {
+                    midfieldRows.size >= 3 && rowRank == 0 -> "CDM"
+                    midfieldRows.size >= 3 && rowRank == midfieldRows.lastIndex -> "CAM"
+                    countInRow >= 3 -> listOf("LCM", "CM", "RCM")[positionInRow.coerceIn(0, 2)]
+                    countInRow == 2 -> listOf("LCM", "RCM")[positionInRow]
+                    midfieldRows.size == 2 && rowRank == 0 -> "CDM"
+                    midfieldRows.size == 2 && rowRank == 1 -> "CAM"
+                    else -> "CM"
+                }
+            }
+            "F" -> when (countInRow) {
+                3 -> listOf("LW", "ST", "RW")[positionInRow]
+                2 -> listOf("LW", "RW")[positionInRow]
+                else -> "ST"
+            }
+            else -> "CM"
+        }
+
         PitchPlayerPosition(
             player = players[index],
             x = x.coerceIn(0.08f, 0.92f),
-            y = y.coerceIn(0.05f, 0.95f)
+            y = y.coerceIn(0.05f, 0.95f),
+            role = role
         )
     }
 }
@@ -751,10 +799,9 @@ private fun SharedFootballPitch(
                 val player = position.player
                 androidx.compose.animation.AnimatedVisibility(
                     visible = revealedPlayerCount == null || playerIndex < revealedPlayerCount,
-                    enter = fadeIn(tween(520)) + scaleIn(
-                        initialScale = 0.58f,
-                        animationSpec = tween(680)
-                    )
+                    enter = fadeIn(tween(620)) +
+                        scaleIn(initialScale = 0.42f, animationSpec = tween(760)) +
+                        slideInVertically(animationSpec = tween(760)) { it / 2 }
                 ) {
 
                 val isGoalkeeper =
@@ -807,6 +854,16 @@ private fun SharedFootballPitch(
                         }
 
                         Text(
+                            position.role,
+                            color = Color(0xFF071426),
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.Black,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .background(playerColor, RoundedCornerShape(5.dp))
+                                .padding(horizontal = 5.dp, vertical = 1.dp)
+                        )
+                        Text(
                             player.name ?: "Pemain",
                             color = Color.White,
                             fontSize = 8.sp,
@@ -836,6 +893,7 @@ private fun AnimatedFormationPitch(
     teamIndex: Int
 ) {
     val players = remember(lineup) { lineup.startXI.orEmpty().mapNotNull { it.player } }
+    val playerPositions = remember(lineup, teamIndex) { createPitchPositions(lineup, teamIndex) }
     var revealedCount by remember(lineup) { mutableIntStateOf(0) }
     var activeIndex by remember(lineup) { mutableIntStateOf(0) }
     var replayKey by remember(lineup) { mutableIntStateOf(0) }
@@ -866,19 +924,19 @@ private fun AnimatedFormationPitch(
                         .fillMaxWidth()
                         .background(
                             androidx.compose.ui.graphics.Brush.linearGradient(
-                                listOf(Color(0xFF172C43), Color(0xFF0B1728), Color(0xFF14283C))
+                                listOf(Color(0xFF203B58), Color(0xFF0A1425), Color(0xFF142B45))
                             ),
-                            RoundedCornerShape(18.dp)
+                            RoundedCornerShape(20.dp)
                         )
-                        .border(1.dp, ExtraCyan.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
-                        .padding(13.dp),
+                        .border(1.dp, ExtraCyan.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
+                        .padding(15.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(13.dp)
+                    horizontalArrangement = Arrangement.spacedBy(15.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(88.dp)
-                            .clip(RoundedCornerShape(13.dp))
+                            .size(width = 116.dp, height = 142.dp)
+                            .clip(RoundedCornerShape(15.dp))
                             .background(Color(0xFF20364B)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -903,27 +961,54 @@ private fun AnimatedFormationPitch(
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text(
-                            lineup.team?.name ?: "TIM",
+                            "STARTING XI  •  ${(activeIndex + 1).coerceAtMost(players.size)} / ${players.size}",
                             color = ExtraCyan,
                             fontSize = 9.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.2.sp
+                        )
+                        Text(
+                            lineup.team?.name ?: "TIM",
+                            color = ExtraMuted,
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.3.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             player.name ?: "Pemain",
                             color = ExtraWhite,
-                            fontSize = 19.sp,
+                            fontSize = 21.sp,
                             fontWeight = FontWeight.Black,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Text(
+                                playerPositions.getOrNull(activeIndex)?.role ?: "CM",
+                                color = Color(0xFF071426),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Black,
+                                modifier = Modifier
+                                    .background(ExtraCyan, RoundedCornerShape(7.dp))
+                                    .padding(horizontal = 9.dp, vertical = 5.dp)
+                            )
+                            Text(
+                                "#${player.number ?: "—"}",
+                                color = ExtraWhite,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                         Text(
-                            "${player.pos ?: "POSISI"}  •  #${player.number ?: "—"}",
+                            "POSISI PEMAIN",
                             color = ExtraMuted,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp
                         )
                     }
                 }
