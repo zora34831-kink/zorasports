@@ -1,6 +1,9 @@
 package com.zora.sports
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -8,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -21,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,10 +45,110 @@ private data class MatchEvent(
     val extra: Int?,
     val team: String,
     val player: String,
+    val playerId: Int?,
     val assist: String,
+    val assistId: Int?,
     val type: String,
     val detail: String
 )
+
+
+private val playerPhotoCache = mutableMapOf<Int, String>()
+
+private suspend fun loadPlayerPhotos(playerIds: Set<Int>): Map<Int, String> = withContext(Dispatchers.IO) {
+    val result = mutableMapOf<Int, String>()
+    val client = OkHttpClient.Builder().callTimeout(8, TimeUnit.SECONDS).build()
+    playerIds.filter { it > 0 }.distinct().take(10).forEach { playerId ->
+        playerPhotoCache[playerId]?.let { result[playerId] = it } ?: runCatching {
+            val request = Request.Builder()
+                .url("https://v3.football.api-sports.io/players/profiles?player=$playerId")
+                .header("x-apisports-key", BuildConfig.FOOTBALL_API_KEY)
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (response.isSuccessful) {
+                    val root = JsonParser.parseString(response.body?.string().orEmpty()).asJsonObject
+                    root.getAsJsonArray("response")?.firstOrNull()?.asJsonObject
+                        ?.getAsJsonObject("player")?.get("photo")
+                        ?.takeUnless { it.isJsonNull }?.asString
+                } else null
+            }
+        }.getOrNull()?.takeIf { it.isNotBlank() }?.let {
+            playerPhotoCache[playerId] = it
+            result[playerId] = it
+        }
+    }
+    result
+}
+
+@Composable
+private fun FloodlightOverlay() {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { progress.animateTo(1f, androidx.compose.animation.core.tween(1450)) }
+    if (progress.value < 1f) {
+        Canvas(Modifier.fillMaxSize()) {
+            val remaining = 1f - progress.value
+            drawRect(Color.Black.copy(alpha = 0.82f * remaining))
+            val beam = Brush.horizontalGradient(
+                listOf(Color.Transparent, Color(0xFFBFE8FF).copy(alpha = 0.42f * remaining), Color.Transparent)
+            )
+            val leftX = size.width * (0.10f + 0.40f * progress.value)
+            val rightX = size.width * (0.90f - 0.40f * progress.value)
+            drawLine(beam, Offset(leftX, 0f), Offset(leftX, size.height), strokeWidth = size.width * 0.34f)
+            drawLine(beam, Offset(rightX, 0f), Offset(rightX, size.height), strokeWidth = size.width * 0.34f)
+        }
+    }
+}
+
+@Composable
+private fun SubstitutionPlayer(name: String, photo: String?, outgoing: Boolean) {
+    val accent = if (outgoing) Color(0xFFFF777F) else Color(0xFF55D6A0)
+    Column(Modifier.width(94.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.size(58.dp).clip(RoundedCornerShape(16.dp))
+            .background(ZoraThemeColors.panelLight)
+            .border(1.5.dp, accent, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+            if (!photo.isNullOrBlank()) {
+                coil.compose.AsyncImage(model = photo, contentDescription = name,
+                    modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            } else {
+                Text(name.take(1).uppercase().ifBlank { "?" }, color = accent,
+                    fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+            }
+        }
+        Text(name.ifBlank { "Pemain" }, color = ZoraThemeColors.text, fontSize = 10.sp,
+            fontWeight = FontWeight.Bold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(if (outgoing) "KELUAR" else "MASUK", color = accent, fontSize = 8.sp,
+            fontWeight = FontWeight.ExtraBold, letterSpacing = 0.7.sp)
+    }
+}
+
+@Composable
+private fun SubstitutionEventCard(event: MatchEvent, outgoingPhoto: String?, incomingPhoto: String?) {
+    AnimatedVisibility(visible = true, enter = fadeIn(androidx.compose.animation.core.tween(420)) +
+        slideInHorizontally(androidx.compose.animation.core.tween(420)) { it / 10 }) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(ZoraThemeColors.panel)
+            .border(1.dp, ZoraThemeColors.border, RoundedCornerShape(18.dp)).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("${event.elapsed}′${event.extra?.let { "+$it" } ?: ""}",
+                    color = ZoraThemeColors.accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.width(9.dp))
+                Text(event.team, color = ZoraThemeColors.muted, fontSize = 9.sp,
+                    fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1)
+                Text("PERGANTIAN", color = ZoraThemeColors.text, fontSize = 8.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly) {
+                SubstitutionPlayer(event.player, outgoingPhoto, outgoing = true)
+                Text("→", color = ZoraThemeColors.muted, fontSize = 25.sp, fontWeight = FontWeight.Light)
+                SubstitutionPlayer(event.assist, incomingPhoto, outgoing = false)
+            }
+        }
+        FloodlightOverlay()
+        }
+    }
+}
 
 private suspend fun loadMatchEvents(fixtureId: Int): List<MatchEvent> = withContext(Dispatchers.IO) {
     require(BuildConfig.FOOTBALL_API_KEY.isNotBlank()) { "Data pertandingan belum dikonfigurasi." }
@@ -70,7 +176,9 @@ private suspend fun loadMatchEvents(fixtureId: Int): List<MatchEvent> = withCont
                     extra = time?.get("extra")?.takeUnless { it.isJsonNull }?.asInt,
                     team = team?.get("name")?.takeUnless { it.isJsonNull }?.asString.orEmpty(),
                     player = player?.get("name")?.takeUnless { it.isJsonNull }?.asString.orEmpty(),
+                    playerId = player?.get("id")?.takeUnless { it.isJsonNull }?.asInt,
                     assist = assist?.get("name")?.takeUnless { it.isJsonNull }?.asString.orEmpty(),
+                    assistId = assist?.get("id")?.takeUnless { it.isJsonNull }?.asInt,
                     type = item.get("type")?.asString.orEmpty(),
                     detail = item.get("detail")?.asString.orEmpty()
                 )
@@ -236,15 +344,30 @@ fun MatchDetailsDialog(
     var stats by remember(fixtureId) { mutableStateOf<List<MatchStat>?>(null) }
     var eventError by remember(fixtureId) { mutableStateOf(false) }
     var statError by remember(fixtureId) { mutableStateOf(false) }
+    var playerPhotos by remember(fixtureId) { mutableStateOf<Map<Int, String>>(emptyMap()) }
     LaunchedEffect(fixtureId) {
-        try { events = loadMatchEvents(fixtureId) } catch (_: Exception) { eventError = true }
+        try {
+            val loadedEvents = loadMatchEvents(fixtureId)
+            events = loadedEvents
+            val substitutions = loadedEvents.filter {
+                it.type.contains("subst", ignoreCase = true) ||
+                    it.detail.contains("substitution", ignoreCase = true)
+            }
+            val ids = substitutions.flatMap { listOfNotNull(it.playerId, it.assistId) }.toSet()
+            if (ids.isNotEmpty()) playerPhotos = loadPlayerPhotos(ids)
+        } catch (_: Exception) { eventError = true }
         try { stats = loadMatchStats(fixtureId) } catch (_: Exception) { statError = true }
     }
     val goals = events.orEmpty().filter { it.type.equals("Goal", true) }
+    val substitutions = events.orEmpty().filter {
+        it.type.contains("subst", ignoreCase = true) ||
+            it.detail.contains("substitution", ignoreCase = true)
+    }
     val live = status in listOf("1H", "HT", "2H", "ET", "BT", "P", "LIVE")
     val statusText = when { live && elapsed != null -> "$elapsed′ LIVE"; live -> "LIVE"; status == "NS" -> "BELUM DIMULAI"; else -> status }
 
     Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().background(ZoraThemeColors.background)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("DETAIL PERTANDINGAN", color = ZoraThemeColors.text, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
@@ -290,6 +413,30 @@ fun MatchDetailsDialog(
                                     }
                                     Text("GOAL", color = Color(0xFF68D7A6), fontSize = 8.sp, fontWeight = FontWeight.ExtraBold)
                                 }
+                            }
+                        }
+                    }
+                }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("PERGANTIAN PEMAIN", color = ZoraThemeColors.text, fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        when {
+                            events == null && !eventError -> Box(Modifier.fillMaxWidth().height(36.dp),
+                                contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(color = ZoraThemeColors.accent,
+                                    modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            }
+                            substitutions.isEmpty() -> Text(
+                                if (eventError) "Data pergantian pemain belum tersedia."
+                                else "Belum ada pergantian pemain.",
+                                color = ZoraThemeColors.muted, fontSize = 11.sp)
+                            else -> substitutions.forEach { substitution ->
+                                SubstitutionEventCard(
+                                    event = substitution,
+                                    outgoingPhoto = substitution.playerId?.let { playerPhotos[it] },
+                                    incomingPhoto = substitution.assistId?.let { playerPhotos[it] }
+                                )
                             }
                         }
                     }
