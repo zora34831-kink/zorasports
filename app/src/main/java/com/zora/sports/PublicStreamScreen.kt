@@ -717,10 +717,13 @@ private fun StreamPlayerDialog(
 
     val startTime = stream.liveStartedAt
     val type = stream.sourceType.uppercase()
+    val streamPath = android.net.Uri.parse(stream.url).lastPathSegment.orEmpty().lowercase()
+    val isAdaptiveStream = streamPath.endsWith(".m3u8") || streamPath.endsWith(".mpd")
 
-    val isWebSource = type == "YOUTUBE" ||
+    // HLS/DASH URLs always use native Media3, even if the admin source type is WEBSITE.
+    val isWebSource = !isAdaptiveStream && (type == "YOUTUBE" ||
         type == "WEBSITE" ||
-        type == "HTML"
+        type == "HTML")
 
     val elapsed = if (startTime > 0L) {
         (currentTime - startTime).coerceAtLeast(0L)
@@ -1044,7 +1047,17 @@ private fun StreamExoPlayer(
         ExoPlayer.Builder(context)
             .build()
             .apply {
-                setMediaItem(MediaItem.fromUri(url))
+                val path = android.net.Uri.parse(url).lastPathSegment.orEmpty().lowercase()
+                val mimeType = when {
+                    path.endsWith(".m3u8") -> androidx.media3.common.MimeTypes.APPLICATION_M3U8
+                    path.endsWith(".mpd") -> androidx.media3.common.MimeTypes.APPLICATION_MPD
+                    else -> null
+                }
+                val mediaItem = MediaItem.Builder()
+                    .setUri(url)
+                    .apply { if (mimeType != null) setMimeType(mimeType) }
+                    .build()
+                setMediaItem(mediaItem)
                 prepare()
                 playWhenReady = true
             }
