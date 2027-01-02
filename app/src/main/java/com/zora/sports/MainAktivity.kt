@@ -383,7 +383,8 @@ fun ZoraSportsApp() {
                             title = "SKOR LANGSUNG",
                             description =
                                 "Pantau pertandingan yang sedang berlangsung.",
-                            modifier = pageModifier
+                            modifier = pageModifier,
+                            matchLimit = 12
                         )
 
                         2 -> UpdateAwareStreamScreen(
