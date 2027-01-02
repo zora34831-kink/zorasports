@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -747,8 +748,14 @@ private fun SharedFootballPitch(
             val teamColor = if (teamIndex == 0) blue else red
 
             positions.forEachIndexed { playerIndex, position ->
-                if (revealedPlayerCount != null && playerIndex >= revealedPlayerCount) return@forEachIndexed
                 val player = position.player
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = revealedPlayerCount == null || playerIndex < revealedPlayerCount,
+                    enter = fadeIn(tween(520)) + scaleIn(
+                        initialScale = 0.58f,
+                        animationSpec = tween(680)
+                    )
+                ) {
 
                 val isGoalkeeper =
                     player.pos?.uppercase() == "G" ||
@@ -811,6 +818,7 @@ private fun SharedFootballPitch(
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
+                }
                 }
             }
         }
