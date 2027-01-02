@@ -20,7 +20,7 @@
         android:roundIcon="@drawable/ic_zorasports_logo"
         android:banner="@drawable/zora_tv_banner"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/AppTheme">
 
         <activity
             android:name=".MainActivity"
