@@ -1,3 +1,22 @@
+private object LiveMatchCache {
+    private const val CACHE_TTL_MS = 60_000L
+    private data class Entry(val matches: List<FixtureItem>, val savedAt: Long)
+    private var today: Entry? = null
+    private var live: Entry? = null
+
+    @Synchronized
+    fun get(liveOnly: Boolean): List<FixtureItem>? {
+        val entry = if (liveOnly) live else today
+        return entry?.takeIf { System.currentTimeMillis() - it.savedAt < CACHE_TTL_MS }?.matches
+    }
+
+    @Synchronized
+    fun put(liveOnly: Boolean, matches: List<FixtureItem>) {
+        val entry = Entry(matches, System.currentTimeMillis())
+        if (liveOnly) live = entry else today = entry
+    }
+}
+
 package com.zora.sports
 
 import androidx.compose.animation.animateContentSize
@@ -47,13 +66,20 @@ fun LiveMatchSection(
     var refreshVersion by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(liveOnly, refreshVersion) {
+        val cachedMatches = LiveMatchCache.get(liveOnly)
+        if (refreshVersion == 0 && cachedMatches != null) {
+            matches = cachedMatches
+            loading = false
+            error = null
+            return@LaunchedEffect
+        }
         loading = true
         error = null
         try {
             matches = withTimeout(20000L) {
                 if (liveOnly) FootballRepository.getLiveMatches()
                 else FootballRepository.getTodayMatches()
-            }
+            }.also { LiveMatchCache.put(liveOnly, it) }
         } catch (e: TimeoutCancellationException) {
             error = "Koneksi terlalu lama. Periksa internet lalu coba lagi."
         } catch (e: CancellationException) {
@@ -159,7 +185,7 @@ fun LiveMatchSection(
         val visibleMatches = if (matchLimit == null) filteredMatches else filteredMatches.take(matchLimit)
 
         when {
-            loading -> ZoraSkeletonLoading(rows = 4, cardHeight = 82.dp)
+            loading -> ZoraSkeletonLoading(rows = 3, cardHeight = 76.dp)
             error != null -> {
                 Column(
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
