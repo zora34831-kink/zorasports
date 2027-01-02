@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -150,6 +151,8 @@ fun ZoraSportsApp() {
     }
 
     var selectedTab by remember { mutableIntStateOf(0) }
+    var refreshKey by remember { mutableIntStateOf(0) }
+    var isRefreshing by remember { mutableStateOf(false) }
     var fullscreen by remember { mutableStateOf(false) }
     var showHamburger by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
@@ -297,6 +300,17 @@ fun ZoraSportsApp() {
                 else -> "tab:$selectedTab"
             }
             val targetPage = pageKey
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = {
+                    if (!isRefreshing) {
+                        isRefreshing = true
+                        refreshKey++
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            ) {
+            key(refreshKey) {
             when {
                 targetPage == "extra:PREDIKSI" -> {
                     CommunityPredictionsPage(
@@ -384,6 +398,8 @@ fun ZoraSportsApp() {
                         4 -> FootballNewsPage(modifier = pageModifier)
                     }
                 }
+            }
+            }
             }
         }
 
@@ -620,11 +636,12 @@ fun LiquidGlassNavigationBar(
                         onDragEnd = {
                             val committedTab = pendingTab
                             isDragging = false
-                            if (committedTab != selectedTab) onTabSelected(committedTab)
+                            onTabSelected(committedTab)
                         },
                         onDragCancel = {
                             isDragging = false
                             pendingTab = selectedTab
+                            dragCenterPx = slotWidthPx * (selectedTab + 0.5f)
                         }
                     )
                 },
