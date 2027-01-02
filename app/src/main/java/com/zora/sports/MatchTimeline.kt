@@ -465,5 +465,7 @@ fun MatchDetailsDialog(
                 }
             }
         }
+        FloodlightOverlay()
+        }
     }
 }
